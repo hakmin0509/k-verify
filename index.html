@@ -3925,7 +3925,7 @@ function trkUpdate(st, src, sw, sh, now, fw, fh){
       if (best >= 0 && bd < 0.42 * 0.42) {
         usedP[best] = true;
         var pk = peaks[best];
-        var sm = 0.16;   // temporal smoothing → smooth follow
+        var sm = 0.12;   // temporal smoothing → smooth follow
         pb.cx += (pk.cx - pb.cx) * sm; pb.cy += (pk.cy - pb.cy) * sm;
         pb.miss = 0; pb.score = pb.score * 0.7 + pk.score * 0.3;
         pb.age = (pb.age || 0) + 1;
