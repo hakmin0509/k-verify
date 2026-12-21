@@ -103,6 +103,41 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(-
 .scanning .vf-corner{border-color:var(--emerald); animation:cornerPulse 1s ease-in-out infinite alternate}
 @keyframes cornerPulse{from{opacity:.55} to{opacity:1}}
 
+/* ---------- IQA badge + engraving enhancer (v2) ---------- */
+.vf-enh{position:absolute; right:10px; bottom:10px; font-family:var(--mono); font-size:10px; font-weight:800; letter-spacing:.05em;
+  color:var(--gold); background:rgba(8,10,12,.8); border:1px solid rgba(240,194,75,.55); padding:4px 8px; border-radius:7px; white-space:nowrap}
+.vf-enh[data-orig="1"]{color:#DCE2E8; border-color:rgba(255,255,255,.25)}
+.iqa{margin-top:10px; padding:10px 12px; border-radius:13px; border:1px solid var(--line2); background:var(--fill); transition:border-color .15s, background .15s}
+.iqa[data-status="sharp"]{border-color:rgba(47,227,160,.45); background:var(--emeraldBg)}
+.iqa:not([data-status="sharp"]){border-color:rgba(240,194,75,.45); background:var(--goldBg)}
+.iqa-row{display:flex; align-items:center; flex-wrap:wrap; gap:5px 10px}
+.iqa-badge{font-family:var(--mono); font-size:11px; font-weight:800; letter-spacing:.07em; padding:4px 8px; border-radius:7px;
+  border:1.5px solid var(--c); color:var(--c); background:rgba(0,0,0,.25); white-space:nowrap}
+.iqa[data-status="sharp"] .iqa-badge{--c:var(--emerald)}
+.iqa:not([data-status="sharp"]) .iqa-badge{--c:var(--gold)}
+.iqa-metrics{margin-left:auto; font-family:var(--mono); font-size:10px; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:100%}
+.iqa-msg{margin:6px 0 0; font-size:11.5px; line-height:1.5; color:var(--soft)}
+.iqa[data-status="sharp"] .iqa-msg{color:#B9F3DD}
+.iqa:not([data-status="sharp"]) .iqa-msg{color:#F6DFA6}
+.enhance{margin-top:10px}
+.enh-row{display:flex; align-items:center; gap:8px; flex-wrap:wrap}
+.enh-switch{display:flex; align-items:center; gap:9px; flex:1 1 210px; min-width:0; min-height:46px; padding:6px 10px; background:var(--fill);
+  border:1px solid var(--line); border-radius:13px; color:var(--text); text-align:left; font-weight:750; font-size:12.5px}
+.enh-switch[aria-checked="true"]{border-color:rgba(240,194,75,.5); background:var(--goldBg)}
+.enh-track{position:relative; flex:none; width:38px; height:22px; border-radius:99px; background:#2A323B; transition:background .18s}
+.enh-knob{position:absolute; top:2px; left:2px; width:18px; height:18px; border-radius:50%; background:#9CA6B1; transition:transform .18s, background .18s}
+.enh-switch[aria-checked="true"] .enh-track{background:rgba(240,194,75,.55)}
+.enh-switch[aria-checked="true"] .enh-knob{transform:translateX(16px); background:var(--gold)}
+.enh-label{flex:1; min-width:0; line-height:1.3; word-break:keep-all; overflow-wrap:anywhere}
+@media (max-width:460px){ .enh-switch{flex:1 1 100%} .enh-compare{flex:1 1 100%} }
+.enh-state{flex:none; font-family:var(--mono); font-size:9.5px; font-weight:800; letter-spacing:.05em; color:var(--gold);
+  border:1px solid rgba(240,194,75,.5); border-radius:6px; padding:3px 6px; white-space:nowrap}
+.enh-switch[aria-checked="false"] .enh-state{display:none}
+.enh-compare{flex:none; min-height:46px; padding:0 12px; border-radius:13px; background:#1A1F26; border:1px solid var(--line2);
+  color:var(--text); font-weight:750; font-size:12px; white-space:nowrap}
+.enh-compare:active{transform:translateY(1px)}
+.enh-note{margin:6px 2px 0; font-size:10.5px; color:var(--faint); line-height:1.45}
+
 .actions{display:flex; gap:8px; margin-top:12px}
 .btn{display:inline-flex; align-items:center; justify-content:center; gap:7px; min-height:50px; padding:6px 10px; border-radius:14px;
   font-weight:800; font-size:13.5px; line-height:1.18; border:1px solid transparent; text-align:center; user-select:none;
@@ -323,6 +358,27 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(-
         <div class="vf-scanline"></div>
         <div class="vf-shade"></div>
         <div class="vf-tag" id="vfTag"></div>
+        <div class="vf-enh" id="vfEnh" hidden></div>
+      </div>
+
+      <div class="iqa" id="iqa" data-status="sharp" role="status" aria-live="polite" hidden>
+        <div class="iqa-row">
+          <span class="iqa-badge" id="iqaBadge"></span>
+          <span class="iqa-metrics" id="iqaMetrics"></span>
+        </div>
+        <p class="iqa-msg" id="iqaMsg"></p>
+      </div>
+
+      <div class="enhance" id="enhanceWrap" hidden>
+        <div class="enh-row">
+          <button type="button" class="enh-switch" id="enhanceSwitch" role="switch" aria-checked="true">
+            <span class="enh-track" aria-hidden="true"><span class="enh-knob"></span></span>
+            <span class="enh-label"><span aria-hidden="true">✨</span> <span data-i18n="enhanceLabel">Enhance Engraving &amp; Logo</span></span>
+            <span class="enh-state" id="enhanceState"></span>
+          </button>
+          <button type="button" class="enh-compare" id="enhanceCompare" hidden></button>
+        </div>
+        <p class="enh-note" id="enhanceNote" data-i18n="enhanceNote">Local contrast + sharpening is applied to the photo sent to the AI.</p>
       </div>
 
       <div class="actions">
@@ -594,7 +650,20 @@ var I18N = {
     g_stitch: "Check stitch spacing and edge finish for anything uneven.",
     g_engrave: "Look for a crisp, level serial or engraving — ask for a close-up.",
     g_hardware: "Test zippers, locks and fasteners for finish and weight.",
-    g_tag: "Ask for the box, receipt or authenticity card."
+    g_tag: "Ask for the box, receipt or authenticity card.",
+    iqa_sharp: "SHARP · OK", iqa_blurry: "BLURRY", iqa_dark: "DARK", iqa_bright: "TOO BRIGHT", iqa_lowres: "LOW RES",
+    iqa_okSub: "Good image quality · ready for AI check",
+    iqa_warnBlurry: "Logo and engraving look blurry. Retake closer in bright light for better accuracy.",
+    iqa_warnDark: "The photo is too dark — logo and engraving will blur. Retake closer in bright light for better accuracy.",
+    iqa_warnBright: "The photo is too bright — glare can hide the engraving. Change the angle or shade it and retake.",
+    iqa_warnLowres: "Resolution is low. Move closer or take the photo at a higher resolution.",
+    iqa_metrics: "Sharpness {s} · Brightness {b}% · {w}×{h}",
+    enhanceLabel: "Enhance Engraving & Logo",
+    enhanceApplied: "ENHANCED",
+    enhanceShowOriginal: "View original",
+    enhanceShowEnhanced: "View enhanced",
+    enhanceNote: "Local contrast + sharpening is applied to the photo sent to the AI.",
+    vfOriginal: "ORIGINAL"
   },
   ko: {
     docTitle: "K-Verify · 한국 정품·시세 스캐너",
@@ -664,7 +733,20 @@ var I18N = {
     g_stitch: "바느질 간격과 가장자리 마감이 고른지 확인하세요.",
     g_engrave: "각인·시리얼이 선명하고 반듯한지 확인하고 확대 사진을 요청하세요.",
     g_hardware: "지퍼·잠금장치·금속 부품의 마감과 무게감을 확인하세요.",
-    g_tag: "박스·영수증·정품 카드가 있는지 요청하세요."
+    g_tag: "박스·영수증·정품 카드가 있는지 요청하세요.",
+    iqa_sharp: "SHARP · OK", iqa_blurry: "BLURRY", iqa_dark: "DARK", iqa_bright: "TOO BRIGHT", iqa_lowres: "LOW RES",
+    iqa_okSub: "화질 양호 · AI 판독 적합",
+    iqa_warnBlurry: "로고·각인이 흐립니다. 밝은 곳에서 가까이 다시 찍으면 정확도가 올라갑니다.",
+    iqa_warnDark: "사진이 어둡습니다. 로고·각인이 흐립니다. 밝은 곳에서 가까이 다시 찍으면 정확도가 올라갑니다.",
+    iqa_warnBright: "사진이 너무 밝습니다. 반사광이 각인을 가릴 수 있으니 각도를 바꾸거나 가려서 다시 찍어 주세요.",
+    iqa_warnLowres: "해상도가 낮습니다. 더 가까이 또는 고해상도로 다시 찍어 주세요.",
+    iqa_metrics: "선명도 {s} · 밝기 {b}% · {w}×{h}",
+    enhanceLabel: "각인·로고 선명화 보정",
+    enhanceApplied: "보정 적용",
+    enhanceShowOriginal: "원본 보기",
+    enhanceShowEnhanced: "보정본 보기",
+    enhanceNote: "AI로 전송되는 사진에 로컬 대비 강화·샤프닝 보정이 적용됩니다.",
+    vfOriginal: "원본"
   },
   ja: {
     docTitle: "K-Verify · 韓国 正規品・相場スキャナー",
@@ -734,7 +816,20 @@ var I18N = {
     g_stitch: "ステッチの間隔と縁の仕上げが均一か確認しましょう。",
     g_engrave: "刻印・シリアルが鮮明で水平か確認し、拡大写真を依頼しましょう。",
     g_hardware: "ジッパー・錠前・金具の仕上げと重さを確かめましょう。",
-    g_tag: "箱・レシート・正規カードがあるか確認しましょう。"
+    g_tag: "箱・レシート・正規カードがあるか確認しましょう。",
+    iqa_sharp: "SHARP · OK", iqa_blurry: "BLURRY", iqa_dark: "DARK", iqa_bright: "TOO BRIGHT", iqa_lowres: "LOW RES",
+    iqa_okSub: "画質良好 · AI判定に適しています",
+    iqa_warnBlurry: "ロゴ・刻印がぼやけています。明るい場所でもう少し近くから撮り直すと精度が上がります。",
+    iqa_warnDark: "写真が暗いです。ロゴ・刻印がぼやけています。明るい場所でもう少し近くから撮り直すと精度が上がります。",
+    iqa_warnBright: "写真が明るすぎます。反射が刻印を隠すことがあるので、角度を変えるか日陰で撮り直してください。",
+    iqa_warnLowres: "解像度が低いです。もっと近く、または高解像度で撮り直してください。",
+    iqa_metrics: "鮮明度 {s} · 明るさ {b}% · {w}×{h}",
+    enhanceLabel: "刻印・ロゴを鮮明化",
+    enhanceApplied: "補正済み",
+    enhanceShowOriginal: "原本を見る",
+    enhanceShowEnhanced: "補正版を見る",
+    enhanceNote: "AIに送る写真へローカルコントラストとシャープニング補正を適用します。",
+    vfOriginal: "原本"
   },
   zh: {
     docTitle: "K-Verify · 韩国正品·行情扫描器",
@@ -804,7 +899,20 @@ var I18N = {
     g_stitch: "检查缝线间距和边缘收口是否均匀。",
     g_engrave: "检查刻字/序列号是否清晰平直，并索取特写照片。",
     g_hardware: "检查拉链、锁扣和五金的质感与重量。",
-    g_tag: "向卖家索取鞋盒、收据或正品卡。"
+    g_tag: "向卖家索取鞋盒、收据或正品卡。",
+    iqa_sharp: "SHARP · OK", iqa_blurry: "BLURRY", iqa_dark: "DARK", iqa_bright: "TOO BRIGHT", iqa_lowres: "LOW RES",
+    iqa_okSub: "画质良好 · 适合 AI 判定",
+    iqa_warnBlurry: "标志和刻字模糊。请在明亮处靠近一些重新拍摄，以提高准确度。",
+    iqa_warnDark: "照片太暗，标志和刻字会模糊。请在明亮处靠近一些重新拍摄，以提高准确度。",
+    iqa_warnBright: "照片过亮，反光可能遮住刻字。请换个角度或避开反光后重拍。",
+    iqa_warnLowres: "分辨率较低。请靠近一些或使用更高分辨率重拍。",
+    iqa_metrics: "清晰度 {s} · 亮度 {b}% · {w}×{h}",
+    enhanceLabel: "刻印·标志锐化增强",
+    enhanceApplied: "已增强",
+    enhanceShowOriginal: "查看原图",
+    enhanceShowEnhanced: "查看增强版",
+    enhanceNote: "对发送给 AI 的照片应用局部对比度与锐化增强。",
+    vfOriginal: "原图"
   }
 };
 
@@ -814,7 +922,7 @@ var GEMINI_MODEL = 'gemini-3.5-flash-lite';
 var OPENAI_MODEL = 'gpt-6.3-astra';
 var CK_ORDER = ['logo','stitch','engrave','hardware','tag'];
 var CK_EN = { logo:'Logo & Font', stitch:'Stitching & Edge', engrave:'Engraving & Serial', hardware:'Hardware & Zipper', tag:'Tag & Packaging' };
-var LS = { lang:'kverify_lang', provider:'kverify_provider', gemini:'kverify_gemini_key', openai:'kverify_openai_key' };
+var LS = { lang:'kverify_lang', provider:'kverify_provider', gemini:'kverify_gemini_key', openai:'kverify_openai_key', enhance:'kverify_enhance' };
 
 /* ======================= sample data ======================= */
 var SAMPLES = {
@@ -973,7 +1081,9 @@ var state = {
   selection: null,      // {kind:'sample', key} | {kind:'photo', dataUrl, name}
   result: null,         // {type:'sample', key} | {type:'generic'} | {type:'live', data, model}
   notice: null,         // {key, vars}
-  busy: false
+  busy: false,
+  enhance: true,        // ✨ 각인·로고 선명화 보정 (기본 ON)
+  showOriginal: false   // 뷰파인더 원본 vs 보정본 비교
 };
 
 function t(key, vars){
@@ -1025,6 +1135,9 @@ function applyI18n(){
   if (state.notice) $('noticeText').textContent = t(state.notice.key, state.notice.vars);
   // viewfinder tag
   updateVfTag();
+  // IQA badge + enhancer controls (v2)
+  renderIQA(state.selection && state.selection.iqa);
+  updateEnhanceUI();
   // scan mini checklist
   if (!$('scanCard').hidden) buildScanCk();
 }
@@ -1106,16 +1219,247 @@ function showPhotoPreview(dataUrl){
   updateVfTag();
 }
 
+/* ======================= v2: photo IQA (blur / brightness / resolution) ======================= */
+var IQA_MAX = 480;
+var IQA_BLUR_THRESHOLD = 55;   // Laplacian variance on the 480px analysis canvas
+var IQA_DARK_MEAN = 42;        // 0-255 luma mean below this = too dark
+var IQA_BRIGHT_MEAN = 245;     // above this = blown out
+var IQA_MIN_DIM = 400;         // shorter side under this = low resolution
+
+function loadImage(dataUrl){
+  return new Promise(function(resolve, reject){
+    var img = new Image();
+    img.onload = function(){ resolve(img); };
+    img.onerror = function(){ reject(new Error('image decode failed')); };
+    img.src = dataUrl;
+  });
+}
+
+function analyzeImage(img){
+  var w0 = img.naturalWidth || img.width || 0;
+  var h0 = img.naturalHeight || img.height || 0;
+  if (!w0 || !h0) return null;
+  var t0 = (window.performance && performance.now) ? performance.now() : Date.now();
+  var sc = Math.min(1, IQA_MAX / Math.max(w0, h0));
+  var w = Math.max(8, Math.round(w0 * sc));
+  var h = Math.max(8, Math.round(h0 * sc));
+  var c = document.createElement('canvas');
+  c.width = w; c.height = h;
+  var ctx = c.getContext('2d', { willReadFrequently: true });
+  ctx.drawImage(img, 0, 0, w, h);
+  var data = ctx.getImageData(0, 0, w, h).data;
+  var n = w * h;
+  var gray = new Float32Array(n);
+  var sum = 0, i, p = 0;
+  for (i = 0; i < n; i++, p += 4) {
+    var y = 0.299 * data[p] + 0.587 * data[p + 1] + 0.114 * data[p + 2];
+    gray[i] = y; sum += y;
+  }
+  var meanB = sum / n;
+  // Laplacian (4-neighbour) variance over interior pixels = edge sharpness / blur score
+  var lapSum = 0, lapSq = 0, cnt = 0;
+  for (var yy = 1; yy < h - 1; yy++) {
+    var row = yy * w;
+    for (var xx = 1; xx < w - 1; xx++) {
+      var idx = row + xx;
+      var l = gray[idx - w] + gray[idx + w] + gray[idx - 1] + gray[idx + 1] - 4 * gray[idx];
+      lapSum += l; lapSq += l * l; cnt++;
+    }
+  }
+  var lapMean = cnt ? lapSum / cnt : 0;
+  var lapVar = cnt ? Math.max(0, lapSq / cnt - lapMean * lapMean) : 0;
+  var minDim = Math.min(w0, h0);
+  var status = 'sharp';
+  if (meanB < IQA_DARK_MEAN) status = 'dark';
+  else if (meanB > IQA_BRIGHT_MEAN) status = 'bright';
+  else if (lapVar < IQA_BLUR_THRESHOLD) status = 'blurry';
+  else if (minDim < IQA_MIN_DIM) status = 'lowres';
+  var ms = Math.round(((window.performance && performance.now) ? performance.now() : Date.now()) - t0);
+  return {
+    status: status,
+    sharp: Math.round(lapVar),
+    brightnessPct: Math.round(meanB / 255 * 100),
+    w: w0, h: h0, minDim: minDim,
+    ms: ms
+  };
+}
+
+function renderIQA(iqa){
+  var box = $('iqa');
+  if (!iqa) { box.hidden = true; return; }
+  box.hidden = false;
+  box.setAttribute('data-status', iqa.status);
+  $('iqaBadge').textContent = t('iqa_' + iqa.status);
+  var msgKey = iqa.status === 'sharp' ? 'iqa_okSub' : ('iqa_warn' + iqa.status.charAt(0).toUpperCase() + iqa.status.slice(1));
+  $('iqaMsg').textContent = t(msgKey);
+  $('iqaMetrics').textContent = t('iqa_metrics', { s: iqa.sharp, b: iqa.brightnessPct, w: iqa.w, h: iqa.h });
+}
+
+/* ======================= v2: engraving & logo enhancer (CLAHE-like local contrast + unsharp) ======================= */
+var ENH_MAX = 1400;
+
+function boxBlur1(src, w, h, r){
+  var tmp = new Float32Array(w * h);
+  var out = new Float32Array(w * h);
+  var win = 2 * r + 1;
+  var x, y, row, sum, xa, xb, ya, yb, v;
+  for (y = 0; y < h; y++) {
+    row = y * w; sum = 0;
+    for (x = -r; x <= r; x++) { v = x < 0 ? 0 : (x >= w ? w - 1 : x); sum += src[row + v]; }
+    for (x = 0; x < w; x++) {
+      tmp[row + x] = sum / win;
+      xa = x + r + 1; if (xa > w - 1) xa = w - 1;
+      xb = x - r; if (xb < 0) xb = 0;
+      sum += src[row + xa] - src[row + xb];
+    }
+  }
+  for (x = 0; x < w; x++) {
+    sum = 0;
+    for (y = -r; y <= r; y++) { v = y < 0 ? 0 : (y >= h ? h - 1 : y); sum += tmp[v * w + x]; }
+    for (y = 0; y < h; y++) {
+      out[y * w + x] = sum / win;
+      ya = y + r + 1; if (ya > h - 1) ya = h - 1;
+      yb = y - r; if (yb < 0) yb = 0;
+      sum += tmp[ya * w + x] - tmp[yb * w + x];
+    }
+  }
+  return out;
+}
+
+function enhanceImage(img){
+  var w0 = img.naturalWidth || img.width || 1;
+  var h0 = img.naturalHeight || img.height || 1;
+  var sc = Math.min(1, ENH_MAX / Math.max(w0, h0));
+  var w = Math.max(8, Math.round(w0 * sc));
+  var h = Math.max(8, Math.round(h0 * sc));
+  var c = document.createElement('canvas');
+  c.width = w; c.height = h;
+  var ctx = c.getContext('2d', { willReadFrequently: true });
+  ctx.drawImage(img, 0, 0, w, h);
+  var imgData = ctx.getImageData(0, 0, w, h);
+  var d = imgData.data;
+  var n = w * h;
+  var yArr = new Float32Array(n);
+  var i, p = 0;
+  for (i = 0; i < n; i++, p += 4) {
+    yArr[i] = 0.299 * d[p] + 0.587 * d[p + 1] + 0.114 * d[p + 2];
+  }
+  // CLAHE-like step: boost luminance vs. a wide local mean (clamped to avoid halos)
+  var rBig = Math.max(4, Math.round(Math.max(w, h) / 40));
+  var localMean = boxBlur1(yArr, w, h, rBig);
+  // Sharpening step: unsharp mask against a fine local mean
+  var rSmall = Math.max(1, Math.round(Math.max(w, h) / 450));
+  var smallMean = boxBlur1(yArr, w, h, rSmall);
+  var K_LOCAL = 1.25, K_SHARP = 1.4, CLIP = 26, CONTRAST = 1.08;
+  for (i = 0; i < n; i++) {
+    var y0 = yArr[i];
+    var diff = y0 - localMean[i];
+    if (diff > CLIP) diff = CLIP; else if (diff < -CLIP) diff = -CLIP;
+    var yl = y0 + K_LOCAL * diff + K_SHARP * (y0 - smallMean[i]);
+    yl = (yl - 128) * CONTRAST + 128;
+    if (yl < 0) yl = 0; else if (yl > 255) yl = 255;
+    var ratio = (yl + 1) / (y0 + 1);
+    if (ratio > 1.4) ratio = 1.4; else if (ratio < 0.6) ratio = 0.6;
+    var q = i * 4;
+    var r0 = d[q] * ratio, g0 = d[q + 1] * ratio, b0 = d[q + 2] * ratio;
+    d[q] = r0 < 0 ? 0 : (r0 > 255 ? 255 : r0);
+    d[q + 1] = g0 < 0 ? 0 : (g0 > 255 ? 255 : g0);
+    d[q + 2] = b0 < 0 ? 0 : (b0 > 255 ? 255 : b0);
+  }
+  ctx.putImageData(imgData, 0, 0);
+  return c.toDataURL('image/jpeg', 0.9);
+}
+
+var photoToken = 0;
+
+function updateEnhanceUI(){
+  var sel = state.selection;
+  var isPhoto = !!(sel && sel.kind === 'photo');
+  var ready = !!(isPhoto && sel.enhancedDataUrl);
+  var showEnhanced = !!(isPhoto && state.enhance && ready && !state.showOriginal);
+  $('enhanceWrap').hidden = !isPhoto;
+  $('enhanceNote').hidden = !state.enhance;
+  $('enhanceSwitch').setAttribute('aria-checked', state.enhance ? 'true' : 'false');
+  $('enhanceState').textContent = t('enhanceApplied');
+  var cmp = $('enhanceCompare');
+  cmp.hidden = !(isPhoto && state.enhance && ready);
+  cmp.textContent = state.showOriginal ? t('enhanceShowEnhanced') : t('enhanceShowOriginal');
+  var chip = $('vfEnh');
+  if (isPhoto && state.enhance && ready) {
+    chip.hidden = false;
+    chip.setAttribute('data-orig', state.showOriginal ? '1' : '0');
+    chip.textContent = state.showOriginal ? t('vfOriginal') : t('enhanceApplied');
+  } else {
+    chip.hidden = true;
+  }
+  if (isPhoto) {
+    var url = showEnhanced ? sel.enhancedDataUrl : sel.dataUrl;
+    if ($('vfImg').getAttribute('src') !== url) $('vfImg').src = url;
+  }
+}
+
+async function processPhoto(sel){
+  var token = ++photoToken;
+  try {
+    var img = await loadImage(sel.dataUrl);
+    if (token !== photoToken || state.selection !== sel) return;
+    var iqa = analyzeImage(img);
+    if (token !== photoToken || state.selection !== sel) return;
+    sel.iqa = iqa;
+    renderIQA(iqa);
+    if (state.enhance) {
+      await new Promise(function(r){ setTimeout(r, 0); });
+      if (token !== photoToken || state.selection !== sel) return;
+      sel.enhancedDataUrl = enhanceImage(img);
+    }
+    if (token !== photoToken || state.selection !== sel) return;
+    updateEnhanceUI();
+  } catch (err) {
+    if (token !== photoToken || state.selection !== sel) return;
+    sel.iqa = null;
+    renderIQA(null);
+  }
+}
+
+function toggleEnhance(){
+  state.enhance = !state.enhance;
+  lsSet(LS.enhance, state.enhance ? '1' : '0');
+  if (!state.enhance) state.showOriginal = false;
+  updateEnhanceUI();
+  var sel = state.selection;
+  if (state.enhance && sel && sel.kind === 'photo' && !sel.enhancedDataUrl) {
+    var token = photoToken;
+    loadImage(sel.dataUrl).then(function(img){
+      if (token !== photoToken || state.selection !== sel) return;
+      sel.enhancedDataUrl = enhanceImage(img);
+      if (token !== photoToken || state.selection !== sel) return;
+      updateEnhanceUI();
+    }).catch(function(){});
+  }
+}
+
+function toggleCompare(){
+  if (!state.enhance) return;
+  var sel = state.selection;
+  if (!sel || sel.kind !== 'photo' || !sel.enhancedDataUrl) return;
+  state.showOriginal = !state.showOriginal;
+  updateEnhanceUI();
+}
+
 function onFile(e){
   var f = e.target.files && e.target.files[0];
   if (!f) return;
   if (!/^image\//.test(f.type || '')) { showNotice('fileNotImage'); e.target.value = ''; return; }
   var reader = new FileReader();
   reader.onload = function(){
-    state.selection = { kind: 'photo', dataUrl: String(reader.result), name: f.name || 'photo' };
+    state.selection = { kind: 'photo', dataUrl: String(reader.result), name: f.name || 'photo', enhancedDataUrl: null, iqa: null };
+    state.showOriginal = false;
     showPhotoPreview(state.selection.dataUrl);
+    renderIQA(null);
+    updateEnhanceUI();
     hideNotice();
     $('btnScan').disabled = false;
+    processPhoto(state.selection);
   };
   reader.onerror = function(){ showNotice('fileNotImage'); };
   reader.readAsDataURL(f);
@@ -1157,8 +1501,12 @@ var SCAN_MS = 2400;
 
 function selectSample(key){
   if (!SAMPLES[key]) return;
+  photoToken++;
+  state.showOriginal = false;
   state.selection = { kind: 'sample', key: key };
   showSampleArt(key);
+  renderIQA(null);
+  updateEnhanceUI();
   hideNotice();
   $('btnScan').disabled = false;
   runScan();
@@ -1219,7 +1567,8 @@ async function afterScanAnimation(token, sel){
     $('scanStep').textContent = t('apiCalling', { provider: provName });
     $('scanCard').classList.add('api-wait');
     try {
-      var data = await callVisionAPI(state.provider, key, sel.dataUrl, state.lang);
+      var sendUrl = (state.enhance && sel.enhancedDataUrl) ? sel.enhancedDataUrl : sel.dataUrl;
+      var data = await callVisionAPI(state.provider, key, sendUrl, state.lang);
       if (token !== scanToken) return;
       state.result = { type: 'live', data: data, model: model };
       finishScan(token, false);
@@ -1625,6 +1974,8 @@ $('keyOpenai').addEventListener('change', function(){ onKeyInput('openai', true)
 $('clearKeys').addEventListener('click', clearKeys);
 $('askInput').addEventListener('input', onAskInput);
 $('askClear').addEventListener('click', clearAsk);
+$('enhanceSwitch').addEventListener('click', toggleEnhance);
+$('enhanceCompare').addEventListener('click', toggleCompare);
 
 /* ======================= init ======================= */
 (function init(){
@@ -1635,10 +1986,12 @@ $('askClear').addEventListener('click', clearAsk);
   state.provider = lsGet(LS.provider) === 'openai' ? 'openai' : 'gemini';
   state.keys.gemini = lsGet(LS.gemini) || '';
   state.keys.openai = lsGet(LS.openai) || '';
+  state.enhance = lsGet(LS.enhance) !== '0';  // 기본 ON, 사용자가 끄면 기억
   $('keyGemini').value = state.keys.gemini;
   $('keyOpenai').value = state.keys.openai;
   applyI18n();
   $('vfTag').textContent = '';
+  updateEnhanceUI();
   setView('empty');
 })();
 
