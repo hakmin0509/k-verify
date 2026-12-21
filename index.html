@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-wide data-version="v10">
+<html lang="en" data-wide data-version="v10.1">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -12,7 +12,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<meta name="app-version" content="v10">
+<meta name="app-version" content="v10.1">
 <script>
 /* v8: apply the saved/system theme before first paint to avoid a flash */
 (function(){try{
@@ -679,6 +679,18 @@ html[data-theme="light"] .empty svg.loupe path:nth-of-type(2){stroke:#059669}
 .pin[data-side="right"] .pin-line{background:linear-gradient(270deg, rgba(var(--emeraldRgb),.8), rgba(var(--emeraldRgb),.2))}
 .pin[data-side="right"][data-status="warn"] .pin-line{background:linear-gradient(270deg, rgba(var(--goldRgb),.8), rgba(var(--goldRgb),.2))}
 .pin[data-side="right"][data-status="unknown"] .pin-line, .pin[data-side="right"][data-status="pulse"] .pin-line{background:linear-gradient(270deg, rgba(255,255,255,.5), rgba(255,255,255,.12))}
+/* ---------- v10.1: live overlay API error alert + API key prompt button ---------- */
+.live-alert{margin-top:8px; display:flex; align-items:flex-start; gap:6px; padding:8px 11px; border-radius:12px;
+  background:rgba(255,96,96,.16); border:1px solid rgba(255,96,96,.55); color:#FFD9D9;
+  font-family:var(--sans); font-size:11.5px; font-weight:700; line-height:1.4; word-break:keep-all; overflow-wrap:anywhere; pointer-events:none}
+.live-alert[hidden]{display:none !important}
+.live-key-btn{width:100%; min-height:46px; padding:9px 12px; border-radius:12px; border:1px solid rgba(var(--goldRgb),.7);
+  background:rgba(240,194,75,.18); color:#FFE9AE; font-family:var(--sans); font-size:12.5px; font-weight:800; line-height:1.3; text-align:center}
+.live-key-btn[hidden]{display:none !important}
+.live-key-btn:active{transform:translateY(1px)}
+.live-key-btn.live-key-pulse{animation:keyPulse .9s ease-out 1}
+@keyframes keyPulse{0%{box-shadow:0 0 0 0 rgba(var(--goldRgb),.75)} 100%{box-shadow:0 0 0 14px rgba(var(--goldRgb),0)}}
+.live-stab-dot[data-state="nokey"]{background:var(--gold)}
 </style>
 </head>
 <body>
@@ -1020,7 +1032,7 @@ html[data-theme="light"] .empty svg.loupe path:nth-of-type(2){stroke:#059669}
     </section>
   </main>
 
-  <footer class="foot">K-VERIFY · KOREA AUTHENTICITY &amp; PRICE SCANNER · FX 2026-12-21 · v10</footer>
+  <footer class="foot">K-VERIFY · KOREA AUTHENTICITY &amp; PRICE SCANNER · FX 2026-12-21 · v10.1</footer>
 </div>
 
 <!-- ================= v7: SETTINGS SHEET (AI vision API · model · live search) ================= -->
@@ -1089,6 +1101,7 @@ html[data-theme="light"] .empty svg.loupe path:nth-of-type(2){stroke:#059669}
     <div class="hud-root live-hud" id="liveHud"></div>
     <div class="live-flash" id="liveFlash"></div>
     <div class="live-bottom">
+      <button type="button" class="live-key-btn" id="liveKeyPrompt" hidden></button>
       <div class="live-stab-row">
         <span class="live-stab-dot" id="liveStabDot" data-state="starting"></span>
         <span class="live-stab-text" id="liveStab"></span>
@@ -1217,6 +1230,12 @@ var I18N = {
     liveAuto: "Auto scan",
     liveShoot: "📸 Scan now",
     liveClose: "✕ Close",
+    liveKeyNeed: "🔑 {provider} API key needed (tap to enter)",
+    provGeminiShort: "Gemini",
+    hudApiErrName: "⚠ API call failed · see the error below",
+    liveErrApi: "API error · {msg}",
+    liveErrNetwork: "Network error · {msg} — check your connection",
+    liveStabNoKey: "Enter an API key to scan",
     liveScanning: "Scanning with AI…",
     liveStabMoving: "Motion detected · hold steady",
     liveStabHolding: "Stabilizing… {sec}s",
@@ -1363,6 +1382,12 @@ var I18N = {
     liveAuto: "자동 스캔",
     liveShoot: "📸 지금 스캔",
     liveClose: "✕ 닫기",
+    liveKeyNeed: "🔑 {provider} API 키가 필요해요 (눌러서 입력)",
+    provGeminiShort: "제미나이",
+    hudApiErrName: "⚠ API 호출 실패 · 아래 오류를 확인하세요",
+    liveErrApi: "API 오류 · {msg}",
+    liveErrNetwork: "네트워크 오류 · {msg} — 연결을 확인해 주세요",
+    liveStabNoKey: "API 키를 입력하면 스캔할 수 있어요",
     liveScanning: "AI 판독 중…",
     liveStabMoving: "움직임 감지 중 · 잠시 멈춰 주세요",
     liveStabHolding: "동작 안정화 중… {sec}초",
@@ -1509,6 +1534,12 @@ var I18N = {
     liveAuto: "自動スキャン",
     liveShoot: "📸 今すぐスキャン",
     liveClose: "✕ 閉じる",
+    liveKeyNeed: "🔑 {provider} APIキーが必要です（タップして入力）",
+    provGeminiShort: "Gemini",
+    hudApiErrName: "⚠ API呼び出しに失敗 · 下のエラーを確認してください",
+    liveErrApi: "APIエラー · {msg}",
+    liveErrNetwork: "ネットワークエラー · {msg} — 接続を確認してください",
+    liveStabNoKey: "APIキーを入力するとスキャンできます",
     liveScanning: "AI判定中…",
     liveStabMoving: "動きを検知中・少し止めてください",
     liveStabHolding: "安定化中… {sec}秒",
@@ -1655,6 +1686,12 @@ var I18N = {
     liveAuto: "自动扫描",
     liveShoot: "📸 立即扫描",
     liveClose: "✕ 关闭",
+    liveKeyNeed: "🔑 需要 {provider} API 密钥（点击输入）",
+    provGeminiShort: "Gemini",
+    hudApiErrName: "⚠ API 调用失败 · 请查看下方错误",
+    liveErrApi: "API 错误 · {msg}",
+    liveErrNetwork: "网络错误 · {msg} — 请检查连接",
+    liveStabNoKey: "输入 API 密钥即可扫描",
     liveScanning: "AI 正在判定…",
     liveStabMoving: "检测到移动 · 请保持静止",
     liveStabHolding: "稳定中… {sec}秒",
@@ -2013,6 +2050,7 @@ var keySaveTimers = {};
 function saveKey(which){
   lsSet(which === 'gemini' ? LS.gemini : LS.openai, state.keys[which] || null);
   updateChip(); updateChipText();
+  if (LIVE.active) { updateLiveUI(); renderHud(); }   // v10.1: key saved while live → hide prompt / clear error
   var tag = $('savedTag'); tag.hidden = false;
   setTimeout(function(){ tag.hidden = true; }, 1600);
 }
@@ -2481,8 +2519,14 @@ function finishScan(token, failed, err){
   if (failed) {
     if (err && err.kind === 'network') showNotice('noticeFallback');
     else showNotice('noticeApiError', { msg: (err && err.detail) ? String(err.detail).slice(0, 80) : 'error' });
+    if (LIVE.active) LIVE.err = { kind: (err && err.kind) || '', detail: (err && (err.detail || err.message)) || 'error' };   // v10.1: API failure → show the cause inside the live overlay
+  } else {
+    LIVE.err = null;
+    // v10.1: keep the fresh result on the live HUD for the whole cooldown window before the next search re-arms
+    if (LIVE.active) LIVE.cooldownUntil = nowMs() + LIVE_COOLDOWN_MS;
   }
   renderResult(false);
+  renderHud();   // v10.1: update the live HUD (name · RESALE · pins) the moment the scan finishes
   updateLiveUI();
   if (!LIVE.active && window.matchMedia && window.matchMedia('(max-width: 959px)').matches) {
     setTimeout(function(){
@@ -2946,6 +2990,20 @@ var AI_SCHEMA = {
 
 function posNum(v){
   if (v === null || v === undefined || v === '') return null;
+  // v10.1: accept formatted price strings from the AI, e.g. "1,250,000원", "₩1,250,000", "125만원", "1.25M"
+  if (typeof v === 'string') {
+    var s = v.replace(/,/g, '').trim();
+    if (!s) return null;
+    var m = s.match(/-?\d+(?:\.\d+)?/);
+    if (!m) return null;
+    var num = parseFloat(m[0]);
+    var tail = s.slice(s.indexOf(m[0]) + m[0].length);
+    if (/^\s*만/.test(tail) || /만\s*원/.test(s)) num *= 10000;
+    else if (/^\s*(?:m(?:illion)?|M)/.test(tail)) num *= 1000000;
+    else if (/^\s*(?:k|K)\b/.test(tail) || /^\s*[kK]$/.test(tail)) num *= 1000;
+    num = Math.round(num);
+    return (isFinite(num) && num > 0) ? num : null;
+  }
   var n = Number(v);
   return (isFinite(n) && n > 0) ? Math.round(n) : null;
 }
@@ -3055,17 +3113,18 @@ function extractGrounding(gjson){
 
 async function callVisionAPI(provider, key, dataUrl, lang){
   var b64 = await toJpegBase64(dataUrl);
-  var ctrl = new AbortController();
-  var timer = setTimeout(function(){ ctrl.abort(); }, 45000);
-  try {
-    var res;
-    if (provider === 'gemini') {
-      var url = 'https://generativelanguage.googleapis.com/v1beta/models/' + GEMINI_MODEL + ':generateContent?key=' + encodeURIComponent(key);
-      // 🌐 Google Search 그라운딩: responseMimeType/responseSchema와 함께 쓸 수 없으므로
-      // 검색 모드에서는 스키마 없이 프롬프트로만 순수 JSON을 요구하고, 400 오류 시 일반 모드로 자동 재시도한다.
-      var attempts = state.search ? [true, false] : [false];
-      for (var a = 0; a < attempts.length; a++) {
-        var trySearch = attempts[a];
+  if (provider === 'gemini') {
+    var url = 'https://generativelanguage.googleapis.com/v1beta/models/' + GEMINI_MODEL + ':generateContent?key=' + encodeURIComponent(key);
+    // 🌐 Google Search 그라운딩: responseMimeType/responseSchema와 함께 쓸 수 없으므로
+    // 검색 모드에서는 스키마 없이 프롬프트로만 순수 JSON을 요구하고, 실패하면 일반 모드로 자동 재시도한다.
+    // v10.1: 400뿐 아니라 403/429/search 미지원 등 어떤 HTTP 오류로 실패해도 일반 비전 모드로 한 번 폴백한다.
+    var attempts = state.search ? [true, false] : [false];
+    var firstErr = null;
+    for (var a = 0; a < attempts.length; a++) {
+      var trySearch = attempts[a];
+      var ctrl = new AbortController();
+      var timer = setTimeout(function(){ ctrl.abort(); }, 45000);
+      try {
         var payload = {
           contents: [{
             role: 'user',
@@ -3079,7 +3138,7 @@ async function callVisionAPI(provider, key, dataUrl, lang){
             : { temperature: 0.2, responseMimeType: 'application/json', responseSchema: AI_SCHEMA }
         };
         if (trySearch) payload.tools = [{ google_search: {} }];
-        res = await fetch(url, {
+        var res = await fetch(url, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           signal: ctrl.signal,
@@ -3088,8 +3147,9 @@ async function callVisionAPI(provider, key, dataUrl, lang){
         if (!res.ok) {
           var gj = null; try { gj = await res.json(); } catch (e) {}
           var gm = (gj && gj.error && gj.error.message) ? gj.error.message : ('HTTP ' + res.status);
-          if (trySearch && res.status === 400 && a < attempts.length - 1) continue;  // 400 → 검색 없이 일반 모드로 안전 폴백
-          throw apiErr('http', res.status + ' · ' + String(gm).slice(0, 70));
+          var herr = apiErr('http', res.status + ' · ' + String(gm).slice(0, 70));
+          if (trySearch && a < attempts.length - 1) { firstErr = herr; continue; }   // v10.1: any search-mode failure → normal vision fallback
+          throw herr;
         }
         var gjson = await res.json();
         var cand = (gjson.candidates || [])[0] || {};
@@ -3099,40 +3159,50 @@ async function callVisionAPI(provider, key, dataUrl, lang){
         gdata.grounding = extractGrounding(gjson);
         gdata.searchUsed = trySearch;
         return gdata;
+      } catch (e) {
+        if (e && e.__kverify) throw e;
+        if (e && e.name === 'AbortError') throw apiErr('http', 'timeout');
+        throw apiErr('network', (e && e.message) ? e.message : 'fetch failed');
+      } finally {
+        clearTimeout(timer);
       }
-    } else {
-      var prompt = buildPrompt(lang, false);
-      res = await fetch('https://api.openai.com/v1/chat/completions', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + key },
-        signal: ctrl.signal,
-        body: JSON.stringify({
-          model: OPENAI_MODEL,
-          messages: [
-            { role: 'system', content: 'You are K-Verify, a Korea authenticity pre-check and used-market price assistant. Reply with a single JSON object only.' },
-            { role: 'user', content: [
-              { type: 'text', text: prompt },
-              { type: 'image_url', image_url: { url: 'data:image/jpeg;base64,' + b64 } }
-            ] }
-          ],
-          response_format: { type: 'json_object' }
-        })
-      });
-      if (!res.ok) {
-        var oj = null; try { oj = await res.json(); } catch (e) {}
-        var om = (oj && oj.error && oj.error.message) ? oj.error.message : ('HTTP ' + res.status);
-        throw apiErr('http', res.status + ' · ' + String(om).slice(0, 70));
-      }
-      var ojson = await res.json();
-      var msg = (((ojson.choices || [])[0] || {}).message || {}).content || '';
-      return normalizeAI(parseJsonLoose(msg), lang);
     }
+    throw firstErr || apiErr('http', 'no response');
+  }
+  var ctrl2 = new AbortController();
+  var timer2 = setTimeout(function(){ ctrl2.abort(); }, 45000);
+  try {
+    var prompt = buildPrompt(lang, false);
+    var res2 = await fetch('https://api.openai.com/v1/chat/completions', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + key },
+      signal: ctrl2.signal,
+      body: JSON.stringify({
+        model: OPENAI_MODEL,
+        messages: [
+          { role: 'system', content: 'You are K-Verify, a Korea authenticity pre-check and used-market price assistant. Reply with a single JSON object only.' },
+          { role: 'user', content: [
+            { type: 'text', text: prompt },
+            { type: 'image_url', image_url: { url: 'data:image/jpeg;base64,' + b64 } }
+          ] }
+        ],
+        response_format: { type: 'json_object' }
+      })
+    });
+    if (!res2.ok) {
+      var oj = null; try { oj = await res2.json(); } catch (e) {}
+      var om = (oj && oj.error && oj.error.message) ? oj.error.message : ('HTTP ' + res2.status);
+      throw apiErr('http', res2.status + ' · ' + String(om).slice(0, 70));
+    }
+    var ojson = await res2.json();
+    var msg = (((ojson.choices || [])[0] || {}).message || {}).content || '';
+    return normalizeAI(parseJsonLoose(msg), lang);
   } catch (e) {
     if (e && e.__kverify) throw e;
     if (e && e.name === 'AbortError') throw apiErr('http', 'timeout');
     throw apiErr('network', (e && e.message) ? e.message : 'fetch failed');
   } finally {
-    clearTimeout(timer);
+    clearTimeout(timer2);
   }
 }
 
@@ -3153,6 +3223,7 @@ function hudMarkup(){
         '<span class="lt-disc" data-hud="disc" hidden></span>' +
       '</span>' +
     '</div>' +
+    '<div class="live-alert" data-hud="alert" hidden></div>' +
     '<div class="hud-pins" data-hud="pins"></div>';
 }
 
@@ -3236,8 +3307,15 @@ function renderHud(){
   var busy = !!state.busy;
   var dBase = (!busy && state.result) ? currentData() : null;
   var liveSearching = LIVE.active && LIVE.armed && !busy;
+  var lerr = (LIVE.active && !busy && LIVE.err) ? liveErrLine(LIVE.err) : '';   // v10.1: API failure reason shown inside the live overlay (translated on every render)
   // live mode: after a match, once the item moves again (re-armed) the HUD goes back to searching
-  var m = liveSearching ? hudModel(null) : hudModel(dBase);
+  var m = (liveSearching || lerr) ? hudModel(null) : hudModel(dBase);
+  if (lerr) m.name = t('hudApiErrName');
+  var alEl = live.querySelector('[data-hud="alert"]');
+  if (alEl) {
+    alEl.hidden = !lerr;
+    alEl.textContent = lerr ? ('⚠ ' + lerr) : '';
+  }
   var top = live.querySelector('[data-hud="top"]');
   if (top) top.classList.toggle('is-waiting', !m.hasData);
   var nEl = live.querySelector('[data-hud="name"]');
@@ -3255,6 +3333,21 @@ function renderHud(){
   // v10: mini-box corner tags switch from 01..05 to the AI checkpoint labels after the scan
   TRK.live.tags = (m.hasData && !busy && LIVE.active && state.result) ? trkResultTags() : null;
   updateTrackBadges();   // v10
+}
+
+/* v10.1: concise API error line for the live overlay */
+function liveErrLine(err){
+  var msg = (err && err.detail) ? String(err.detail).slice(0, 70) : 'error';
+  if (err && err.kind === 'network') return t('liveErrNetwork', { msg: msg });
+  return t('liveErrApi', { msg: msg });
+}
+/* v10.1: key prompt button inside the live overlay when the active provider has no API key */
+function updateLiveKeyPrompt(){
+  var btn = $('liveKeyPrompt');
+  if (!btn) return;
+  var need = !!LIVE.active && !currentKey();
+  btn.hidden = !need;
+  if (need) btn.textContent = t('liveKeyNeed', { provider: state.provider === 'openai' ? 'OpenAI' : t('provGeminiShort') });
 }
 
 function hideLiveNotice(){ $('liveNotice').hidden = true; }
@@ -3280,11 +3373,12 @@ var LIVE = {
   moved: false,
   cooldownUntil: 0,
   lastIqa: null,
-  lastIqaAt: 0
+  lastIqaAt: 0,
+  err: null
 };
 var LIVE_TICK_MS = 250;
-var LIVE_STABLE_MS = 1500;
-var LIVE_STABLE_DIFF = 2.2;
+var LIVE_STABLE_MS = 1200;
+var LIVE_STABLE_DIFF = 4.0;
 var LIVE_MOVE_DIFF = 5.0;
 var LIVE_COOLDOWN_MS = 3000;
 var LIVE_W = 64, LIVE_H = 48;
@@ -3362,6 +3456,7 @@ function liveTick(){
   if (!LIVE.armed && LIVE.moved && now >= LIVE.cooldownUntil) {
     LIVE.armed = true;
     LIVE.moved = false;
+    LIVE.err = null;   // v10.1: new search round → clear the previous API error
     renderHud();
   }
 
@@ -3415,8 +3510,21 @@ function liveTick(){
 
 async function liveCaptureAndScan(auto){
   if (!LIVE.active || state.busy) return;
+  // v10.1: no API key → stay in the live overlay and surface the key prompt button instead of a silent fake result
+  if (!currentKey()) {
+    LIVE.err = null;
+    LIVE.armed = false;
+    LIVE.moved = false;
+    LIVE.cooldownUntil = nowMs() + LIVE_COOLDOWN_MS;
+    updateLiveUI();
+    renderHud();
+    var kb = $('liveKeyPrompt');
+    if (kb) { kb.classList.remove('live-key-pulse'); void kb.offsetWidth; kb.classList.add('live-key-pulse'); }
+    return;
+  }
   var dataUrl = captureLiveFrame();
   if (!dataUrl) return;
+  LIVE.err = null;
   LIVE.stableSince = 0;
   LIVE.iqaFail = false;
   LIVE.locked = false;
@@ -3445,6 +3553,7 @@ function liveStabInfo(){
   var now = nowMs();
   if (!LIVE.active) return { state: 'starting', text: '', pct: 0 };
   if (state.busy) return { state: 'busy', text: t('liveStabBusy'), pct: 100 };
+  if (!currentKey()) return { state: 'nokey', text: t('liveStabNoKey'), pct: 100 };
   if (!LIVE.auto) return { state: 'off', text: t('liveStabOff'), pct: 0 };
   if (!LIVE.armed) return { state: 'cooldown', text: t('liveStabCooldown'), pct: 0 };
   if (!LIVE.stableSince) return { state: 'moving', text: t('liveStabMoving'), pct: 0 };
@@ -3468,6 +3577,7 @@ function updateLiveUI(){
   $('liveMotion').textContent = LIVE.active ? ('Δ ' + LIVE.diff.toFixed(1)) : '';
   $('liveAuto').setAttribute('aria-checked', LIVE.auto ? 'true' : 'false');
   $('liveShoot').disabled = !!state.busy;
+  updateLiveKeyPrompt();   // v10.1
 }
 
 function toggleLiveAuto(){
@@ -3508,6 +3618,7 @@ async function startLive(){
     LIVE.cooldownUntil = 0;
     LIVE.lastIqa = null;
     LIVE.lastIqaAt = 0;
+    LIVE.err = null;   // v10.1
     LIVE.auto = lsGet(LS.liveAuto) !== '0';
     clearInterval(LIVE.timer);
     LIVE.timer = setInterval(liveTick, LIVE_TICK_MS);
@@ -3534,6 +3645,7 @@ function stopLive(){
   LIVE.stableSince = 0;
   LIVE.locked = false;
   LIVE.iqaFail = false;
+  LIVE.err = null;   // v10.1
   stopLiveTrack();                          // v10
   var v = $('liveVideo');
   if (v) {
@@ -4172,6 +4284,16 @@ $('btnLive').addEventListener('click', function(){ startLive(); });
 $('liveAuto').addEventListener('click', toggleLiveAuto);
 $('liveShoot').addEventListener('click', function(){ if (!LIVE.active || state.busy) return; liveCaptureAndScan(false); });
 $('liveClose').addEventListener('click', stopLive);
+$('liveKeyPrompt').addEventListener('click', function(){
+  // v10.1: close the live overlay and open the settings sheet right away so the key can be entered
+  var prov = state.provider;
+  stopLive();
+  openSettings();
+  setTimeout(function(){
+    var inp = $(prov === 'openai' ? 'keyOpenai' : 'keyGemini');
+    if (inp) { try { inp.focus(); } catch (e) {} }
+  }, 90);
+});
 $('searchSwitch').addEventListener('click', toggleSearch);
 $('mapToggle').addEventListener('click', function(){ toggleMapPanel(); });
 
