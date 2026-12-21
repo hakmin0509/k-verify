@@ -1,0 +1,1658 @@
+<!doctype html>
+<html lang="en" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0e12">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="K-Verify">
+<title>K-Verify · Korea Authenticity &amp; Price Scanner</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+/* LOOK — a jeweler's inspection bench under loupe light.
+   Could be: (1) a customs inspection tray under UV light, (2) a gold hallmark bar resting on black velvet, (3) a night-market price ledger with stamped columns.
+   Chosen: the jeweler's loupe on black velvet — deep charcoal velvet ground, emerald "pass" lamp, gold hallmark ink, red alert seal.
+   Everything sits like an inspection slip: the item is staged in a viewfinder at the top, and the report below reads like a hallmark certificate card (score ring -> verdict stamp -> 5 hallmark lines -> price hallmarks). */
+@property --p { syntax: '<number>'; inherits: true; initial-value: 0; }
+:root{
+  color-scheme: dark;
+  --bg:#090A0C; --bg2:#0D0F12;
+  --card:#12151A; --card2:#171B21; --fill:#14181D; --deep:#0C0F12;
+  --line:rgba(255,255,255,.075); --line2:rgba(255,255,255,.15);
+  --text:#F3F5F7; --muted:#9CA6B1; --faint:#7C8691; --soft:#C9D0D8;
+  --emerald:#2FE3A0; --emerald2:#19C48B; --emeraldBg:rgba(47,227,160,.12); --emeraldInk:#04130D;
+  --gold:#F0C24B; --goldBg:rgba(240,194,75,.12); --goldInk:#2A1B02;
+  --red:#FF6060; --redBg:rgba(255,96,96,.12); --redSoft:#FFB4B4;
+  --mono:'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, 'Liberation Mono', 'DejaVu Sans Mono', monospace;
+  --sans:'Pretendard', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Apple SD Gothic Neo', 'Noto Sans KR', 'Noto Sans CJK KR', 'Malgun Gothic', 'Noto Sans', 'Liberation Sans', 'Helvetica Neue', Arial, 'DejaVu Sans', sans-serif;
+}
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%; scroll-behavior:smooth}
+body{
+  margin:0; min-height:100vh;
+  background:
+    radial-gradient(900px 520px at 88% -12%, rgba(47,227,160,.10), transparent 62%),
+    radial-gradient(760px 460px at -12% 6%, rgba(240,194,75,.075), transparent 58%),
+    linear-gradient(180deg, #08090B 0%, #0B0D10 42%, #08090B 100%);
+  color:var(--text); font-family:var(--sans); font-variant-numeric:tabular-nums;
+  line-height:1.45; overflow-wrap:break-word;
+}
+button,input{font-family:inherit}
+button{cursor:pointer}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(--emerald); outline-offset:2px}
+[hidden]{display:none !important}
+
+.wrap{max-width:1160px; margin:0 auto; padding:14px 14px calc(30px + env(safe-area-inset-bottom));}
+.wrap *{min-width:0}
+
+/* ---------- header ---------- */
+.top{display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px 16px; padding:2px 2px 12px}
+.brand{display:flex; align-items:center; gap:11px; min-width:0}
+.brand-svg{width:46px; height:46px; flex:none}
+.brand-name{font-family:var(--mono); font-weight:800; font-size:21px; letter-spacing:.12em; line-height:1}
+.brand-name b{color:var(--emerald); font-weight:800}
+.tagline{margin-top:4px; font-size:12px; color:var(--muted); max-width:440px; line-height:1.4}
+.langs{display:flex; gap:3px; padding:4px; background:#111418; border:1px solid var(--line); border-radius:15px; width:100%; flex:none}
+.lang{flex:1; min-height:44px; padding:0 6px; border:0; border-radius:11px; background:transparent; color:var(--muted); font-weight:700; font-size:13.5px; letter-spacing:.01em; transition:background .15s, color .15s; white-space:nowrap}
+.lang[aria-selected="true"]{background:linear-gradient(180deg,#3BEFB0,#23CF93); color:var(--emeraldInk); box-shadow:0 4px 14px rgba(47,227,160,.25)}
+.lang:active{transform:translateY(1px)}
+@media (min-width:700px){
+  .langs{width:auto}
+  .lang{flex:0 0 auto; padding:0 15px}
+}
+
+/* ---------- layout ---------- */
+.grid{display:grid; grid-template-columns:minmax(0,1fr); gap:14px; align-items:start}
+@media (min-width:960px){ .grid{grid-template-columns:minmax(0,432px) minmax(0,1fr); gap:18px} }
+
+/* ---------- stage card ---------- */
+.stage{background:linear-gradient(180deg,#15191E 0%,#101317 100%); border:1px solid var(--line); border-radius:22px; padding:14px;
+  box-shadow:0 24px 60px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.04); min-width:0}
+.stage h2{margin:0; font-size:17px; font-weight:800; letter-spacing:-.01em}
+.stage-sub{margin:4px 0 11px; font-size:12.5px; color:var(--muted); line-height:1.45}
+
+.viewfinder{position:relative; aspect-ratio:16/10; border-radius:16px; overflow:hidden;
+  background:radial-gradient(120% 95% at 50% 40%, #1B2129 0%, #0B0D10 72%); border:1px solid var(--line2)}
+.vf-grid{position:absolute; inset:0; pointer-events:none; opacity:.75;
+  background-image:linear-gradient(rgba(255,255,255,.035) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.035) 1px, transparent 1px);
+  background-size:28px 28px}
+.vf-shade{position:absolute; inset:0; pointer-events:none; box-shadow:inset 0 0 46px rgba(0,0,0,.55)}
+.vf-stage{position:absolute; inset:0; display:flex; align-items:center; justify-content:center; padding:16px 16px 22px}
+.vf-stage svg.art{width:88%; height:88%; max-height:100%; display:block}
+.vf-stage img{max-width:100%; max-height:100%; object-fit:contain; border-radius:8px; display:block}
+.vf-empty{position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; padding:18px; text-align:center}
+.vf-empty svg{width:50px; height:50px; color:var(--faint)}
+.vf-empty p{margin:0; font-size:12.5px; color:var(--muted); max-width:290px; line-height:1.45}
+.vf-corner{position:absolute; width:20px; height:20px; border:2px solid rgba(47,227,160,.78); pointer-events:none}
+.vf-corner.tl{top:10px; left:10px; border-right:0; border-bottom:0; border-radius:7px 0 0 0}
+.vf-corner.tr{top:10px; right:10px; border-left:0; border-bottom:0; border-radius:0 7px 0 0}
+.vf-corner.bl{bottom:10px; left:10px; border-right:0; border-top:0; border-radius:0 0 0 7px}
+.vf-corner.br{bottom:10px; right:10px; border-left:0; border-top:0; border-radius:0 0 7px 0}
+.vf-tag{position:absolute; left:10px; bottom:10px; max-width:72%; font-family:var(--mono); font-size:10.5px; font-weight:700; letter-spacing:.05em;
+  color:#DCE2E8; background:rgba(8,10,12,.74); border:1px solid rgba(255,255,255,.1); padding:4px 8px; border-radius:7px;
+  white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.vf-tag:empty{display:none}
+.vf-scanline{position:absolute; left:0; right:0; top:0; height:2px; opacity:0; pointer-events:none;
+  background:linear-gradient(90deg, transparent, var(--emerald), transparent); box-shadow:0 0 18px 2px rgba(47,227,160,.55)}
+.scanning .vf-scanline{opacity:1; animation:sweep 1.15s cubic-bezier(.45,0,.55,1) infinite alternate}
+@keyframes sweep{from{top:4%} to{top:96%}}
+.scanning .vf-corner{border-color:var(--emerald); animation:cornerPulse 1s ease-in-out infinite alternate}
+@keyframes cornerPulse{from{opacity:.55} to{opacity:1}}
+
+.actions{display:flex; gap:8px; margin-top:12px}
+.btn{display:inline-flex; align-items:center; justify-content:center; gap:7px; min-height:50px; padding:6px 10px; border-radius:14px;
+  font-weight:800; font-size:13.5px; line-height:1.18; border:1px solid transparent; text-align:center; user-select:none;
+  transition:transform .08s ease, border-color .15s, filter .15s}
+.btn:active{transform:translateY(1px) scale(.995)}
+.btn svg{flex:none}
+.btn-photo{flex:1.05; background:#1A1F26; border-color:var(--line2); color:var(--text)}
+.btn-photo:hover{border-color:rgba(47,227,160,.45)}
+.btn-scan{flex:1; background:linear-gradient(180deg,#3BEFB0 0%,#19C48B 100%); color:var(--emeraldInk); font-family:var(--mono); letter-spacing:.03em;
+  box-shadow:0 10px 26px rgba(47,227,160,.22), inset 0 1px 0 rgba(255,255,255,.35)}
+.btn-scan:disabled{opacity:.36; cursor:not-allowed; box-shadow:none; filter:saturate(.5)}
+.btn-scan svg{width:17px; height:17px}
+
+.samples{margin-top:14px}
+.samples-title{font-size:12px; font-weight:700; color:var(--muted); margin-bottom:7px}
+.sample-list{display:grid; gap:7px}
+.sample{display:flex; align-items:center; gap:11px; width:100%; min-height:56px; padding:8px 11px; background:var(--fill);
+  border:1px solid var(--line); border-radius:14px; color:var(--text); text-align:left; transition:border-color .15s, background .15s}
+.sample:hover{border-color:rgba(240,194,75,.55); background:#181D23}
+.sample:active{transform:scale(.995)}
+.sample-no{font-family:var(--mono); font-size:11.5px; font-weight:800; color:var(--gold); flex:none; width:20px}
+.sample-txt{flex:1; min-width:0}
+.sample-name{display:block; font-size:13.5px; font-weight:750; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.sample-sub{display:block; font-size:11px; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; margin-top:1px}
+.sample-go{flex:none; font-family:var(--mono); font-size:9.5px; font-weight:800; letter-spacing:.07em; color:var(--muted);
+  border:1px solid var(--line2); padding:5px 7px; border-radius:7px}
+.sample:hover .sample-go{color:var(--goldInk); background:var(--gold); border-color:var(--gold)}
+
+/* ---------- API drawer ---------- */
+.drawer{margin-top:14px; border-top:1px solid var(--line); padding-top:10px}
+.drawer-toggle{display:flex; align-items:center; justify-content:space-between; gap:10px; width:100%; min-height:46px; padding:0 2px;
+  background:none; border:0; color:var(--text); font-weight:750; font-size:13px; text-align:left}
+.dt-left{display:flex; align-items:center; gap:8px}
+.dt-left svg{width:18px; height:18px; color:var(--gold); flex:none}
+.dt-right{display:flex; align-items:center; gap:8px; flex:none}
+.chip{font-family:var(--mono); font-size:9.5px; font-weight:800; letter-spacing:.06em; padding:4px 7px; border-radius:6px;
+  border:1px solid var(--line2); color:var(--muted); white-space:nowrap}
+.chip.on{color:var(--emerald); border-color:rgba(47,227,160,.45); background:var(--emeraldBg)}
+.chev{width:18px; height:18px; color:var(--muted); transition:transform .2s}
+.drawer-toggle[aria-expanded="true"] .chev{transform:rotate(180deg)}
+.drawer-body{padding-top:10px}
+.prov{display:grid; grid-template-columns:1fr 1fr; gap:7px; margin-bottom:4px}
+.prov-btn{display:flex; flex-direction:column; align-items:flex-start; gap:1px; min-height:64px; padding:8px 10px; background:var(--fill);
+  border:1px solid var(--line); border-radius:13px; color:var(--text); text-align:left}
+.prov-btn.active{border-color:rgba(47,227,160,.6); background:linear-gradient(180deg, rgba(47,227,160,.10), rgba(47,227,160,.03)); box-shadow:inset 0 0 0 1px rgba(47,227,160,.18)}
+.pv-name{font-size:12.5px; font-weight:800}
+.pv-sub{font-size:10.5px; color:var(--muted)}
+.pv-model{font-family:var(--mono); font-size:9.8px; color:var(--gold); margin-top:2px; letter-spacing:.01em}
+.fld{display:block; margin-top:9px}
+.fld-lab{display:block; font-size:11.5px; font-weight:700; color:var(--muted); margin-bottom:4px}
+.fld input{width:100%; height:46px; padding:0 12px; background:#0D1014; border:1px solid var(--line2); border-radius:12px;
+  color:var(--text); font-family:var(--mono); font-size:13px; outline:none}
+.fld input:focus{border-color:var(--emerald); box-shadow:0 0 0 3px rgba(47,227,160,.12)}
+.api-note{font-size:11px; color:var(--faint); line-height:1.5; margin:10px 0 8px}
+.api-links{display:flex; flex-wrap:wrap; gap:4px 16px; font-size:11.5px; margin-bottom:4px}
+.api-links a{color:var(--emerald); text-decoration:none; border-bottom:1px dashed rgba(47,227,160,.4); padding:6px 0}
+.api-foot{display:flex; align-items:center; justify-content:space-between; gap:10px}
+.saved-tag{font-size:11px; color:var(--emerald); font-weight:700}
+.btn-link{background:none; border:0; padding:8px 0; min-height:40px; font-size:11.5px; font-weight:700; color:var(--faint);
+  text-decoration:underline; text-underline-offset:3px}
+.btn-link.danger{color:var(--redSoft)}
+
+/* ---------- result column ---------- */
+.result-wrap{min-width:0; display:flex; flex-direction:column; gap:12px}
+.notice{display:flex; gap:9px; align-items:flex-start; background:var(--goldBg); border:1px solid rgba(240,194,75,.4); color:#F6DFA6;
+  border-radius:14px; padding:11px 12px; font-size:12px; line-height:1.5}
+.notice svg{flex:none; margin-top:1px; color:var(--gold)}
+
+.empty{background:linear-gradient(180deg,#12161A,#0E1115); border:1px dashed var(--line2); border-radius:22px; padding:32px 20px;
+  text-align:center; display:flex; flex-direction:column; align-items:center; gap:8px}
+.empty svg.loupe{width:84px; height:84px}
+.empty h3{margin:6px 0 0; font-size:15.5px; font-weight:800}
+.empty p{margin:0; font-size:12.5px; color:var(--muted); max-width:380px; line-height:1.55}
+.empty-ck{display:flex; flex-wrap:wrap; justify-content:center; gap:6px; margin-top:8px}
+.empty-ck span{font-size:10.5px; color:var(--faint); border:1px solid var(--line); border-radius:999px; padding:4px 9px}
+
+.scan-card{background:linear-gradient(180deg,#14181D,#0F1216); border:1px solid var(--line); border-radius:22px; padding:18px 16px}
+.scan-top{display:flex; align-items:baseline; justify-content:space-between; gap:12px; margin-bottom:12px}
+.scan-pct{font-family:var(--mono); font-size:34px; font-weight:800; color:var(--emerald); line-height:1; letter-spacing:-.02em}
+.scan-step{font-size:12.5px; color:var(--muted); text-align:right; flex:1}
+.scan-bar{height:6px; border-radius:99px; background:#1D232A; overflow:hidden}
+.scan-fill{height:100%; width:0%; border-radius:99px; background:linear-gradient(90deg,#19C48B,#3BEFB0); box-shadow:0 0 14px rgba(47,227,160,.5)}
+.scan-ck{display:grid; grid-template-columns:1fr 1fr; gap:7px 10px; margin-top:14px}
+.sck{display:flex; align-items:center; gap:7px; font-size:11.5px; color:var(--faint); transition:color .2s; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.sck .dot{width:7px; height:7px; border-radius:50%; background:#2C343D; flex:none; transition:background .2s}
+.sck.on{color:var(--text)}
+.sck.on .dot{background:var(--emerald); box-shadow:0 0 8px rgba(47,227,160,.6)}
+.api-wait .scan-pct{animation:pulse 1.1s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:1} 50%{opacity:.45}}
+
+/* ---------- result card ---------- */
+.res-card{--vc:var(--gold); --vbg:var(--goldBg); background:linear-gradient(180deg,#161A1F 0%,#101317 100%); border:1px solid var(--line);
+  border-radius:22px; padding:16px; box-shadow:0 24px 60px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.04)}
+.res-card.v-good{--vc:var(--emerald); --vbg:var(--emeraldBg)}
+.res-card.v-check{--vc:var(--gold); --vbg:var(--goldBg)}
+.res-card.v-risk{--vc:var(--red); --vbg:var(--redBg)}
+.res-head{display:flex; align-items:flex-start; justify-content:space-between; gap:12px}
+.res-title{flex:1}
+.res-name{margin:0; font-size:19px; font-weight:850; letter-spacing:-.01em; line-height:1.25}
+.res-cat{margin-top:3px; font-size:12px; color:var(--muted)}
+.score{position:relative; width:88px; height:88px; flex:none; border-radius:50%; display:grid; place-items:center;
+  background:conic-gradient(var(--vc) calc(var(--p,0) * 1%), rgba(255,255,255,.08) 0);
+  transition:--p .9s cubic-bezier(.2,.8,.2,1)}
+.score::before{content:""; position:absolute; inset:5px; border-radius:50%; background:#0F1216; border:1px solid rgba(255,255,255,.05)}
+.score-in{position:relative; display:flex; flex-direction:column; align-items:center; justify-content:center; line-height:1}
+.score-num{font-family:var(--mono); font-size:25px; font-weight:800; color:var(--text)}
+.score-cap{font-family:var(--mono); font-size:7.6px; font-weight:700; letter-spacing:.03em; color:var(--muted); text-align:center; max-width:64px; margin-top:3px; line-height:1.3}
+.verdict-row{display:flex; align-items:center; flex-wrap:wrap; gap:6px 8px; margin-top:12px}
+.verdict{font-family:var(--mono); font-weight:800; font-size:13px; letter-spacing:.09em; color:var(--vc); background:var(--vbg);
+  border:1.5px solid var(--vc); border-radius:9px; padding:5px 11px; white-space:nowrap}
+.vsub{font-size:12px; color:var(--soft); font-weight:600}
+.src-tag{margin-left:auto; font-family:var(--mono); font-size:9.5px; font-weight:700; letter-spacing:.03em; color:var(--muted);
+  border:1px solid var(--line2); border-radius:7px; padding:4px 7px; white-space:nowrap}
+.res-summary{margin:11px 0 0; font-size:13px; line-height:1.6; color:#D8DDE3}
+.checks{margin-top:12px; border-top:1px solid var(--line)}
+.ck{display:flex; gap:10px; padding:11px 0; border-bottom:1px solid var(--line)}
+.ck:last-child{border-bottom:0}
+.ck-ic{width:30px; height:30px; border-radius:50%; flex:none; display:grid; place-items:center; font-weight:900; font-size:15px; font-family:var(--mono)}
+.ck.st-good .ck-ic{background:var(--emerald); color:var(--emeraldInk)}
+.ck.st-warn .ck-ic{background:var(--gold); color:var(--goldInk)}
+.ck.st-unknown .ck-ic{background:#1D232A; color:var(--muted); border:1px solid var(--line2)}
+.ck-body{flex:1}
+.ck-head{display:flex; align-items:baseline; flex-wrap:wrap; gap:2px 7px}
+.ck-name{font-size:13.5px; font-weight:800}
+.ck-en{font-family:var(--mono); font-size:9.5px; color:var(--faint); letter-spacing:.02em}
+.ck-en:empty{display:none}
+.ck-st{margin-left:auto; font-family:var(--mono); font-size:10px; font-weight:800; letter-spacing:.04em}
+.ck.st-good .ck-st{color:var(--emerald)}
+.ck.st-warn .ck-st{color:var(--gold)}
+.ck.st-unknown .ck-st{color:var(--muted)}
+.ck-note{margin:3px 0 0; font-size:12px; line-height:1.5; color:#AEB7C1}
+
+.price-box{margin-top:12px; background:var(--deep); border:1px solid var(--line); border-radius:16px; padding:13px 13px 11px}
+.pb-title{margin:0; font-size:12px; font-weight:750; color:var(--muted)}
+.price-main{display:flex; align-items:baseline; flex-wrap:wrap; gap:2px 12px; margin-top:3px}
+.price-krw{font-family:var(--mono); font-size:28px; font-weight:800; letter-spacing:-.02em; color:var(--text); line-height:1.15}
+.price-range{font-size:11.5px; color:var(--muted)}
+.fx-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:7px; margin-top:10px}
+.fx-cell{background:#14191E; border:1px solid var(--line); border-radius:11px; padding:7px 9px}
+.fx-cur{font-family:var(--mono); font-size:9.5px; font-weight:800; color:var(--muted); letter-spacing:.06em}
+.fx-val{font-family:var(--mono); font-size:13.5px; font-weight:800; margin-top:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.fx-note{margin:8px 0 0; font-size:9.8px; color:var(--faint); line-height:1.45}
+
+.ask-box{margin-top:12px}
+.ask-lab{display:block; font-size:12px; font-weight:750; color:var(--muted); margin-bottom:6px}
+.ask-field{display:flex; align-items:center; gap:8px; height:52px; padding:0 6px 0 13px; background:var(--deep); border:1px solid var(--line2); border-radius:14px; transition:border-color .15s, box-shadow .15s}
+.ask-field:focus-within{border-color:var(--emerald); box-shadow:0 0 0 3px rgba(47,227,160,.13)}
+.ask-won{font-family:var(--mono); font-size:17px; font-weight:800; color:var(--gold); flex:none}
+.ask-input{flex:1; min-width:0; height:100%; background:none; border:0; outline:0; color:var(--text); font-family:var(--mono); font-size:19px; font-weight:800; letter-spacing:-.01em}
+.ask-input::placeholder{color:#58626D; font-weight:600; font-size:15px}
+.ask-clear{width:40px; height:40px; flex:none; border:0; border-radius:10px; background:#1A1F26; color:var(--muted); font-size:18px; line-height:1; display:none}
+.ask-field.has-val .ask-clear{display:grid; place-items:center}
+.ask-result{display:flex; align-items:center; flex-wrap:wrap; gap:6px 10px; margin-top:9px}
+.ask-badge{font-family:var(--mono); font-size:12px; font-weight:800; letter-spacing:.06em; padding:5px 10px; border-radius:8px;
+  border:1.5px solid var(--c); color:var(--c); background:var(--cbg); white-space:nowrap}
+.ask-badge.fair{--c:var(--emerald); --cbg:var(--emeraldBg)}
+.ask-badge.neg{--c:var(--gold); --cbg:var(--goldBg)}
+.ask-badge.over{--c:var(--red); --cbg:var(--redBg)}
+.ask-detail{font-size:12px; color:var(--soft); font-weight:600; line-height:1.45}
+.ask-hint{margin:7px 0 0; font-size:11px; color:var(--faint); line-height:1.5}
+
+.disc{display:flex; gap:8px; align-items:flex-start; margin:14px 0 0; padding-top:12px; border-top:1px dashed var(--line2); font-size:11.5px; line-height:1.5; color:#8E98A3}
+.disc svg{flex:none; margin-top:1px; color:var(--gold)}
+
+.foot{margin-top:16px; text-align:center; font-family:var(--mono); font-size:10px; letter-spacing:.05em; color:var(--faint)}
+
+@media (prefers-reduced-motion: reduce){
+  *{animation:none !important; transition:none !important; scroll-behavior:auto !important}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <div class="brand">
+      <svg class="brand-svg" viewBox="0 0 48 48" aria-hidden="true">
+        <rect x="2" y="2" width="44" height="44" rx="13" fill="#101418" stroke="rgba(240,194,75,.45)"/>
+        <circle cx="22" cy="22" r="10.5" fill="none" stroke="#2FE3A0" stroke-width="2.4"/>
+        <path d="M30 30l8 8" stroke="#F0C24B" stroke-width="3.4" stroke-linecap="round"/>
+        <path d="M22 17v10M17 22h10" stroke="#2FE3A0" stroke-width="1.2" opacity=".6"/>
+      </svg>
+      <div>
+        <div class="brand-name">K<b>-</b>VERIFY</div>
+        <div class="tagline" data-i18n="tagline">Authenticity red flags &amp; Korea market price check for foreign shoppers</div>
+      </div>
+    </div>
+    <nav class="langs" role="tablist" aria-label="Language">
+      <button type="button" class="lang" role="tab" data-lang="en" aria-selected="true">EN</button>
+      <button type="button" class="lang" role="tab" data-lang="ko" aria-selected="false">한국어</button>
+      <button type="button" class="lang" role="tab" data-lang="ja" aria-selected="false">日本語</button>
+      <button type="button" class="lang" role="tab" data-lang="zh" aria-selected="false">中文</button>
+    </nav>
+  </header>
+
+  <main class="grid">
+
+    <!-- ================= STAGE ================= -->
+    <section class="stage" id="stage">
+      <h2 data-i18n="stageTitle">Scan an item</h2>
+      <p class="stage-sub" data-i18n="stageSub">AI checks 5 authenticity signals and compares the Korean used-market price.</p>
+
+      <div class="viewfinder" id="viewfinder">
+        <div class="vf-grid"></div>
+        <div class="vf-empty" id="vfEmpty">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 8h3l1.5-2h7L17 8h3a1 1 0 0 1 1 1v9a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V9a1 1 0 0 1 1-1z"/>
+            <circle cx="12" cy="13.5" r="3.6"/>
+          </svg>
+          <p data-i18n="vfHint">Take a clear photo of the logo, stitching and tag.</p>
+        </div>
+        <div class="vf-stage">
+          <div id="vfArt" hidden></div>
+          <img id="vfImg" alt="" hidden>
+        </div>
+        <span class="vf-corner tl"></span><span class="vf-corner tr"></span>
+        <span class="vf-corner bl"></span><span class="vf-corner br"></span>
+        <div class="vf-scanline"></div>
+        <div class="vf-shade"></div>
+        <div class="vf-tag" id="vfTag"></div>
+      </div>
+
+      <div class="actions">
+        <label class="btn btn-photo" for="fileInput" id="btnPhoto">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 8h3l1.5-2h7L17 8h3a1 1 0 0 1 1 1v9a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V9a1 1 0 0 1 1-1z"/>
+            <circle cx="12" cy="13.5" r="3.4"/>
+          </svg>
+          <span data-i18n="btnPhoto">Take / upload photo</span>
+        </label>
+        <input id="fileInput" type="file" accept="image/*" capture="environment" aria-label="Photo" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none">
+        <button type="button" class="btn btn-scan" id="btnScan" disabled>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 9V5a1 1 0 0 1 1-1h4M20 9V5a1 1 0 0 0-1-1h-4M4 15v4a1 1 0 0 0 1 1h4M20 15v4a1 1 0 0 1-1 1h-4"/>
+            <circle cx="12" cy="12" r="3"/>
+          </svg>
+          <span id="btnScanLabel" data-i18n="btnScan">SCAN ITEM</span>
+        </button>
+      </div>
+
+      <div class="samples">
+        <div class="samples-title" data-i18n="samplesTitle">No photo? Try a sample</div>
+        <div class="sample-list">
+          <button type="button" class="sample" data-sample="watch" id="sampleWatch">
+            <span class="sample-no">01</span>
+            <span class="sample-txt">
+              <span class="sample-name" data-i18n="s1_name">Vintage Watch</span>
+              <span class="sample-sub" data-i18n="s1_sub">Dongmyo flea market · Seoul</span>
+            </span>
+            <span class="sample-go" data-i18n="sampleGo">TRY</span>
+          </button>
+          <button type="button" class="sample" data-sample="bag" id="sampleBag">
+            <span class="sample-no">02</span>
+            <span class="sample-txt">
+              <span class="sample-name" data-i18n="s2_name">Designer Bag</span>
+              <span class="sample-sub" data-i18n="s2_sub">Leather · full-set check</span>
+            </span>
+            <span class="sample-go" data-i18n="sampleGo">TRY</span>
+          </button>
+          <button type="button" class="sample" data-sample="sneakers" id="sampleSneakers">
+            <span class="sample-no">03</span>
+            <span class="sample-txt">
+              <span class="sample-name" data-i18n="s3_name">Limited Sneakers</span>
+              <span class="sample-sub" data-i18n="s3_sub">Resale · tag check</span>
+            </span>
+            <span class="sample-go" data-i18n="sampleGo">TRY</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="drawer">
+        <button type="button" class="drawer-toggle" id="drawerToggle" aria-expanded="false" aria-controls="drawerBody">
+          <span class="dt-left">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3M14 9l2 2"/>
+            </svg>
+            <span data-i18n="apiTitle">External AI vision API</span>
+          </span>
+          <span class="dt-right">
+            <span class="chip" id="apiChip">NO KEY</span>
+            <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+          </span>
+        </button>
+        <div class="drawer-body" id="drawerBody" hidden>
+          <div class="prov" role="radiogroup" aria-label="AI provider">
+            <button type="button" class="prov-btn active" id="provGemini" data-provider="gemini" role="radio" aria-checked="true">
+              <span class="pv-name" data-i18n="apiProviderGemini">Google Gemini</span>
+              <span class="pv-sub" data-i18n="apiProviderGeminiSub">default · free tier</span>
+              <span class="pv-model">gemini-3.5-flash-lite</span>
+            </button>
+            <button type="button" class="prov-btn" id="provOpenai" data-provider="openai" role="radio" aria-checked="false">
+              <span class="pv-name" data-i18n="apiProviderOpenai">OpenAI</span>
+              <span class="pv-sub" data-i18n="apiProviderOpenaiSub">optional · ultra-precise</span>
+              <span class="pv-model">gpt-6.3-astra</span>
+            </button>
+          </div>
+          <label class="fld">
+            <span class="fld-lab" data-i18n="apiKeyGemini">Gemini API key</span>
+            <input id="keyGemini" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" data-i18n-ph="apiKeyPh" placeholder="Paste your API key">
+          </label>
+          <label class="fld">
+            <span class="fld-lab" data-i18n="apiKeyOpenai">OpenAI API key</span>
+            <input id="keyOpenai" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" data-i18n-ph="apiKeyPh" placeholder="Paste your API key">
+          </label>
+          <p class="api-note" data-i18n="apiSavedNote">Keys are stored only in this browser's localStorage and sent directly to the AI provider when you scan — no server in between.</p>
+          <div class="api-links">
+            <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" data-i18n="apiGetGemini">Get a free Gemini key ↗</a>
+            <a href="https://platform.openai.com/api-keys" target="_blank" rel="noopener" data-i18n="apiGetOpenai">Get an OpenAI key ↗</a>
+          </div>
+          <div class="api-foot">
+            <span class="saved-tag" id="savedTag" data-i18n="apiSaved" hidden>Saved</span>
+            <button type="button" class="btn-link danger" id="clearKeys" data-i18n="apiClear">Remove saved keys</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= RESULT ================= -->
+    <section class="result-wrap" aria-live="polite">
+
+      <div class="notice" id="notice" role="status" hidden>
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>
+        <span class="notice-text" id="noticeText"></span>
+      </div>
+
+      <div class="empty" id="emptyState">
+        <svg class="loupe" viewBox="0 0 120 120" aria-hidden="true">
+          <circle cx="52" cy="52" r="30" fill="rgba(47,227,160,.06)" stroke="#2FE3A0" stroke-width="2.5"/>
+          <circle cx="52" cy="52" r="20" fill="none" stroke="#2FE3A0" stroke-width="1" stroke-dasharray="2 5" opacity=".7"/>
+          <path d="M74 74l26 26" stroke="#F0C24B" stroke-width="6" stroke-linecap="round"/>
+          <path d="M34 52h36M52 34v36" stroke="#2FE3A0" stroke-width="1" opacity=".35"/>
+        </svg>
+        <h3 data-i18n="emptyTitle">Your check report appears here</h3>
+        <p data-i18n="emptySub">Tap a sample or upload a photo, then press SCAN ITEM. You'll see 5 checkpoints, a 0–100 score and the Korean used-market price in ₩, $, ¥ and CN¥.</p>
+        <div class="empty-ck">
+          <span data-i18n="ck_logo">Logo &amp; Font</span>
+          <span data-i18n="ck_stitch">Stitching &amp; Edge</span>
+          <span data-i18n="ck_engrave">Engraving &amp; Serial</span>
+          <span data-i18n="ck_hardware">Hardware &amp; Zipper</span>
+          <span data-i18n="ck_tag">Tag &amp; Packaging</span>
+        </div>
+      </div>
+
+      <div class="scan-card" id="scanCard" hidden>
+        <div class="scan-top">
+          <span class="scan-pct" id="scanPct">0%</span>
+          <span class="scan-step" id="scanStep"></span>
+        </div>
+        <div class="scan-bar"><div class="scan-fill" id="scanFill"></div></div>
+        <div class="scan-ck" id="scanCk"></div>
+      </div>
+
+      <article class="res-card" id="resCard" hidden>
+        <div class="res-head">
+          <div class="res-title">
+            <h2 class="res-name" id="resName"></h2>
+            <div class="res-cat" id="resCat"></div>
+          </div>
+          <div class="score" id="score">
+            <div class="score-in">
+              <span class="score-num" id="resScore">0</span>
+              <span class="score-cap" id="scoreCap">AI CHECK SCORE</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="verdict-row">
+          <span class="verdict" id="verdictBadge">CHECK NEEDED</span>
+          <span class="vsub" id="vsub"></span>
+          <span class="src-tag" id="srcTag"></span>
+        </div>
+
+        <p class="res-summary" id="resSummary"></p>
+
+        <div class="checks" id="checks"></div>
+
+        <div class="price-box">
+          <p class="pb-title" data-i18n="priceTitle">Korea used-market average</p>
+          <div class="price-main">
+            <span class="price-krw" id="priceKrw">—</span>
+            <span class="price-range" id="priceRange"></span>
+          </div>
+          <div class="fx-grid">
+            <div class="fx-cell"><div class="fx-cur">USD</div><div class="fx-val" id="fxUsd">—</div></div>
+            <div class="fx-cell"><div class="fx-cur">JPY</div><div class="fx-val" id="fxJpy">—</div></div>
+            <div class="fx-cell"><div class="fx-cur">CNY</div><div class="fx-val" id="fxCny">—</div></div>
+          </div>
+          <p class="fx-note" id="fxNote"></p>
+        </div>
+
+        <div class="ask-box">
+          <label class="ask-lab" for="askInput" data-i18n="askTitle">Seller's asking price (KRW)</label>
+          <div class="ask-field" id="askField">
+            <span class="ask-won">₩</span>
+            <input class="ask-input" id="askInput" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" data-i18n-ph="askPh" placeholder="e.g. 1200000">
+            <button type="button" class="ask-clear" id="askClear" aria-label="Clear">×</button>
+          </div>
+          <div class="ask-result" id="askResult" hidden>
+            <span class="ask-badge" id="askBadge"></span>
+            <span class="ask-detail" id="askDetail"></span>
+          </div>
+          <p class="ask-hint" id="askHint"></p>
+        </div>
+
+        <p class="disc">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>
+          <span id="discText" data-i18n="disclaimer">This is a first-pass AI check for reference only — not a legally binding authenticity appraisal.</span>
+        </p>
+      </article>
+
+    </section>
+  </main>
+
+  <footer class="foot">K-VERIFY · KOREA AUTHENTICITY &amp; PRICE SCANNER · FX 2026-12-21</footer>
+</div>
+
+<script>
+(function(){
+'use strict';
+
+/* ======================= i18n ======================= */
+var LANGS = ['en','ko','ja','zh'];
+var I18N = {
+  en: {
+    docTitle: "K-Verify · Korea Authenticity & Price Scanner",
+    tagline: "Authenticity red flags & Korea market price check for foreign shoppers",
+    stageTitle: "Scan an item",
+    stageSub: "AI checks 5 authenticity signals and compares the Korean used-market price.",
+    btnPhoto: "Take / upload photo",
+    btnScan: "SCAN ITEM",
+    btnScanning: "SCANNING…",
+    vfHint: "Take a clear photo of the logo, stitching and tag.",
+    vfSample: "SAMPLE",
+    vfPhoto: "PHOTO",
+    samplesTitle: "No photo? Try a sample",
+    sampleGo: "TRY",
+    s1_name: "Vintage Watch", s1_sub: "Dongmyo flea market · Seoul",
+    s2_name: "Designer Bag", s2_sub: "Leather · full-set check",
+    s3_name: "Limited Sneakers", s3_sub: "Resale · tag check",
+    apiTitle: "External AI vision API",
+    apiStatusSet: "KEY SET", apiStatusNone: "NO KEY",
+    apiProviderGemini: "Google Gemini", apiProviderGeminiSub: "default · free tier",
+    apiProviderOpenai: "OpenAI", apiProviderOpenaiSub: "optional · ultra-precise",
+    apiKeyGemini: "Gemini API key", apiKeyOpenai: "OpenAI API key",
+    apiKeyPh: "Paste your API key",
+    apiSaved: "Saved",
+    apiSavedNote: "Keys are stored only in this browser's localStorage and sent directly to the AI provider when you scan — no server in between.",
+    apiClear: "Remove saved keys",
+    apiGetGemini: "Get a free Gemini key ↗",
+    apiGetOpenai: "Get an OpenAI key ↗",
+    emptyTitle: "Your check report appears here",
+    emptySub: "Tap a sample or upload a photo, then press SCAN ITEM. You'll see 5 checkpoints, a 0–100 score and the Korean used-market price in ₩, $, ¥ and CN¥.",
+    step0: "Reading image…",
+    step1: "Logo & font check…",
+    step2: "Stitching & edge check…",
+    step3: "Engraving & serial check…",
+    step4: "Hardware & zipper check…",
+    step5: "Tag & packaging check…",
+    step6: "Comparing Korea market prices…",
+    step7: "Compiling report…",
+    scoreCap: "AI CHECK SCORE",
+    verdict_good: "LOOKS GOOD", verdict_check: "CHECK NEEDED", verdict_risk: "HIGH RISK",
+    vsub_good: "Low risk · still verify in person", vsub_check: "Verify before buying", vsub_risk: "Do not buy without proof",
+    ck_logo: "Logo & Font", ck_stitch: "Stitching & Edge", ck_engrave: "Engraving & Serial", ck_hardware: "Hardware & Zipper", ck_tag: "Tag & Packaging",
+    st_good: "OK", st_warn: "Check", st_unknown: "Unclear",
+    priceTitle: "Korea used-market average",
+    priceRange: "Typical range {low} – {high}",
+    fxNote: "Reference FX · 2026-12-21 · ₩1,340/USD · ₩828/JPY100 · ₩200/CNY",
+    askTitle: "Seller's asking price (KRW)",
+    askPh: "e.g. 1200000",
+    askHintEmpty: "Enter the asking price — fair / negotiate / overpriced is calculated instantly.",
+    askHintNoPrice: "Price estimate unavailable — connect an AI key for a live estimate.",
+    askBasis: "Fair ≤ {fair} · Negotiable ≤ {neg} · Average {avg}",
+    pv_fair: "FAIR PRICE", pv_neg: "NEGOTIATE", pv_over: "OVERPRICED",
+    det_fair: "{gap} vs. Korea average · est. gain +{gain}",
+    det_neg: "{gap} vs. Korea average · negotiate down to {fair} for a fair price",
+    det_over: "{gap} vs. Korea average · est. overpay −{loss}",
+    disclaimer: "This is a first-pass AI check for reference only — not a legally binding authenticity appraisal.",
+    noticeFallback: "External AI calls are blocked inside the Pickle mini-app for security. The standalone HTML / GitHub Pages build can call the API live — for now the built-in checklist was used.",
+    noticeApiError: "AI call failed ({msg}). Showing the built-in checklist result instead.",
+    srcBuiltin: "Built-in checklist",
+    srcLive: "Live AI · {model}",
+    apiCalling: "Contacting {provider} vision…",
+    fileNotImage: "Please choose an image file.",
+    genericName: "Uploaded photo",
+    genericCat: "Unidentified · generic checklist",
+    genericSummary: "No AI vision result is available for this photo, so a generic authenticity checklist is shown. Connect a Gemini or OpenAI key in the AI API panel, or try one of the three samples for a full report.",
+    g_logo: "Compare the logo shape and letter thickness against official photos.",
+    g_stitch: "Check stitch spacing and edge finish for anything uneven.",
+    g_engrave: "Look for a crisp, level serial or engraving — ask for a close-up.",
+    g_hardware: "Test zippers, locks and fasteners for finish and weight.",
+    g_tag: "Ask for the box, receipt or authenticity card."
+  },
+  ko: {
+    docTitle: "K-Verify · 한국 정품·시세 스캐너",
+    tagline: "외국인 관광객·거주 외국인을 위한 정품 의심 포인트 · 한국 시세 스캐너",
+    stageTitle: "물건을 스캔하세요",
+    stageSub: "AI가 5가지 정품 신호를 점검하고 한국 중고 시세와 비교합니다.",
+    btnPhoto: "사진 촬영 · 업로드",
+    btnScan: "정품·시세 스캔",
+    btnScanning: "스캔 중…",
+    vfHint: "로고·바느질·택이 잘 보이게 찍어 주세요.",
+    vfSample: "샘플",
+    vfPhoto: "사진",
+    samplesTitle: "사진이 없어도 샘플로 바로 체험",
+    sampleGo: "체험",
+    s1_name: "동묘 빈티지 시계", s1_sub: "서울 동묘 벼룩시장 · 빈티지 손목시계",
+    s2_name: "명품 가죽 백", s2_sub: "가죽 · 구성품·정품 카드 확인",
+    s3_name: "한정판 스니커즈", s3_sub: "리셀 · 택·박스 확인",
+    apiTitle: "외부 AI 비전 API 연결",
+    apiStatusSet: "키 등록됨", apiStatusNone: "키 없음",
+    apiProviderGemini: "Google Gemini", apiProviderGeminiSub: "기본 · 무료 티어",
+    apiProviderOpenai: "OpenAI", apiProviderOpenaiSub: "선택 · 초정밀 분석",
+    apiKeyGemini: "Gemini API 키", apiKeyOpenai: "OpenAI API 키",
+    apiKeyPh: "API 키 붙여넣기",
+    apiSaved: "저장됨",
+    apiSavedNote: "키는 이 브라우저 localStorage에만 저장되고, 스캔할 때 해당 AI 제공사로만 직접 전송됩니다. 중간 서버 없음.",
+    apiClear: "저장된 키 삭제",
+    apiGetGemini: "무료 Gemini 키 받기 ↗",
+    apiGetOpenai: "OpenAI 키 받기 ↗",
+    emptyTitle: "체크 리포트가 여기에 표시됩니다",
+    emptySub: "샘플을 누르거나 사진을 올린 뒤 스캔 버튼을 누르세요. 5대 체크포인트, 0~100 점수, 한국 중고 시세(₩·$·¥·CN¥)가 나옵니다.",
+    step0: "이미지 분석 중…",
+    step1: "로고·폰트 확인 중…",
+    step2: "바느질·마감 확인 중…",
+    step3: "각인·시리얼 확인 중…",
+    step4: "하드웨어·지퍼 확인 중…",
+    step5: "택·패키징 확인 중…",
+    step6: "한국 시세 비교 중…",
+    step7: "리포트 정리 중…",
+    scoreCap: "AI 체크 점수",
+    verdict_good: "LOOKS GOOD", verdict_check: "CHECK NEEDED", verdict_risk: "HIGH RISK",
+    vsub_good: "위험 낮음 · 그래도 현장 확인", vsub_check: "구매 전 추가 확인 필요", vsub_risk: "증빙 없이 구매 금지",
+    ck_logo: "로고·폰트", ck_stitch: "바느질·마감", ck_engrave: "각인·시리얼", ck_hardware: "하드웨어·지퍼", ck_tag: "택·패키징",
+    st_good: "좋음", st_warn: "확인 필요", st_unknown: "판단 불가",
+    priceTitle: "한국 평균 중고 시세",
+    priceRange: "일반 거래 범위 {low} – {high}",
+    fxNote: "참고 환율 · 2026.12.21 · ₩1,340/USD · ₩828/JPY100 · ₩200/CNY",
+    askTitle: "판매자 제시가 (KRW)",
+    askPh: "예: 1200000",
+    askHintEmpty: "제시가를 입력하면 적정가·협상 권장·바가지 주의를 즉시 계산합니다.",
+    askHintNoPrice: "시세 추정 불가 — AI 키를 연결하면 실시간으로 추정합니다.",
+    askBasis: "적정가 ≤ {fair} · 협상 가능 ≤ {neg} · 평균 {avg}",
+    pv_fair: "적정가", pv_neg: "협상 권장", pv_over: "바가지 주의",
+    det_fair: "한국 평균 대비 {gap} · 예상 이득 +{gain}",
+    det_neg: "한국 평균 대비 {gap} · {fair}까지 협상하면 적정가",
+    det_over: "한국 평균 대비 {gap} · 예상 손실 −{loss}",
+    disclaimer: "1차 참고용 AI 체크이며, 법적 효력이 있는 정품 감정서가 아닙니다.",
+    noticeFallback: "피클 미니앱 내에서는 보안상 외부 AI 호출이 제한될 수 있습니다. 단독 HTML 또는 GitHub Pages에서 열면 실시간 호출이 가능하며, 지금은 내장 체크리스트 분석으로 전환했습니다.",
+    noticeApiError: "AI 호출 실패({msg}). 내장 체크리스트 결과로 전환합니다.",
+    srcBuiltin: "내장 체크리스트",
+    srcLive: "실시간 AI · {model}",
+    apiCalling: "{provider} 비전 AI 호출 중…",
+    fileNotImage: "이미지 파일을 골라 주세요.",
+    genericName: "업로드한 사진",
+    genericCat: "판별 대기 · 기본 체크리스트",
+    genericSummary: "이 사진에 대한 AI 비전 분석 결과가 없어 기본 체크리스트를 표시합니다. AI API 패널에서 Gemini 또는 OpenAI 키를 연결하거나, 샘플 3종 중 하나로 전체 리포트를 체험해 보세요.",
+    g_logo: "공식 사진과 로고 모양·글자 굵기를 비교하세요.",
+    g_stitch: "바느질 간격과 가장자리 마감이 고른지 확인하세요.",
+    g_engrave: "각인·시리얼이 선명하고 반듯한지 확인하고 확대 사진을 요청하세요.",
+    g_hardware: "지퍼·잠금장치·금속 부품의 마감과 무게감을 확인하세요.",
+    g_tag: "박스·영수증·정품 카드가 있는지 요청하세요."
+  },
+  ja: {
+    docTitle: "K-Verify · 韓国 正規品・相場スキャナー",
+    tagline: "外国人観光客・在住外国人のための真贋チェック＆韓国相場スキャナー",
+    stageTitle: "商品をスキャン",
+    stageSub: "AIが5つの真贋ポイントを確認し、韓国の中古相場と比較します。",
+    btnPhoto: "写真を撮影・アップ",
+    btnScan: "スキャン開始",
+    btnScanning: "スキャン中…",
+    vfHint: "ロゴ・ステッチ・タグがはっきり写るように撮影してください。",
+    vfSample: "サンプル",
+    vfPhoto: "写真",
+    samplesTitle: "写真がなくてもサンプルで体験",
+    sampleGo: "試す",
+    s1_name: "東廟ヴィンテージ時計", s1_sub: "ソウル・東廟フリーマーケットの腕時計",
+    s2_name: "デザイナーズ バッグ", s2_sub: "レザー・付属品と正規カード確認",
+    s3_name: "限定スニーカー", s3_sub: "転売品・タグと箱を確認",
+    apiTitle: "外部AIビジョンAPI",
+    apiStatusSet: "キー登録済", apiStatusNone: "キーなし",
+    apiProviderGemini: "Google Gemini", apiProviderGeminiSub: "既定・無料枠",
+    apiProviderOpenai: "OpenAI", apiProviderOpenaiSub: "任意・超高精度分析",
+    apiKeyGemini: "Gemini APIキー", apiKeyOpenai: "OpenAI APIキー",
+    apiKeyPh: "APIキーを貼り付け",
+    apiSaved: "保存済み",
+    apiSavedNote: "キーはこのブラウザのlocalStorageにのみ保存され、スキャン時にAI提供元へ直接送信されます。中継サーバーはありません。",
+    apiClear: "保存済みキーを削除",
+    apiGetGemini: "無料Geminiキーを取得 ↗",
+    apiGetOpenai: "OpenAIキーを取得 ↗",
+    emptyTitle: "チェックレポートがここに表示されます",
+    emptySub: "サンプルを押すか写真をアップロードしてスキャンボタンを押してください。5つのチェックポイント、0〜100スコア、韓国の中古相場（₩・$・¥・CN¥）が表示されます。",
+    step0: "画像を解析中…",
+    step1: "ロゴ・フォント確認中…",
+    step2: "ステッチ・縁の確認中…",
+    step3: "刻印・シリアル確認中…",
+    step4: "金具・ジッパー確認中…",
+    step5: "タグ・パッケージ確認中…",
+    step6: "韓国相場と比較中…",
+    step7: "レポートをまとめ中…",
+    scoreCap: "AIチェックスコア",
+    verdict_good: "LOOKS GOOD", verdict_check: "CHECK NEEDED", verdict_risk: "HIGH RISK",
+    vsub_good: "低リスク・現物確認は必須", vsub_check: "購入前に要確認", vsub_risk: "証明なしの購入は避けて",
+    ck_logo: "ロゴ・フォント", ck_stitch: "ステッチ・縁", ck_engrave: "刻印・シリアル", ck_hardware: "金具・ジッパー", ck_tag: "タグ・パッケージ",
+    st_good: "良好", st_warn: "要確認", st_unknown: "判断不可",
+    priceTitle: "韓国の中古平均相場",
+    priceRange: "一般的な価格帯 {low} – {high}",
+    fxNote: "参考為替 · 2026.12.21 · ₩1,340/USD · ₩828/JPY100 · ₩200/CNY",
+    askTitle: "販売者の提示価格 (KRW)",
+    askPh: "例: 1200000",
+    askHintEmpty: "提示価格を入力すると、適正価格・交渉推奨・ぼったくり注意を即座に計算します。",
+    askHintNoPrice: "相場推定不可 — AIキーを接続するとリアルタイムで推定します。",
+    askBasis: "適正 ≤ {fair} · 交渉可 ≤ {neg} · 平均 {avg}",
+    pv_fair: "適正価格", pv_neg: "交渉を推奨", pv_over: "ぼったくり注意",
+    det_fair: "韓国平均比 {gap} · 予想利益 +{gain}",
+    det_neg: "韓国平均比 {gap} · {fair}まで交渉すれば適正価格",
+    det_over: "韓国平均比 {gap} · 予想損 −{loss}",
+    disclaimer: "一次参考用のAIチェックであり、法的効力のある正規品鑑定書ではありません。",
+    noticeFallback: "Pickleミニアプリ内ではセキュリティ上、外部AIの呼び出しが制限される場合があります。単体HTMLまたはGitHub Pagesではリアルタイムに呼び出し可能です。今回は内蔵チェックリストで分析しました。",
+    noticeApiError: "AI呼び出しに失敗しました（{msg}）。内蔵チェックリストの結果に切り替えます。",
+    srcBuiltin: "内蔵チェックリスト",
+    srcLive: "リアルタイムAI · {model}",
+    apiCalling: "{provider} ビジョンAIに接続中…",
+    fileNotImage: "画像ファイルを選んでください。",
+    genericName: "アップロードした写真",
+    genericCat: "判定待ち・基本チェックリスト",
+    genericSummary: "この写真のAIビジョン結果がないため、基本チェックリストを表示しています。AI APIパネルでGeminiまたはOpenAIキーを接続するか、3つのサンプルで完全なレポートを体験してください。",
+    g_logo: "公式写真とロゴの形・文字の太さを比較しましょう。",
+    g_stitch: "ステッチの間隔と縁の仕上げが均一か確認しましょう。",
+    g_engrave: "刻印・シリアルが鮮明で水平か確認し、拡大写真を依頼しましょう。",
+    g_hardware: "ジッパー・錠前・金具の仕上げと重さを確かめましょう。",
+    g_tag: "箱・レシート・正規カードがあるか確認しましょう。"
+  },
+  zh: {
+    docTitle: "K-Verify · 韩国正品·行情扫描器",
+    tagline: "为外国游客与在韩外国人打造的正品疑点 · 韩国行情扫描器",
+    stageTitle: "扫描商品",
+    stageSub: "AI 检查 5 项正品信号，并对比韩国二手行情。",
+    btnPhoto: "拍照 / 上传照片",
+    btnScan: "正品·行情扫描",
+    btnScanning: "扫描中…",
+    vfHint: "请让标志、缝线和吊牌清晰可见。",
+    vfSample: "示例",
+    vfPhoto: "照片",
+    samplesTitle: "没有照片？用示例立即体验",
+    sampleGo: "体验",
+    s1_name: "东庙复古手表", s1_sub: "首尔东庙跳蚤市场 · 复古腕表",
+    s2_name: "名牌皮包", s2_sub: "皮革 · 附件与正品卡检查",
+    s3_name: "限量球鞋", s3_sub: "转卖 · 吊牌与鞋盒检查",
+    apiTitle: "外部 AI 视觉 API",
+    apiStatusSet: "已存密钥", apiStatusNone: "无密钥",
+    apiProviderGemini: "Google Gemini", apiProviderGeminiSub: "默认 · 免费额度",
+    apiProviderOpenai: "OpenAI", apiProviderOpenaiSub: "可选 · 超精细分析",
+    apiKeyGemini: "Gemini API 密钥", apiKeyOpenai: "OpenAI API 密钥",
+    apiKeyPh: "粘贴 API 密钥",
+    apiSaved: "已保存",
+    apiSavedNote: "密钥仅保存在本浏览器的 localStorage 中，扫描时直接发送给对应 AI 服务商，不经过任何服务器。",
+    apiClear: "删除已保存密钥",
+    apiGetGemini: "获取免费 Gemini 密钥 ↗",
+    apiGetOpenai: "获取 OpenAI 密钥 ↗",
+    emptyTitle: "检查报告将显示在这里",
+    emptySub: "点击示例或上传照片，然后按扫描按钮。将显示 5 项检查点、0–100 评分和韩国二手行情（₩ · $ · ¥ · CN¥）。",
+    step0: "正在读取图片…",
+    step1: "检查标志与字体…",
+    step2: "检查缝线与边缘…",
+    step3: "检查刻字与序列号…",
+    step4: "检查五金与拉链…",
+    step5: "检查吊牌与包装…",
+    step6: "对比韩国行情…",
+    step7: "整理报告中…",
+    scoreCap: "AI 检查评分",
+    verdict_good: "LOOKS GOOD", verdict_check: "CHECK NEEDED", verdict_risk: "HIGH RISK",
+    vsub_good: "风险低 · 仍建议当面确认", vsub_check: "购买前需确认", vsub_risk: "无凭证勿购买",
+    ck_logo: "标志·字体", ck_stitch: "缝线·边缘", ck_engrave: "刻字·序列号", ck_hardware: "五金·拉链", ck_tag: "吊牌·包装",
+    st_good: "正常", st_warn: "需确认", st_unknown: "无法判断",
+    priceTitle: "韩国二手平均行情",
+    priceRange: "常见成交区间 {low} – {high}",
+    fxNote: "参考汇率 · 2026.12.21 · ₩1,340/USD · ₩828/JPY100 · ₩200/CNY",
+    askTitle: "卖家报价 (KRW)",
+    askPh: "例如: 1200000",
+    askHintEmpty: "输入卖家报价，立即计算价格合理 / 建议议价 / 谨防宰客。",
+    askHintNoPrice: "无法估算行情 — 连接 AI 密钥后可实时估算。",
+    askBasis: "合理 ≤ {fair} · 可议价 ≤ {neg} · 平均 {avg}",
+    pv_fair: "价格合理", pv_neg: "建议议价", pv_over: "谨防宰客",
+    det_fair: "较韩国均价 {gap} · 预计收益 +{gain}",
+    det_neg: "较韩国均价 {gap} · 议价至 {fair} 即为合理价",
+    det_over: "较韩国均价 {gap} · 预计多付 −{loss}",
+    disclaimer: "本结果仅为初步参考用 AI 检查，并非具有法律效力的正品鉴定书。",
+    noticeFallback: "在 Pickle 小程序内，出于安全考虑外部 AI 调用可能受限。在独立 HTML 或 GitHub Pages 中可实时调用；本次已改用内置检查清单分析。",
+    noticeApiError: "AI 调用失败（{msg}）。已切换为内置检查清单结果。",
+    srcBuiltin: "内置检查清单",
+    srcLive: "实时 AI · {model}",
+    apiCalling: "正在连接 {provider} 视觉 AI…",
+    fileNotImage: "请选择图片文件。",
+    genericName: "上传的照片",
+    genericCat: "待判定 · 基础检查清单",
+    genericSummary: "这张照片暂时没有 AI 视觉分析结果，因此显示基础检查清单。在 AI API 面板连接 Gemini 或 OpenAI 密钥，或用 3 个示例体验完整报告。",
+    g_logo: "对照官方图片比较标志形状和字体粗细。",
+    g_stitch: "检查缝线间距和边缘收口是否均匀。",
+    g_engrave: "检查刻字/序列号是否清晰平直，并索取特写照片。",
+    g_hardware: "检查拉链、锁扣和五金的质感与重量。",
+    g_tag: "向卖家索取鞋盒、收据或正品卡。"
+  }
+};
+
+/* ======================= constants ======================= */
+var FX = { usd: 1340, jpy: 8.28, cny: 200 };
+var GEMINI_MODEL = 'gemini-3.5-flash-lite';
+var OPENAI_MODEL = 'gpt-6.3-astra';
+var CK_ORDER = ['logo','stitch','engrave','hardware','tag'];
+var CK_EN = { logo:'Logo & Font', stitch:'Stitching & Edge', engrave:'Engraving & Serial', hardware:'Hardware & Zipper', tag:'Tag & Packaging' };
+var LS = { lang:'kverify_lang', provider:'kverify_provider', gemini:'kverify_gemini_key', openai:'kverify_openai_key' };
+
+/* ======================= sample data ======================= */
+var SAMPLES = {
+  watch: {
+    no: '01',
+    score: 68, verdict: 'check',
+    price: { avg: 1250000, low: 980000, high: 1550000 },
+    statuses: { logo:'warn', stitch:'good', engrave:'warn', hardware:'unknown', tag:'unknown' },
+    L: {
+      en: {
+        name: "Vintage Swiss Watch", cat: "Vintage wristwatch · mechanical",
+        summary: "Dial print and case-back serial show rework — plausibly a restored or re-dial piece. Ask for service papers before paying.",
+        logo: "Dial logo print is slightly thick vs. the 1970s reference; could be a re-dial.",
+        stitch: "Crown sits flush and the strap stitching is even.",
+        engrave: "Serial format fits the era, but the prefix font looks re-stamped.",
+        hardware: "Crown and case-back opening need a loupe check in person.",
+        tag: "No box or warranty card shown — ask for the original papers."
+      },
+      ko: {
+        name: "빈티지 스위스 시계", cat: "빈티지 손목시계 · 기계식",
+        summary: "다이얼 인쇄와 케이스백 시리얼에 재가공 흔적이 있어 복원품 또는 '리다이얼' 가능성이 있습니다. 구매 전 정비 이력을 확인하세요.",
+        logo: "다이얼 로고 인쇄가 1970년대 레퍼런스보다 약간 굵습니다. 리다이얼 가능성이 있습니다.",
+        stitch: "용두가 잘 맞고 스트랩 바느질이 고릅니다.",
+        engrave: "시리얼 형식은 시대와 맞지만 앞자리 폰트가 다시 찍힌 듯합니다.",
+        hardware: "용두와 케이스백 개폐 흔적은 돋보기로 직접 확인이 필요합니다.",
+        tag: "박스·보증서가 없습니다. 원본 보증서를 요청하세요."
+      },
+      ja: {
+        name: "ヴィンテージ スイス時計", cat: "ヴィンテージ腕時計・機械式",
+        summary: "文字盤の印刷と裏蓋シリアルに再加工の跡があり、修復品や「リダイル」の可能性があります。購入前に修理履歴を確認しましょう。",
+        logo: "文字盤ロゴの印刷が1970年代の参考品よりやや太め。リダイルの可能性があります。",
+        stitch: "リューズの収まりとストラップのステッチは均一です。",
+        engrave: "シリアル形式は年代に合いますが、先頭のフォントが打ち直しに見えます。",
+        hardware: "リューズと裏蓋の開閉跡はルーペでの対面確認が必要です。",
+        tag: "箱や保証書が見えません。オリジナルの書類を確認しましょう。"
+      },
+      zh: {
+        name: "复古瑞士手表", cat: "复古腕表 · 机械",
+        summary: "表盘印刷和底盖序列号有再加工痕迹，可能是翻修或“重印表盘”的货。付款前请索取保养记录。",
+        logo: "表盘标志印刷比 1970 年代参考款略粗，可能是重印表盘。",
+        stitch: "表冠贴合，表带缝线均匀。",
+        engrave: "序列号格式符合年代，但前缀字体像是后打的。",
+        hardware: "表冠与底盖开合痕迹需用放大镜当面确认。",
+        tag: "未见表盒或保修卡，请索要原始凭证。"
+      }
+    }
+  },
+  bag: {
+    no: '02',
+    score: 88, verdict: 'good',
+    price: { avg: 2850000, low: 2400000, high: 3300000 },
+    statuses: { logo:'good', stitch:'good', engrave:'good', hardware:'good', tag:'warn' },
+    L: {
+      en: {
+        name: "Designer Leather Bag", cat: "Luxury handbag · leather",
+        summary: "Logo embossing, stitching and serial layout all match reference photos. Only the dust bag and receipt are missing — ask for them to be safe.",
+        logo: "Logo embossing depth and letter shapes match the reference.",
+        stitch: "Edge paint is clean; stitch count per inch matches the factory spec.",
+        engrave: "Date/serial code is placed and spaced like factory output.",
+        hardware: "Zipper pulls and lock engraving have the right finish and weight.",
+        tag: "Dust bag and receipt are not shown — ask for the authenticity card."
+      },
+      ko: {
+        name: "명품 가죽 백", cat: "명품 가방 · 가죽",
+        summary: "로고 엠보싱·바느질·시리얼 배치가 모두 정품 레퍼런스와 일치합니다. 더스트백과 영수증만 없다는 점을 확인하세요.",
+        logo: "로고 엠보싱 깊이와 글자 모양이 레퍼런스와 일치합니다.",
+        stitch: "에지 코팅이 깔끔하고 1인치당 바늘 수가 정품 기준과 맞습니다.",
+        engrave: "데이트·시리얼 코드 위치와 간격이 공장 정품과 같습니다.",
+        hardware: "지퍼 풀과 잠금장치 각인의 마감·무게감이 맞습니다.",
+        tag: "더스트백·영수증이 보이지 않습니다. 정품 카드를 요청하세요."
+      },
+      ja: {
+        name: "デザイナーズ レザーバッグ", cat: "ラグジュアリーハンドバッグ・レザー",
+        summary: "ロゴの型押し・ステッチ・シリアルの配置はすべて参考画像と一致します。ダストバッグとレシートだけ確認しましょう。",
+        logo: "ロゴの型押しの深さと文字の形が参考品と一致します。",
+        stitch: "縁のコーティングはきれいで、1インチあたりのステッチ数も工場基準どおりです。",
+        engrave: "デート・シリアルコードの位置と間隔が工場品と同じです。",
+        hardware: "ジッパーの引き手と錠前の刻印は仕上げ・重さとも適正です。",
+        tag: "ダストバッグとレシートが見えません。正規カードを確認しましょう。"
+      },
+      zh: {
+        name: "名牌皮包", cat: "奢侈品手袋 · 皮革",
+        summary: "标志压印、缝线和序列号布局均与参考图一致。仅缺防尘袋和收据，请向卖家确认。",
+        logo: "标志压印深度和字形与参考款一致。",
+        stitch: "边缘涂层干净，每英寸针数与正品标准一致。",
+        engrave: "日期/序列号的位置与间距与工厂出品相同。",
+        hardware: "拉链头与锁扣刻字的质感和重量正确。",
+        tag: "未展示防尘袋和收据，请索要正品卡。"
+      }
+    }
+  },
+  sneakers: {
+    no: '03',
+    score: 34, verdict: 'risk',
+    price: { avg: 420000, low: 350000, high: 520000 },
+    statuses: { logo:'warn', stitch:'warn', engrave:'unknown', hardware:'warn', tag:'warn' },
+    L: {
+      en: {
+        name: "Limited Sneakers", cat: "Limited sneakers · resale",
+        summary: "Several tell-tale signs of a replica: loose heel stitching, off-size logo and a tag font that doesn't match retail. Skip unless the seller can prove retail purchase.",
+        logo: "Side logo is ~3 mm larger than retail release photos.",
+        stitch: "Heel-tab stitching is loose and uneven.",
+        engrave: "Style code on the tongue is unreadable in this shot — ask for a close-up.",
+        hardware: "Lace tips and eyelet finish look lower-grade than retail.",
+        tag: "Tag font and box print don't match the retail release."
+      },
+      ko: {
+        name: "한정판 스니커즈", cat: "한정판 스니커즈 · 리셀",
+        summary: "힐 바느질 불량, 로고 크기 오차, 소매용과 다른 택 폰트 등 복제품 신호가 여러 개 보입니다. 정품 구매 증빙이 없으면 거래하지 마세요.",
+        logo: "측면 로고가 정품 사진보다 약 3mm 큽니다.",
+        stitch: "힐 탭 바느질이 느슨하고 고르지 않습니다.",
+        engrave: "텅의 스타일 코드가 잘 안 보입니다. 확대 사진을 요청하세요.",
+        hardware: "신발끈 팁과 아일렛 마감이 소매용보다 조잡합니다.",
+        tag: "택 폰트와 박스 인쇄가 소매용과 다릅니다."
+      },
+      ja: {
+        name: "限定スニーカー", cat: "限定スニーカー・転売品",
+        summary: "かかとの縫製の乱れ、ロゴサイズのずれ、小売版と異なるタグのフォントなど、レプリカの兆候が複数あります。正規購入の証明がなければ見送りましょう。",
+        logo: "サイドロゴが小売版の写真より約3mm大きいです。",
+        stitch: "ヒールタブのステッチが緩く不揃いです。",
+        engrave: "タンのスタイルコードが判読できません。拡大写真を依頼しましょう。",
+        hardware: "靴紐の先端とアイレットの仕上げが小売版より粗雑です。",
+        tag: "タグのフォントと箱の印刷が小売版と異なります。"
+      },
+      zh: {
+        name: "限量球鞋", cat: "限量球鞋 · 转卖",
+        summary: "后跟缝线松散、标志尺寸偏差、吊牌字体与零售版不符——多处仿品信号。若卖家无法提供正规购买凭证，请勿购买。",
+        logo: "侧面标志比零售版照片大约 3 毫米。",
+        stitch: "后跟提环缝线松散不齐。",
+        engrave: "鞋舌上的货号在此照片中看不清，请索取特写。",
+        hardware: "鞋带头和鞋眼扣的做工比零售版粗糙。",
+        tag: "吊牌字体和鞋盒印刷与零售版不符。"
+      }
+    }
+  }
+};
+
+var ART = {
+  watch: '<svg viewBox="0 0 320 200" class="art" aria-hidden="true"><g fill="none" stroke-linecap="round" stroke-linejoin="round"><rect x="134" y="10" width="52" height="66" rx="12" fill="#171B21" stroke="#39414C"/><rect x="134" y="124" width="52" height="66" rx="12" fill="#171B21" stroke="#39414C"/><path d="M142 22v42M150 22v42M170 22v42M178 22v42" stroke="#2A313A" stroke-dasharray="4 5"/><path d="M142 136v42M150 136v42M170 136v42M178 136v42" stroke="#2A313A" stroke-dasharray="4 5"/><circle cx="160" cy="100" r="46" fill="#0D1014" stroke="#F0C24B" stroke-width="2.2"/><circle cx="160" cy="100" r="36" fill="#14181E" stroke="#3A424D"/><circle cx="160" cy="100" r="31" fill="none" stroke="#8C96A3" stroke-width="2" stroke-dasharray="1.6 14.6"/><path d="M160 100V74" stroke="#F3F5F7" stroke-width="2.6"/><path d="M160 100l19 11" stroke="#F3F5F7" stroke-width="2.6"/><circle cx="160" cy="100" r="3.4" fill="#F0C24B" stroke="none"/><rect x="206" y="93" width="11" height="14" rx="2.5" fill="#F0C24B" stroke="none"/></g></svg>',
+  bag: '<svg viewBox="0 0 320 200" class="art" aria-hidden="true"><g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M104 80C104 40 216 40 216 80" stroke="#F0C24B" stroke-width="3"/><path d="M86 78h148l14 92a10 10 0 0 1-10 11H82a10 10 0 0 1-10-11z" fill="#171B21" stroke="#46505C" stroke-width="1.6"/><path d="M86 78h148l7 44H79z" fill="#1F252D" stroke="#46505C" stroke-width="1.2"/><path d="M96 88v50M224 88v50" stroke="#2E3640" stroke-dasharray="3 5" stroke-width="1.4"/><rect x="144" y="116" width="32" height="22" rx="5" fill="#F0C24B" stroke="none"/><circle cx="160" cy="127" r="4" fill="#0D1014" stroke="none"/><path d="M84 164h152" stroke="#2E3640" stroke-width="1.4"/></g></svg>',
+  sneakers: '<svg viewBox="0 0 320 200" class="art" aria-hidden="true"><g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M52 128c0-10 4-22 20-27l44-10c12-3 20-10 30-19 12-11 30-10 40 3l12 16c22 5 44 9 56 22 8 9 6 23-6 25H60c-5 0-8-4-8-10z" fill="#181C22" stroke="#56606C" stroke-width="1.7"/><path d="M52 132h204v10a9 9 0 0 1-9 9H61a9 9 0 0 1-9-9z" fill="#232A32" stroke="#56606C" stroke-width="1.2"/><path d="M60 137h196" stroke="#2E3640" stroke-width="1.4" stroke-dasharray="2 5"/><path d="M142 96c22 9 50 11 80 8" stroke="#F0C24B" stroke-width="3.2"/><path d="M146 108c20 6 42 7 64 6" stroke="#F0C24B" stroke-width="3.2" opacity=".55"/><path d="M118 100l16-10M130 106l16-10M142 111l16-10" stroke="#AAB3BF" stroke-width="2"/><circle cx="112" cy="103" r="2.4" fill="#8C96A3" stroke="none"/><circle cx="124" cy="109" r="2.4" fill="#8C96A3" stroke="none"/><path d="M206 118c10 1 22 2 30 6" stroke="#56606C" stroke-width="1.5"/></g></svg>'
+};
+
+/* ======================= helpers ======================= */
+function $(id){ return document.getElementById(id); }
+function lsGet(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }
+function lsSet(k, v){ try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch(e){} }
+function fmtNum(n){ return Math.round(n).toLocaleString('en-US'); }
+function fmtKRW(n){ return '₩' + fmtNum(n); }
+function fmtSigned(n){ n = Math.round(n); return (n < 0 ? '−' : n > 0 ? '+' : '±') + '₩' + fmtNum(Math.abs(n)); }
+
+var state = {
+  lang: 'en',
+  provider: 'gemini',
+  keys: { gemini: '', openai: '' },
+  selection: null,      // {kind:'sample', key} | {kind:'photo', dataUrl, name}
+  result: null,         // {type:'sample', key} | {type:'generic'} | {type:'live', data, model}
+  notice: null,         // {key, vars}
+  busy: false
+};
+
+function t(key, vars){
+  var d = I18N[state.lang] || I18N.en;
+  var s = (key in d) ? d[key] : key;
+  if (vars) s = s.replace(/\{(\w+)\}/g, function(m, k){ return (k in vars) ? vars[k] : m; });
+  return s;
+}
+
+function sampleData(key, lang){
+  var s = SAMPLES[key];
+  var l = s.L[lang] || s.L.en;
+  var checks = {};
+  CK_ORDER.forEach(function(k){ checks[k] = { status: s.statuses[k], note: l[k] }; });
+  return { name: l.name, cat: l.cat, score: s.score, verdict: s.verdict, summary: l.summary, checks: checks, price: s.price };
+}
+
+function genericData(lang){
+  var checks = {};
+  CK_ORDER.forEach(function(k){ checks[k] = { status: 'unknown', note: t('g_' + k) }; });
+  return { name: t('genericName'), cat: t('genericCat'), score: 50, verdict: 'check', summary: t('genericSummary'), checks: checks, price: null };
+}
+
+function currentData(){
+  var r = state.result;
+  if (!r) return null;
+  if (r.type === 'sample') return sampleData(r.key, state.lang);
+  if (r.type === 'generic') return genericData(state.lang);
+  return r.data;
+}
+
+/* ======================= i18n apply ======================= */
+function applyI18n(){
+  document.documentElement.lang = state.lang === 'zh' ? 'zh-CN' : state.lang;
+  document.title = t('docTitle');
+  var els = document.querySelectorAll('[data-i18n]');
+  for (var i = 0; i < els.length; i++) els[i].textContent = t(els[i].getAttribute('data-i18n'));
+  var phs = document.querySelectorAll('[data-i18n-ph]');
+  for (var j = 0; j < phs.length; j++) phs[j].setAttribute('placeholder', t(phs[j].getAttribute('data-i18n-ph')));
+  // language tabs
+  var tabs = document.querySelectorAll('.lang');
+  for (var k = 0; k < tabs.length; k++) tabs[k].setAttribute('aria-selected', tabs[k].getAttribute('data-lang') === state.lang ? 'true' : 'false');
+  // button label
+  $('btnScanLabel').textContent = state.busy ? t('btnScanning') : t('btnScan');
+  $('scoreCap').textContent = t('scoreCap');
+  updateChip();
+  updateChipText();
+  // notice text
+  if (state.notice) $('noticeText').textContent = t(state.notice.key, state.notice.vars);
+  // viewfinder tag
+  updateVfTag();
+  // scan mini checklist
+  if (!$('scanCard').hidden) buildScanCk();
+}
+
+function setLang(l){
+  if (LANGS.indexOf(l) < 0 || l === state.lang) return;
+  state.lang = l;
+  lsSet(LS.lang, l);
+  applyI18n();
+  if (state.result) renderResult(true);
+  if (state.selection) updateVfTag();
+}
+
+/* ======================= provider / keys ======================= */
+function currentKey(){ return state.keys[state.provider] || ''; }
+function updateChip(){
+  var has = !!currentKey();
+  var chip = $('apiChip');
+  chip.classList.toggle('on', has);
+  var pg = $('provGemini'), po = $('provOpenai');
+  pg.classList.toggle('active', state.provider === 'gemini');
+  po.classList.toggle('active', state.provider === 'openai');
+  pg.setAttribute('aria-checked', state.provider === 'gemini' ? 'true' : 'false');
+  po.setAttribute('aria-checked', state.provider === 'openai' ? 'true' : 'false');
+}
+function updateChipText(){
+  var has = !!currentKey();
+  $('apiChip').textContent = has ? t('apiStatusSet') : t('apiStatusNone');
+}
+function setProvider(p){
+  if (p !== 'gemini' && p !== 'openai') return;
+  state.provider = p;
+  lsSet(LS.provider, p);
+  updateChip(); updateChipText();
+}
+var keySaveTimers = {};
+function saveKey(which){
+  lsSet(which === 'gemini' ? LS.gemini : LS.openai, state.keys[which] || null);
+  updateChip(); updateChipText();
+  var tag = $('savedTag'); tag.hidden = false;
+  setTimeout(function(){ tag.hidden = true; }, 1600);
+}
+function onKeyInput(which, immediate){
+  var input = which === 'gemini' ? $('keyGemini') : $('keyOpenai');
+  state.keys[which] = input.value.trim();
+  clearTimeout(keySaveTimers[which]);
+  if (immediate) { saveKey(which); return; }
+  keySaveTimers[which] = setTimeout(function(){ saveKey(which); }, 350);
+}
+function clearKeys(){
+  state.keys.gemini = ''; state.keys.openai = '';
+  $('keyGemini').value = ''; $('keyOpenai').value = '';
+  lsSet(LS.gemini, null); lsSet(LS.openai, null);
+  updateChip(); updateChipText();
+}
+
+/* ======================= viewfinder ======================= */
+function updateVfTag(){
+  var sel = state.selection;
+  var tag = $('vfTag');
+  if (!sel) { tag.textContent = ''; return; }
+  if (sel.kind === 'sample') tag.textContent = t('vfSample') + ' · ' + SAMPLES[sel.key].no;
+  else tag.textContent = (t('vfPhoto') + ' · ' + sel.name).slice(0, 42);
+}
+
+function showSampleArt(key){
+  var sel = state.selection;
+  if (!sel || sel.kind !== 'sample') return;
+  $('vfEmpty').hidden = true;
+  $('vfImg').hidden = true; $('vfImg').removeAttribute('src');
+  $('vfArt').hidden = false;
+  $('vfArt').innerHTML = ART[key];
+  updateVfTag();
+}
+function showPhotoPreview(dataUrl){
+  $('vfEmpty').hidden = true;
+  $('vfArt').hidden = true; $('vfArt').innerHTML = '';
+  $('vfImg').hidden = false; $('vfImg').src = dataUrl;
+  updateVfTag();
+}
+
+function onFile(e){
+  var f = e.target.files && e.target.files[0];
+  if (!f) return;
+  if (!/^image\//.test(f.type || '')) { showNotice('fileNotImage'); e.target.value = ''; return; }
+  var reader = new FileReader();
+  reader.onload = function(){
+    state.selection = { kind: 'photo', dataUrl: String(reader.result), name: f.name || 'photo' };
+    showPhotoPreview(state.selection.dataUrl);
+    hideNotice();
+    $('btnScan').disabled = false;
+  };
+  reader.onerror = function(){ showNotice('fileNotImage'); };
+  reader.readAsDataURL(f);
+  e.target.value = '';
+}
+
+/* ======================= notice ======================= */
+function showNotice(key, vars){
+  state.notice = { key: key, vars: vars || null };
+  $('noticeText').textContent = t(key, vars);
+  $('notice').hidden = false;
+}
+function hideNotice(){
+  state.notice = null;
+  $('notice').hidden = true;
+}
+
+/* ======================= views ======================= */
+function setView(v){
+  $('emptyState').hidden = (v !== 'empty');
+  $('scanCard').hidden = (v !== 'scan');
+  $('resCard').hidden = (v !== 'result');
+}
+
+function buildScanCk(){
+  var box = $('scanCk');
+  box.textContent = '';
+  CK_ORDER.forEach(function(k){
+    var el = document.createElement('span'); el.className = 'sck';
+    var dot = document.createElement('span'); dot.className = 'dot';
+    var tx = document.createElement('span'); tx.textContent = t('ck_' + k);
+    el.appendChild(dot); el.appendChild(tx); box.appendChild(el);
+  });
+}
+
+/* ======================= scan flow ======================= */
+var scanToken = 0;
+var SCAN_MS = 2400;
+
+function selectSample(key){
+  if (!SAMPLES[key]) return;
+  state.selection = { kind: 'sample', key: key };
+  showSampleArt(key);
+  hideNotice();
+  $('btnScan').disabled = false;
+  runScan();
+}
+
+function runScan(){
+  var sel = state.selection;
+  if (!sel || state.busy) return;
+  state.busy = true;
+  scanToken++;
+  var token = scanToken;
+  hideNotice();
+  setView('scan');
+  $('stage').classList.add('scanning');
+  $('scanCard').classList.remove('api-wait');
+  $('btnScan').disabled = true;
+  $('btnScanLabel').textContent = t('btnScanning');
+  buildScanCk();
+  $('scanPct').textContent = '0%';
+  $('scanFill').style.width = '0%';
+  $('scanStep').textContent = t('step0');
+  var t0 = (window.performance && performance.now) ? performance.now() : Date.now();
+  function frame(now){
+    if (token !== scanToken) return;
+    var p = Math.min(1, (now - t0) / SCAN_MS);
+    updateScanProgress(p);
+    if (p < 1) requestAnimationFrame(frame);
+    else afterScanAnimation(token, sel);
+  }
+  requestAnimationFrame(frame);
+}
+
+function updateScanProgress(p){
+  var pct = Math.round(p * 100);
+  $('scanPct').textContent = pct + '%';
+  $('scanFill').style.width = pct + '%';
+  var step = Math.min(7, Math.floor(p * 8));
+  $('scanStep').textContent = t('step' + step);
+  var rows = $('scanCk').children;
+  for (var i = 0; i < rows.length; i++) rows[i].classList.toggle('on', step >= i + 1);
+}
+
+function guessSampleFromName(name){
+  var n = String(name || '').toLowerCase();
+  if (/watch|clock|시계|腕時計|手表|時計/.test(n)) return 'watch';
+  if (/bag|handbag|가방|백|バッグ|包/.test(n)) return 'bag';
+  if (/shoe|sneaker|kicks|스니커|신발|シューズ|スニーカー|鞋/.test(n)) return 'sneakers';
+  return null;
+}
+
+async function afterScanAnimation(token, sel){
+  if (token !== scanToken) return;
+  var key = currentKey();
+  if (sel.kind === 'photo' && key) {
+    var provName = state.provider === 'gemini' ? 'Google Gemini' : 'OpenAI';
+    var model = state.provider === 'gemini' ? GEMINI_MODEL : OPENAI_MODEL;
+    $('scanPct').textContent = '100%';
+    $('scanStep').textContent = t('apiCalling', { provider: provName });
+    $('scanCard').classList.add('api-wait');
+    try {
+      var data = await callVisionAPI(state.provider, key, sel.dataUrl, state.lang);
+      if (token !== scanToken) return;
+      state.result = { type: 'live', data: data, model: model };
+      finishScan(token, false);
+    } catch (err) {
+      if (token !== scanToken) return;
+      var g = guessSampleFromName(sel.name);
+      state.result = g ? { type: 'sample', key: g } : { type: 'generic' };
+      finishScan(token, true, err);
+    }
+  } else {
+    if (token !== scanToken) return;
+    if (sel.kind === 'sample') {
+      state.result = { type: 'sample', key: sel.key };
+    } else {
+      var g2 = guessSampleFromName(sel.name);
+      state.result = g2 ? { type: 'sample', key: g2 } : { type: 'generic' };
+    }
+    finishScan(token, false);
+  }
+}
+
+function finishScan(token, failed, err){
+  if (token !== scanToken) return;
+  state.busy = false;
+  $('stage').classList.remove('scanning');
+  $('scanCard').classList.remove('api-wait');
+  $('btnScan').disabled = !state.selection;
+  $('btnScanLabel').textContent = t('btnScan');
+  if (failed) {
+    if (err && err.kind === 'network') showNotice('noticeFallback');
+    else showNotice('noticeApiError', { msg: (err && err.detail) ? String(err.detail).slice(0, 80) : 'error' });
+  }
+  renderResult(false);
+  if (window.matchMedia && window.matchMedia('(max-width: 959px)').matches) {
+    setTimeout(function(){
+      try { $('resCard').scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch(e){}
+    }, 80);
+  }
+}
+
+/* ======================= render ======================= */
+function animateNumber(el, to){
+  var t0 = null, dur = 850;
+  function step(now){
+    if (t0 === null) t0 = now;
+    var p = Math.min(1, (now - t0) / dur);
+    var eased = 1 - Math.pow(1 - p, 3);
+    el.textContent = String(Math.round(to * eased));
+    if (p < 1) requestAnimationFrame(step);
+    else el.textContent = String(to);
+  }
+  requestAnimationFrame(step);
+}
+
+function renderResult(keepAsk){
+  var r = state.result;
+  if (!r) return;
+  var d = currentData();
+  var card = $('resCard');
+  card.className = 'res-card v-' + d.verdict;
+  $('resName').textContent = d.name;
+  $('resCat').textContent = d.cat;
+  $('resSummary').textContent = d.summary;
+  $('verdictBadge').textContent = t('verdict_' + d.verdict);
+  $('vsub').textContent = t('vsub_' + d.verdict);
+  $('srcTag').textContent = (r.type === 'live') ? t('srcLive', { model: r.model }) : t('srcBuiltin');
+  $('scoreCap').textContent = t('scoreCap');
+
+  // score ring (animate 0 -> score)
+  var scoreEl = $('score');
+  var numEl = $('resScore');
+  scoreEl.style.setProperty('--p', 0);
+  numEl.textContent = '0';
+  requestAnimationFrame(function(){
+    requestAnimationFrame(function(){
+      scoreEl.style.setProperty('--p', d.score);
+      animateNumber(numEl, d.score);
+    });
+  });
+
+  // checkpoints
+  var box = $('checks');
+  box.textContent = '';
+  CK_ORDER.forEach(function(k){
+    var c = d.checks[k] || { status: 'unknown', note: '—' };
+    var row = document.createElement('div');
+    row.className = 'ck st-' + c.status;
+    row.setAttribute('data-key', k);
+    var ic = document.createElement('span');
+    ic.className = 'ck-ic'; ic.setAttribute('aria-hidden', 'true');
+    ic.textContent = c.status === 'good' ? '✓' : (c.status === 'warn' ? '!' : '?');
+    var body = document.createElement('div'); body.className = 'ck-body';
+    var head = document.createElement('div'); head.className = 'ck-head';
+    var nm = document.createElement('span'); nm.className = 'ck-name'; nm.textContent = t('ck_' + k);
+    var en = document.createElement('span'); en.className = 'ck-en'; en.textContent = (state.lang === 'en') ? '' : CK_EN[k];
+    var st = document.createElement('span'); st.className = 'ck-st'; st.textContent = t('st_' + c.status);
+    head.appendChild(nm); head.appendChild(en); head.appendChild(st);
+    var note = document.createElement('p'); note.className = 'ck-note'; note.textContent = c.note;
+    body.appendChild(head); body.appendChild(note);
+    row.appendChild(ic); row.appendChild(body);
+    box.appendChild(row);
+  });
+
+  // price
+  var p = d.price;
+  if (p && p.avg) {
+    $('priceKrw').textContent = fmtKRW(p.avg);
+    $('priceRange').textContent = t('priceRange', { low: fmtKRW(p.low), high: fmtKRW(p.high) });
+    $('fxUsd').textContent = '$' + fmtNum(p.avg / FX.usd);
+    $('fxJpy').textContent = '¥' + fmtNum(p.avg / FX.jpy);
+    $('fxCny').textContent = 'CN¥' + fmtNum(p.avg / FX.cny);
+  } else {
+    $('priceKrw').textContent = '—';
+    $('priceRange').textContent = '';
+    $('fxUsd').textContent = '—';
+    $('fxJpy').textContent = '—';
+    $('fxCny').textContent = '—';
+  }
+  $('fxNote').textContent = t('fxNote');
+  $('discText').textContent = t('disclaimer');
+  $('askInput').placeholder = t('askPh');
+
+  if (!keepAsk) {
+    $('askInput').value = '';
+    $('askField').classList.remove('has-val');
+  }
+  setView('result');
+  updateAsk();
+}
+
+function updateAsk(){
+  var d = currentData();
+  if (!d) return;
+  var price = d.price;
+  var resEl = $('askResult');
+  var hintEl = $('askHint');
+  var raw = String($('askInput').value || '').replace(/[^\d]/g, '');
+  if (!price || !price.avg) {
+    resEl.hidden = true;
+    hintEl.textContent = t('askHintNoPrice');
+    return;
+  }
+  var fairMax = Math.round(price.avg * 0.92 / 1000) * 1000;
+  var negMax = Math.round(price.avg * 1.15 / 1000) * 1000;
+  if (!raw) {
+    resEl.hidden = true;
+    hintEl.textContent = t('askHintEmpty');
+    return;
+  }
+  var ask = parseInt(raw, 10);
+  if (!isFinite(ask) || ask <= 0) { resEl.hidden = true; hintEl.textContent = t('askHintEmpty'); return; }
+  var fair = fmtKRW(fairMax), neg = fmtKRW(negMax);
+  var gap = fmtSigned(ask - price.avg);
+  var v, detail;
+  if (ask <= fairMax) {
+    v = 'fair';
+    detail = t('det_fair', { gap: gap, gain: fmtKRW(price.avg - ask) });
+  } else if (ask <= negMax) {
+    v = 'neg';
+    detail = t('det_neg', { gap: gap, fair: fair });
+  } else {
+    v = 'over';
+    detail = t('det_over', { gap: gap, loss: fmtKRW(ask - price.avg) });
+  }
+  var badge = $('askBadge');
+  badge.className = 'ask-badge ' + v;
+  badge.textContent = t('pv_' + v);
+  $('askDetail').textContent = detail;
+  resEl.hidden = false;
+  hintEl.textContent = t('askBasis', { fair: fair, neg: neg, avg: fmtKRW(price.avg) });
+}
+
+function onAskInput(){
+  var el = $('askInput');
+  var digits = String(el.value || '').replace(/[^\d]/g, '').slice(0, 10);
+  el.value = digits ? Number(digits).toLocaleString('en-US') : '';
+  $('askField').classList.toggle('has-val', !!digits);
+  updateAsk();
+}
+function clearAsk(){
+  $('askInput').value = '';
+  $('askField').classList.remove('has-val');
+  updateAsk();
+  $('askInput').focus();
+}
+
+/* ======================= AI vision calls ======================= */
+function apiErr(kind, detail){
+  var e = new Error(kind + ': ' + detail);
+  e.kind = kind; e.detail = detail; e.__kverify = true;
+  return e;
+}
+
+function toJpegBase64(dataUrl){
+  return new Promise(function(resolve, reject){
+    var img = new Image();
+    img.onload = function(){
+      try {
+        var max = 1100;
+        var sc = Math.min(1, max / Math.max(img.width || 1, img.height || 1));
+        var c = document.createElement('canvas');
+        c.width = Math.max(1, Math.round((img.width || 1) * sc));
+        c.height = Math.max(1, Math.round((img.height || 1) * sc));
+        var ctx = c.getContext('2d');
+        ctx.fillStyle = '#0b0c0e';
+        ctx.fillRect(0, 0, c.width, c.height);
+        ctx.drawImage(img, 0, 0, c.width, c.height);
+        var out = c.toDataURL('image/jpeg', 0.86);
+        var parts = out.split(',');
+        if (parts.length < 2) throw new Error('canvas encode failed');
+        resolve(parts[1]);
+      } catch (err) { reject(err); }
+    };
+    img.onerror = function(){ reject(new Error('image decode failed')); };
+    img.src = dataUrl;
+  });
+}
+
+function parseJsonLoose(text){
+  if (!text) throw apiErr('parse', 'empty response');
+  var s = String(text).trim();
+  s = s.replace(/^```(?:json)?\s*/i, '').replace(/```\s*$/, '').trim();
+  try { return JSON.parse(s); } catch(e){}
+  var i = s.indexOf('{'), j = s.lastIndexOf('}');
+  if (i >= 0 && j > i) { try { return JSON.parse(s.slice(i, j + 1)); } catch(e2){} }
+  throw apiErr('parse', 'invalid JSON');
+}
+
+function buildPrompt(lang){
+  var langName = { en: 'English', ko: 'Korean (한국어)', ja: 'Japanese (日本語)', zh: 'Simplified Chinese (简体中文)' }[lang] || 'English';
+  return [
+    'You are K-Verify, an authenticity pre-check and Korea used-market price assistant for foreign shoppers in Korea.',
+    'Look at the item photo and return ONLY a JSON object (no markdown) with this exact shape:',
+    '{"item_name":string,"category":string,"score":integer 0-100,"verdict":"good"|"check"|"risk","summary":string,"checkpoints":{"logo":{"status":"good"|"warn"|"unknown","note":string},"stitch":{"status":"good"|"warn"|"unknown","note":string},"engrave":{"status":"good"|"warn"|"unknown","note":string},"hardware":{"status":"good"|"warn"|"unknown","note":string},"tag":{"status":"good"|"warn"|"unknown","note":string}},"price":{"avg_krw":integer,"low_krw":integer,"high_krw":integer}|null}',
+    'score = likelihood the item is authentic (higher is better). verdict = "good" for 80+, "check" for 55-79, "risk" below 55.',
+    'checkpoint keys: logo = Logo & Font, stitch = Stitching & Edge, engrave = Engraving & Serial, hardware = Hardware & Zipper, tag = Tag & Packaging.',
+    'price = realistic second-hand private-sale price range in South Korea for this exact item, in KRW; set price to null if the item cannot be identified or priced.',
+    'Write item_name, category, summary (max 2 sentences) and every note in ' + langName + '. Be concise and practical. Never invent serial numbers or certainty you cannot see.',
+    'This is a first-pass reference check only, not a legally binding appraisal.'
+  ].join('\n');
+}
+
+var AI_SCHEMA = {
+  type: 'OBJECT',
+  properties: {
+    item_name: { type: 'STRING' },
+    category: { type: 'STRING' },
+    score: { type: 'INTEGER' },
+    verdict: { type: 'STRING', enum: ['good', 'check', 'risk'] },
+    summary: { type: 'STRING' },
+    checkpoints: {
+      type: 'OBJECT',
+      properties: {
+        logo: { type: 'OBJECT', properties: { status: { type: 'STRING', enum: ['good', 'warn', 'unknown'] }, note: { type: 'STRING' } }, required: ['status', 'note'] },
+        stitch: { type: 'OBJECT', properties: { status: { type: 'STRING', enum: ['good', 'warn', 'unknown'] }, note: { type: 'STRING' } }, required: ['status', 'note'] },
+        engrave: { type: 'OBJECT', properties: { status: { type: 'STRING', enum: ['good', 'warn', 'unknown'] }, note: { type: 'STRING' } }, required: ['status', 'note'] },
+        hardware: { type: 'OBJECT', properties: { status: { type: 'STRING', enum: ['good', 'warn', 'unknown'] }, note: { type: 'STRING' } }, required: ['status', 'note'] },
+        tag: { type: 'OBJECT', properties: { status: { type: 'STRING', enum: ['good', 'warn', 'unknown'] }, note: { type: 'STRING' } }, required: ['status', 'note'] }
+      },
+      required: ['logo', 'stitch', 'engrave', 'hardware', 'tag']
+    },
+    price: {
+      type: 'OBJECT',
+      properties: { avg_krw: { type: 'INTEGER' }, low_krw: { type: 'INTEGER' }, high_krw: { type: 'INTEGER' } },
+      required: ['avg_krw', 'low_krw', 'high_krw']
+    }
+  },
+  required: ['item_name', 'category', 'score', 'verdict', 'summary', 'checkpoints', 'price']
+};
+
+function normalizeAI(o, lang){
+  o = o || {};
+  var cps = o.checkpoints || o.checks || {};
+  var checks = {};
+  CK_ORDER.forEach(function(k){
+    var c = cps[k] || {};
+    var st = String(c.status || '').toLowerCase();
+    if (['good', 'warn', 'unknown'].indexOf(st) < 0) {
+      if (/ok|good|pass|fine|genuine/.test(st)) st = 'good';
+      else if (/warn|check|caution|suspect|suspicious|question/.test(st)) st = 'warn';
+      else st = 'unknown';
+    }
+    checks[k] = { status: st, note: String(c.note || c.description || '—').slice(0, 400) };
+  });
+  var score = Number(o.score);
+  if (!isFinite(score)) score = 50;
+  score = Math.max(0, Math.min(100, Math.round(score)));
+  var verdict = String(o.verdict || '').toLowerCase();
+  if (['good', 'check', 'risk'].indexOf(verdict) < 0) verdict = score >= 80 ? 'good' : (score >= 55 ? 'check' : 'risk');
+  var p = o.price || o.prices || null;
+  var price = null;
+  if (p && typeof p === 'object') {
+    var avg = Number(p.avg_krw != null ? p.avg_krw : (p.avg != null ? p.avg : p.average));
+    if (isFinite(avg) && avg > 0) {
+      var low = Number(p.low_krw != null ? p.low_krw : p.low);
+      var high = Number(p.high_krw != null ? p.high_krw : p.high);
+      avg = Math.round(avg);
+      price = {
+        avg: avg,
+        low: (isFinite(low) && low > 0) ? Math.round(low) : Math.round(avg * 0.85),
+        high: (isFinite(high) && high > 0) ? Math.round(high) : Math.round(avg * 1.15)
+      };
+    }
+  }
+  return {
+    name: String(o.item_name || o.name || '').slice(0, 80) || '—',
+    cat: String(o.category || '').slice(0, 80) || '—',
+    score: score, verdict: verdict,
+    summary: String(o.summary || '').slice(0, 700),
+    checks: checks, price: price, lang: lang
+  };
+}
+
+async function callVisionAPI(provider, key, dataUrl, lang){
+  var b64 = await toJpegBase64(dataUrl);
+  var prompt = buildPrompt(lang);
+  var ctrl = new AbortController();
+  var timer = setTimeout(function(){ ctrl.abort(); }, 45000);
+  try {
+    var res;
+    if (provider === 'gemini') {
+      var url = 'https://generativelanguage.googleapis.com/v1beta/models/' + GEMINI_MODEL + ':generateContent?key=' + encodeURIComponent(key);
+      res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        signal: ctrl.signal,
+        body: JSON.stringify({
+          contents: [{
+            role: 'user',
+            parts: [
+              { text: prompt },
+              { inlineData: { mimeType: 'image/jpeg', data: b64 } }
+            ]
+          }],
+          generationConfig: { temperature: 0.2, responseMimeType: 'application/json', responseSchema: AI_SCHEMA }
+        })
+      });
+      if (!res.ok) {
+        var gj = null; try { gj = await res.json(); } catch(e){}
+        var gm = (gj && gj.error && gj.error.message) ? gj.error.message : ('HTTP ' + res.status);
+        throw apiErr('http', res.status + ' · ' + String(gm).slice(0, 70));
+      }
+      var gjson = await res.json();
+      var cand = (gjson.candidates || [])[0] || {};
+      var parts = (cand.content && cand.content.parts) || [];
+      var gtext = parts.map(function(x){ return x.text || ''; }).join('');
+      return normalizeAI(parseJsonLoose(gtext), lang);
+    } else {
+      res = await fetch('https://api.openai.com/v1/chat/completions', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + key },
+        signal: ctrl.signal,
+        body: JSON.stringify({
+          model: OPENAI_MODEL,
+          messages: [
+            { role: 'system', content: 'You are K-Verify, a Korea authenticity pre-check and used-market price assistant. Reply with a single JSON object only.' },
+            { role: 'user', content: [
+              { type: 'text', text: prompt },
+              { type: 'image_url', image_url: { url: 'data:image/jpeg;base64,' + b64 } }
+            ] }
+          ],
+          response_format: { type: 'json_object' }
+        })
+      });
+      if (!res.ok) {
+        var oj = null; try { oj = await res.json(); } catch(e){}
+        var om = (oj && oj.error && oj.error.message) ? oj.error.message : ('HTTP ' + res.status);
+        throw apiErr('http', res.status + ' · ' + String(om).slice(0, 70));
+      }
+      var ojson = await res.json();
+      var msg = (((ojson.choices || [])[0] || {}).message || {}).content || '';
+      return normalizeAI(parseJsonLoose(msg), lang);
+    }
+  } catch (e) {
+    if (e && e.__kverify) throw e;
+    if (e && e.name === 'AbortError') throw apiErr('http', 'timeout');
+    throw apiErr('network', (e && e.message) ? e.message : 'fetch failed');
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+/* ======================= wiring ======================= */
+document.querySelectorAll('.lang').forEach(function(btn){
+  btn.addEventListener('click', function(){ setLang(btn.getAttribute('data-lang')); });
+});
+document.querySelectorAll('.sample').forEach(function(btn){
+  btn.addEventListener('click', function(){ selectSample(btn.getAttribute('data-sample')); });
+});
+$('fileInput').addEventListener('change', onFile);
+$('btnScan').addEventListener('click', runScan);
+$('drawerToggle').addEventListener('click', function(){
+  var open = $('drawerBody').hidden;
+  $('drawerBody').hidden = !open;
+  $('drawerToggle').setAttribute('aria-expanded', open ? 'true' : 'false');
+});
+$('provGemini').addEventListener('click', function(){ setProvider('gemini'); });
+$('provOpenai').addEventListener('click', function(){ setProvider('openai'); });
+$('keyGemini').addEventListener('input', function(){ onKeyInput('gemini'); });
+$('keyOpenai').addEventListener('input', function(){ onKeyInput('openai'); });
+$('keyGemini').addEventListener('change', function(){ onKeyInput('gemini', true); });
+$('keyOpenai').addEventListener('change', function(){ onKeyInput('openai', true); });
+$('clearKeys').addEventListener('click', clearKeys);
+$('askInput').addEventListener('input', onAskInput);
+$('askClear').addEventListener('click', clearAsk);
+
+/* ======================= init ======================= */
+(function init(){
+  var savedLang = lsGet(LS.lang);
+  var nav = String(navigator.language || 'en').toLowerCase();
+  var auto = nav.indexOf('ko') === 0 ? 'ko' : (nav.indexOf('ja') === 0 ? 'ja' : (nav.indexOf('zh') === 0 ? 'zh' : 'en'));
+  state.lang = (savedLang && LANGS.indexOf(savedLang) >= 0) ? savedLang : auto;
+  state.provider = lsGet(LS.provider) === 'openai' ? 'openai' : 'gemini';
+  state.keys.gemini = lsGet(LS.gemini) || '';
+  state.keys.openai = lsGet(LS.openai) || '';
+  $('keyGemini').value = state.keys.gemini;
+  $('keyOpenai').value = state.keys.openai;
+  applyI18n();
+  $('vfTag').textContent = '';
+  setView('empty');
+})();
+
+})();
+</script>
+<script>
+/* PWA service worker — app shell offline cache; AI API calls bypass the SW and go straight to the provider */
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('./sw.js').catch(function (err) {
+      if (window.console && console.warn) console.warn('K-Verify SW registration failed:', err);
+    });
+  });
+}
+</script>
+</body>
+</html>
