@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-wide>
+<html lang="en" data-wide data-version="v9">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -12,6 +12,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
+<meta name="app-version" content="v9">
 <script>
 /* v8: apply the saved/system theme before first paint to avoid a flash */
 (function(){try{
@@ -520,9 +521,10 @@ html[data-theme="light"] .empty svg.loupe path:nth-of-type(2){stroke:#059669}
 .live-top.is-waiting .lt-v{color:#7C8691}
 .hud-pins{position:absolute; inset:0}
 .pin{position:absolute; display:flex; align-items:center; gap:0; font-family:var(--mono); font-size:10px; font-weight:800; letter-spacing:.01em; animation:pinIn .3s ease both}
-.pin.p1{left:6%; top:56%}
-.pin.p2{left:5%; top:66%}
-.pin.p3{right:6%; top:61%; flex-direction:row-reverse}
+/* v9: result pins anchor to the tracked object box (JS sets --p1x… from the live tracker) */
+.pin.p1{left:var(--p1x,6%); top:var(--p1y,56%); transition:left .5s linear, top .5s linear}
+.pin.p2{left:var(--p2x,5%); top:var(--p2y,66%); transition:left .5s linear, top .5s linear}
+.pin.p3{right:var(--p3x,6%); top:var(--p3y,61%); flex-direction:row-reverse; transition:right .5s linear, top .5s linear}
 .pin-label{display:inline-flex; align-items:center; gap:3px; background:rgba(6,8,10,.72); border:1px solid rgba(var(--emeraldRgb),.45); color:var(--emerald); border-radius:999px; padding:2px 6px; white-space:nowrap; backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px)}
 .pin[data-status="warn"] .pin-label{color:var(--gold); border-color:rgba(var(--goldRgb),.55)}
 .pin[data-status="unknown"] .pin-label{color:#C2CAD3; border-color:rgba(255,255,255,.22)}
@@ -640,6 +642,35 @@ html[data-theme="light"] .empty svg.loupe path:nth-of-type(2){stroke:#059669}
 .mp-spot:last-child{border-bottom:0}
 .mp-spot:active{opacity:.75}
 .sp-arrow{flex:none; font-family:var(--mono); font-size:11px; color:var(--faint)}
+
+/* ---------- v9: emerald AI object-tracking HUD (transparent canvas over camera / photo) ---------- */
+.track-layer{position:absolute; inset:0; pointer-events:none; overflow:hidden}
+.track-layer[hidden]{display:none !important}
+.track-canvas{position:absolute; inset:0; width:100%; height:100%; display:block}
+.live-track-layer{z-index:4}
+.vf-track-layer{z-index:2}
+.trk-badges{position:absolute; top:10px; left:10px; right:10px; z-index:2; display:flex; align-items:center; justify-content:space-between; gap:6px; font-family:var(--mono); pointer-events:none}
+.hud-root .trk-badges{position:static; inset:auto; margin-bottom:6px}
+.vf-trk-badges{top:8px; left:8px; right:8px}
+.trk-badge{display:inline-flex; align-items:center; gap:5px; min-width:0; padding:4px 9px; border-radius:999px;
+  background:rgba(5,14,11,.64); border:1px solid rgba(52,211,153,.42); color:#A7F3D0;
+  font-size:9.8px; font-weight:800; letter-spacing:.02em; line-height:1.15; white-space:nowrap;
+  backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px);
+  box-shadow:0 4px 16px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.06)}
+.trk-badge.trk-status{color:#D1FAE5; letter-spacing:.01em; overflow:hidden; text-overflow:ellipsis}
+.trk-badge .trk-dot{width:6px; height:6px; border-radius:50%; flex:none; background:#34d399;
+  box-shadow:0 0 8px rgba(52,211,153,.95), 0 0 0 2px rgba(16,185,129,.22); animation:trkPulse 1.15s ease-in-out infinite}
+.trk-badge[data-state="analyzing"]{border-color:rgba(52,211,153,.78); color:#ECFDF5; background:rgba(6,34,25,.74)}
+.trk-badge[data-state="analyzing"] .trk-dot{background:#6EE7B7; animation-duration:.55s}
+.trk-badge[data-state="searching"]{border-color:rgba(148,163,184,.4); color:#CBD5E1}
+.trk-badge[data-state="searching"] .trk-dot{background:#94A3B8; box-shadow:none}
+.trk-badge.trk-fps{flex:none; color:#A7F3D0; letter-spacing:.03em}
+@keyframes trkPulse{0%,100%{opacity:1; transform:scale(1)} 50%{opacity:.45; transform:scale(.82)}}
+@media (max-width:380px){ .trk-badge{font-size:9.1px; padding:4px 7px; gap:4px} }
+/* v9: result pins — crisp emerald/gold checkpoint dots with a thin leader line */
+.pin-dot{width:6px; height:6px; box-shadow:0 0 0 2.5px rgba(var(--emeraldRgb),.22), 0 0 10px rgba(var(--emeraldRgb),.8)}
+.pin[data-status="warn"] .pin-dot{box-shadow:0 0 0 2.5px rgba(var(--goldRgb),.22), 0 0 10px rgba(var(--goldRgb),.8)}
+.pin-line{width:14px; height:1.5px}
 </style>
 </head>
 <body>
@@ -707,6 +738,14 @@ html[data-theme="light"] .empty svg.loupe path:nth-of-type(2){stroke:#059669}
         <div class="vf-stage">
           <div id="vfArt" hidden></div>
           <img id="vfImg" alt="" hidden>
+        </div>
+        <!-- v9: emerald AI tracking HUD while a photo is being analyzed -->
+        <div class="track-layer vf-track-layer" id="vfTrackLayer" hidden>
+          <canvas class="track-canvas" id="vfTrackCanvas" aria-hidden="true"></canvas>
+          <div class="trk-badges vf-trk-badges">
+            <span class="trk-badge trk-status" id="vfTrackBadge" data-state="analyzing"><i class="trk-dot" aria-hidden="true"></i><span id="vfTrackBadgeTxt"></span></span>
+            <span class="trk-badge trk-fps" id="vfTrackFps"></span>
+          </div>
         </div>
         <div class="vf-scanline"></div>
         <div class="vf-scan-pill" id="vfScanPill" hidden>
@@ -973,7 +1012,7 @@ html[data-theme="light"] .empty svg.loupe path:nth-of-type(2){stroke:#059669}
     </section>
   </main>
 
-  <footer class="foot">K-VERIFY · KOREA AUTHENTICITY &amp; PRICE SCANNER · FX 2026-12-21</footer>
+  <footer class="foot">K-VERIFY · KOREA AUTHENTICITY &amp; PRICE SCANNER · FX 2026-12-21 · v9</footer>
 </div>
 
 <!-- ================= v7: SETTINGS SHEET (AI vision API · model · live search) ================= -->
@@ -1035,6 +1074,10 @@ html[data-theme="light"] .empty svg.loupe path:nth-of-type(2){stroke:#059669}
   <div class="live-frame" id="liveFrame">
     <video id="liveVideo" playsinline autoplay muted></video>
     <div class="live-shade"></div>
+    <!-- v9: transparent tracking canvas (edge/saliency tracker + emerald mesh) -->
+    <div class="track-layer live-track-layer" id="liveTrackLayer">
+      <canvas class="track-canvas" id="liveTrackCanvas" aria-hidden="true"></canvas>
+    </div>
     <div class="hud-root live-hud" id="liveHud"></div>
     <div class="live-flash" id="liveFlash"></div>
     <div class="live-bottom">
@@ -1174,6 +1217,10 @@ var I18N = {
     liveStabCooldown: "Scan done · change the item to scan again",
     liveStabOff: "Auto scan OFF · tap Scan now",
     liveStabBusy: "Scanning with AI…",
+    trkTracking: "Tracking object",
+    trkAnalyzing: "AI analyzing",
+    trkLiveFps: "Live camera · {fps} fps",
+    trkFpsStill: "Live tracking · {fps} fps",
     hudWaitingName: "Scanning item…",
     hudWaitingCat: "Korea market · AI check",
     orig_good: "OK", orig_check: "CHECK", orig_risk: "RISK",
@@ -1316,6 +1363,10 @@ var I18N = {
     liveStabCooldown: "스캔 완료 · 물건을 바꾸면 다음 스캔",
     liveStabOff: "자동 스캔 꺼짐 · 지금 스캔 버튼으로 촬영",
     liveStabBusy: "AI 판독 중…",
+    trkTracking: "사물 추적 중",
+    trkAnalyzing: "AI 정밀 판독 중",
+    trkLiveFps: "실시간 카메라 · {fps} fps",
+    trkFpsStill: "실시간 추적 · {fps} fps",
     hudWaitingName: "물건을 찾는 중…",
     hudWaitingCat: "한국 시세 · AI 정품 체크",
     orig_good: "양호", orig_check: "확인", orig_risk: "위험",
@@ -1458,6 +1509,10 @@ var I18N = {
     liveStabCooldown: "スキャン完了・商品を変えると次をスキャン",
     liveStabOff: "自動スキャンOFF・今すぐスキャンで撮影",
     liveStabBusy: "AI判定中…",
+    trkTracking: "物体を追跡中",
+    trkAnalyzing: "AI 精密判定中",
+    trkLiveFps: "リアルタイムカメラ · {fps} fps",
+    trkFpsStill: "リアルタイム追跡 · {fps} fps",
     hudWaitingName: "商品をスキャン中…",
     hudWaitingCat: "韓国相場・AI真贋チェック",
     orig_good: "良好", orig_check: "要確認", orig_risk: "危険",
@@ -1600,6 +1655,10 @@ var I18N = {
     liveStabCooldown: "扫描完成 · 更换物品后可再次扫描",
     liveStabOff: "自动扫描关闭 · 请点击立即扫描",
     liveStabBusy: "AI 正在判定…",
+    trkTracking: "正在追踪物体",
+    trkAnalyzing: "AI 精细判定中",
+    trkLiveFps: "实时相机 · {fps} fps",
+    trkFpsStill: "实时追踪 · {fps} fps",
     hudWaitingName: "正在寻找商品…",
     hudWaitingCat: "韩国行情 · AI 正品检查",
     orig_good: "正常", orig_check: "需确认", orig_risk: "风险",
@@ -1876,6 +1935,7 @@ function applyI18n(){
   updateSearchUI();
   renderHud();
   updateLiveUI();
+  updateTrackBadges();   // v9
 }
 
 function setLang(l){
@@ -2310,6 +2370,7 @@ function runScan(){
   hideNotice();
   setView('scan');
   $('stage').classList.add('scanning');
+  if (!LIVE.active) startStillTrack();      // v9: emerald tracking HUD over the photo while analyzing
   $('scanCard').classList.remove('api-wait');
   $('btnScan').disabled = true;
   $('btnScanLabel').textContent = t('btnScanning');
@@ -2405,6 +2466,7 @@ function finishScan(token, failed, err){
   $('scanPct').textContent = '100%';
   $('scanFill').style.width = '100%';
   $('stage').classList.remove('scanning');
+  stopStillTrack();                          // v9: analysis finished -> leave a clean photo
   $('scanCard').classList.remove('api-wait');
   $('btnScan').disabled = !state.selection;
   $('btnScanLabel').textContent = t('btnScan');
@@ -3071,7 +3133,11 @@ var HUD_PIN_KEYS = ['logo', 'engrave', 'stitch'];
 var HUD_PIN_ICON = { good: '✓', warn: '!', unknown: '?', pulse: '…' };
 
 function hudMarkup(){
-  return '<div class="live-top" data-hud="top">' +
+  return '<div class="trk-badges" data-hud="trackBadges">' +
+      '<span class="trk-badge trk-status" id="liveTrackBadge" data-state="tracking"><i class="trk-dot" aria-hidden="true"></i><span id="liveTrackBadgeTxt"></span></span>' +
+      '<span class="trk-badge trk-fps" id="liveTrackFps"></span>' +
+    '</div>' +
+    '<div class="live-top" data-hud="top">' +
       '<span class="lt-name" data-hud="name"></span>' +
       '<span class="lt-price">' +
         '<span class="lt-k">RESALE</span>' +
@@ -3178,6 +3244,7 @@ function renderHud(){
   }
   var pEl = live.querySelector('[data-hud="pins"]');
   if (pEl) buildPinEls(pEl, m.pins);
+  updateTrackBadges();   // v9
 }
 
 function hideLiveNotice(){ $('liveNotice').hidden = true; }
@@ -3420,6 +3487,7 @@ async function startLive(){
     v.srcObject = stream;
     try { await v.play(); } catch (e) {}
     LIVE.active = true;
+    startLiveTrack();                       // v9: real-time emerald object-tracking HUD
     LIVE.prev = null;
     LIVE.diff = 0;
     LIVE.stableSince = 0;
@@ -3456,6 +3524,7 @@ function stopLive(){
   LIVE.stableSince = 0;
   LIVE.locked = false;
   LIVE.iqaFail = false;
+  stopLiveTrack();                          // v9
   var v = $('liveVideo');
   if (v) {
     try { v.pause(); } catch (e) {}
@@ -3464,6 +3533,373 @@ function stopLive(){
   $('liveOverlay').hidden = true;
   renderHud();
   updateLiveUI();
+}
+
+/* ======================= v9: emerald AI object-tracking HUD (real-time canvas) ======================= */
+var TRK_EM = '52,211,153';          // #34d399
+var TRK_DEEP = '16,185,129';        // #10b981
+var TRK_COLS = 5, TRK_ROWS = 6;
+var TRK = {
+  live:  { on:false, raf:0, frames:0, fpsAt:0, fps:0, box:null, nodes:null, search:true, sampleC:null, sampleX:null, lum:null, grad:null, srcW:0, srcH:0, drawn:0, meanGrad:0, synth:false },
+  still: { on:false, raf:0, frames:0, fpsAt:0, fps:0, box:null, nodes:null, search:true, sampleC:null, sampleX:null, lum:null, grad:null, srcW:0, srcH:0, drawn:0, meanGrad:0, synth:false }
+};
+window.__kvTrack = TRK;
+
+function trkResetState(st){
+  st.box = null; st.nodes = null; st.search = true; st.frames = 0; st.fpsAt = 0; st.fps = 0;
+  st.srcW = 0; st.srcH = 0; st.meanGrad = 0; st.synth = false; st.drawn = 0;
+}
+function trkFpsLabel(st){ return (st && st.fps > 0) ? String(st.fps) : '--'; }
+
+function updateTrackBadges(){
+  var lb = $('liveTrackBadge'), lf = $('liveTrackFps'), lt = $('liveTrackBadgeTxt');
+  if (lb && lt) {
+    var bst = 'tracking', bkey = 'trkTracking';
+    if (state.busy) { bst = 'analyzing'; bkey = 'trkAnalyzing'; }
+    else if (TRK.live.on && (TRK.live.search || !TRK.live.box)) { bst = 'searching'; bkey = 'trkTracking'; }
+    lb.setAttribute('data-state', bst);
+    lt.textContent = t(bkey);
+    if (lf) lf.textContent = t('trkLiveFps', { fps: trkFpsLabel(TRK.live) });
+  }
+  updatePinAnchor();
+  var vb = $('vfTrackBadge'), vf = $('vfTrackFps'), vt = $('vfTrackBadgeTxt');
+  if (vb && vt) {
+    vb.setAttribute('data-state', 'analyzing');
+    vt.textContent = t('trkAnalyzing');
+    if (vf) vf.textContent = t('trkFpsStill', { fps: trkFpsLabel(TRK.still) });
+  }
+}
+
+/* v9: anchor the 3 result callout pins to the tracked object's box so the checkpoint dots follow the item */
+function updatePinAnchor(){
+  var pinsEl = document.querySelector('#liveHud .hud-pins');
+  if (!pinsEl) return;
+  var b = TRK.live.box;
+  if (!b || !LIVE.active) return;
+  var x0 = b.x0 * 100, y0 = b.y0 * 100, x1 = b.x1 * 100, y1 = b.y1 * 100, bh = y1 - y0;
+  var cx = function(v){ return Math.max(4, Math.min(30, v)); };
+  var cy = function(v){ return Math.max(24, Math.min(70, v)); };
+  pinsEl.style.setProperty('--p1x', cx(x0 - 1).toFixed(1) + '%');
+  pinsEl.style.setProperty('--p1y', cy(y0 + bh * 0.36).toFixed(1) + '%');
+  pinsEl.style.setProperty('--p2x', cx(x0 - 1).toFixed(1) + '%');
+  pinsEl.style.setProperty('--p2y', cy(y0 + bh * 0.86).toFixed(1) + '%');
+  pinsEl.style.setProperty('--p3x', cx(100 - x1 - 1).toFixed(1) + '%');
+  pinsEl.style.setProperty('--p3y', cy(y0 + bh * 0.64).toFixed(1) + '%');
+}
+
+function startLiveTrack(){
+  var layer = $('liveTrackLayer'); if (layer) layer.hidden = false;
+  var st = TRK.live;
+  if (st.on) return;
+  trkResetState(st);
+  st.on = true;
+  updateTrackBadges();
+  st.raf = requestAnimationFrame(function(ts){ trkLoop('live', ts); });
+}
+function stopLiveTrack(){
+  var st = TRK.live;
+  st.on = false;
+  if (st.raf) cancelAnimationFrame(st.raf);
+  st.raf = 0; trkResetState(st);
+  var cv = $('liveTrackCanvas');
+  if (cv) { try { cv.getContext('2d').clearRect(0, 0, cv.width, cv.height); } catch (e) {} }
+}
+function startStillTrack(){
+  var layer = $('vfTrackLayer'); if (layer) layer.hidden = false;
+  var st = TRK.still;
+  if (st.on) return;
+  trkResetState(st);
+  st.on = true;
+  updateTrackBadges();
+  st.raf = requestAnimationFrame(function(ts){ trkLoop('still', ts); });
+}
+function stopStillTrack(){
+  var st = TRK.still;
+  st.on = false;
+  if (st.raf) cancelAnimationFrame(st.raf);
+  st.raf = 0; trkResetState(st);
+  var layer = $('vfTrackLayer'), cv = $('vfTrackCanvas');
+  if (cv) { try { cv.getContext('2d').clearRect(0, 0, cv.width, cv.height); } catch (e) {} }
+  if (layer) layer.hidden = true;
+}
+
+function trkLoop(mode, now){
+  var st = TRK[mode];
+  if (!st.on) return;
+  st.raf = requestAnimationFrame(function(ts){ trkLoop(mode, ts); });
+  if (!st.fpsAt) { st.fpsAt = now; st.frames = 0; }
+  st.frames++;
+  if (now - st.fpsAt >= 450) {
+    st.fps = Math.max(0, Math.round(st.frames * 1000 / (now - st.fpsAt)));
+    st.frames = 0; st.fpsAt = now;
+    updateTrackBadges();
+  }
+  var src = null, sw = 0, sh = 0;
+  if (mode === 'live') {
+    var v = $('liveVideo');
+    if (v && v.readyState >= 2 && v.videoWidth > 0) { src = v; sw = v.videoWidth; sh = v.videoHeight; }
+  } else {
+    var im = $('vfImg');
+    if (im && !im.hidden && im.complete && im.naturalWidth > 0) { src = im; sw = im.naturalWidth; sh = im.naturalHeight; }
+  }
+  try { trkUpdate(st, src, sw, sh, now); } catch (e) { st.box = null; st.nodes = null; st.search = true; }
+  trkDraw(mode, st, now);
+}
+
+function trkQuant(arr, q){
+  var total = 0, i;
+  for (i = 0; i < arr.length; i++) total += arr[i];
+  if (total <= 0) return q;
+  var acc = 0;
+  for (i = 0; i < arr.length; i++) { acc += arr[i]; if (acc >= total * q) return (i + 0.5) / arr.length; }
+  return q;
+}
+function trkApplyBox(st, x0, y0, x1, y1, a){
+  var b = st.box;
+  if (!b) { st.box = { x0: x0, y0: y0, x1: x1, y1: y1 }; return; }
+  b.x0 += (x0 - b.x0) * a; b.y0 += (y0 - b.y0) * a; b.x1 += (x1 - b.x1) * a; b.y1 += (y1 - b.y1) * a;
+}
+
+function trkSynthNodes(now){
+  var b = TRK.still.box, cols = TRK_COLS, rows = TRK_ROWS, out = [];
+  var tt = now / 1000;
+  for (var r = 0; r < rows; r++) {
+    for (var c = 0; c < cols; c++) {
+      var ux = c / (cols - 1), uy = r / (rows - 1);
+      var dx = ux - 0.5, dy = uy - 0.5;
+      var jx = 0.03 * Math.sin(tt * 1.7 + r * 1.3 + c * 0.7);
+      var jy = 0.03 * Math.cos(tt * 1.5 + c * 1.1 + r * 0.6);
+      out.push({
+        x: b.x0 + (b.x1 - b.x0) * (ux + 0.06 * dx) + jx * 0.4,
+        y: b.y0 + (b.y1 - b.y0) * (uy + 0.06 * dy) + jy * 0.4,
+        s: 1.4 + 0.8 * Math.sin(r * 1.9 + c * 2.3)
+      });
+    }
+  }
+  return out;
+}
+
+function trkUpdate(st, src, sw, sh, now){
+  if (!src) {
+    // sample-art / no raster preview: gentle synthetic subject at the centre of the viewfinder
+    st.synth = true; st.search = false; st.srcW = 0; st.srcH = 0; st.meanGrad = 1;
+    var tt = now / 1000;
+    var cx = 0.5 + 0.014 * Math.sin(tt * 1.1), cy = 0.5 + 0.01 * Math.cos(tt * 0.9);
+    var hw = 0.255 + 0.012 * Math.sin(tt * 1.6), hh = 0.2 + 0.009 * Math.cos(tt * 1.3);
+    trkApplyBox(st, cx - hw, cy - hh, cx + hw, cy + hh, 0.3);
+    st.nodes = trkSynthNodes(now);
+    return;
+  }
+  st.synth = false;
+  st.srcW = sw; st.srcH = sh;
+  var S = 112;
+  var sc = S / Math.max(sw, sh);
+  var w = Math.max(28, Math.round(sw * sc)), h = Math.max(28, Math.round(sh * sc));
+  var c = st.sampleC;
+  if (!c) { c = st.sampleC = document.createElement('canvas'); st.sampleX = c.getContext('2d', { willReadFrequently: true }); }
+  if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
+  st.sampleX.drawImage(src, 0, 0, w, h);
+  var px;
+  try { px = st.sampleX.getImageData(0, 0, w, h).data; } catch (e) { st.search = true; st.box = null; st.nodes = null; return; }
+  var n = w * h, lum = st.lum;
+  if (!lum || lum.length !== n) lum = st.lum = new Float32Array(n);
+  for (var i = 0, p = 0; i < n; i++, p += 4) lum[i] = (px[p] * 0.299 + px[p + 1] * 0.587 + px[p + 2] * 0.114) / 255;
+  var grad = st.grad;
+  if (!grad || grad.length !== n) grad = st.grad = new Float32Array(n);
+  for (var k = 0; k < n; k++) grad[k] = 0;
+  for (var y = 1; y < h - 1; y++) {
+    var row = y * w;
+    for (var x = 1; x < w - 1; x++) {
+      var idx = row + x;
+      grad[idx] = Math.abs(lum[idx + 1] - lum[idx - 1]) + Math.abs(lum[idx + w] - lum[idx - w]);
+    }
+  }
+  // coarse saliency cells (4px in the 112px sample space)
+  var CW = 4, gw = Math.floor(w / CW), gh = Math.floor(h / CW);
+  var cells = new Float32Array(gw * gh), gsum = 0;
+  for (var gy = 0; gy < gh; gy++) {
+    for (var gx = 0; gx < gw; gx++) {
+      var s = 0;
+      for (var yy = gy * CW; yy < (gy + 1) * CW; yy++) { var rr = yy * w; for (var xx = gx * CW; xx < (gx + 1) * CW; xx++) s += grad[rr + xx]; }
+      s /= CW * CW; cells[gy * gw + gx] = s; gsum += s;
+    }
+  }
+  var mean = gsum / cells.length, vsum = 0;
+  for (var q = 0; q < cells.length; q++) { var dv = cells[q] - mean; vsum += dv * dv; }
+  var std = Math.sqrt(vsum / cells.length);
+  st.meanGrad = mean;
+  if (mean < 0.006 || std < 0.0015) { st.search = true; st.box = null; st.nodes = null; return; }
+  st.search = false;
+  // weighted bounds of the salient (high-gradient) region, with quantile trim
+  var colW = new Float32Array(gw), rowW = new Float32Array(gh), tot = 0;
+  for (var cy2 = 0; cy2 < gh; cy2++) {
+    for (var cx2 = 0; cx2 < gw; cx2++) {
+      var cv2 = cells[cy2 * gw + cx2];
+      var wgt = cv2 - mean; if (wgt < 0) wgt = 0;
+      if (cv2 < mean + std * 0.35) wgt *= 0.25;
+      colW[cx2] += wgt; rowW[cy2] += wgt; tot += wgt;
+    }
+  }
+  if (tot <= 0) { st.search = true; st.box = null; st.nodes = null; return; }
+  var bx0 = trkQuant(colW, 0.04), bx1 = trkQuant(colW, 0.96), by0 = trkQuant(rowW, 0.04), by1 = trkQuant(rowW, 0.96);
+  var pad = 0.035;
+  bx0 -= pad; by0 -= pad; bx1 += pad; by1 += pad;
+  var minW = 0.22, minH = 0.2;
+  if (bx1 - bx0 < minW) { var mcx = (bx0 + bx1) / 2; bx0 = mcx - minW / 2; bx1 = mcx + minW / 2; }
+  if (by1 - by0 < minH) { var mcy = (by0 + by1) / 2; by0 = mcy - minH / 2; by1 = mcy + minH / 2; }
+  bx0 = Math.max(0.015, bx0); by0 = Math.max(0.015, by0); bx1 = Math.min(0.985, bx1); by1 = Math.min(0.985, by1);
+  trkApplyBox(st, bx0, by0, bx1, by1, 0.24);
+  trkBuildNodes(st, grad, w, h, mean);
+}
+
+function trkBuildNodes(st, grad, w, h, mean){
+  var b = st.box, cols = TRK_COLS, rows = TRK_ROWS, n = cols * rows;
+  var prev = st.nodes && st.nodes.length === n ? st.nodes : null;
+  var out = new Array(n);
+  var cw = (b.x1 - b.x0) * w / (cols - 1), ch = (b.y1 - b.y0) * h / (rows - 1);
+  var rad = Math.max(1, Math.round(Math.min(cw, ch) * 0.34));
+  for (var r = 0; r < rows; r++) {
+    for (var c = 0; c < cols; c++) {
+      var i = r * cols + c;
+      var ux = b.x0 + (b.x1 - b.x0) * c / (cols - 1);
+      var uy = b.y0 + (b.y1 - b.y0) * r / (rows - 1);
+      var sx = Math.min(w - 2, Math.max(1, Math.round(ux * w)));
+      var sy = Math.min(h - 2, Math.max(1, Math.round(uy * h)));
+      var best = grad[sy * w + sx], bx = sx, by = sy;
+      for (var dy = -rad; dy <= rad; dy++) {
+        var yy = sy + dy; if (yy < 1 || yy >= h - 1) continue;
+        for (var dx = -rad; dx <= rad; dx++) {
+          var xx = sx + dx; if (xx < 1 || xx >= w - 1) continue;
+          var gv = grad[yy * w + xx];
+          if (gv > best) { best = gv; bx = xx; by = yy; }
+        }
+      }
+      var snap = best > mean * 1.6 ? 0.72 : 0.18;
+      var nx = (sx + (bx - sx) * snap) / w;
+      var ny = (sy + (by - sy) * snap) / h;
+      if (prev) { nx = prev[i].x + (nx - prev[i].x) * 0.4; ny = prev[i].y + (ny - prev[i].y) * 0.4; }
+      out[i] = { x: nx, y: ny, s: best / (mean + 1e-6) };
+    }
+  }
+  st.nodes = out;
+}
+
+function trkMapFn(st, fw, fh){
+  // video/img use object-fit: cover — map normalised source coords into the canvas rect
+  var sw = st.srcW || fw, sh = st.srcH || fh;
+  var sc = Math.max(fw / sw, fh / sh);
+  var dw = sw * sc, dh = sh * sc, ox = (fw - dw) / 2, oy = (fh - dh) / 2;
+  return function(nx, ny){ return { x: ox + nx * dw, y: oy + ny * dh }; };
+}
+
+function trkDraw(mode, st, now){
+  var cv = $(mode === 'live' ? 'liveTrackCanvas' : 'vfTrackCanvas');
+  if (!cv) return;
+  var rect = cv.getBoundingClientRect();
+  var fw = Math.round(rect.width), fh = Math.round(rect.height);
+  if (fw < 2 || fh < 2) return;
+  var dpr = Math.min(2, window.devicePixelRatio || 1);
+  var pw = Math.round(fw * dpr), ph = Math.round(fh * dpr);
+  if (cv.width !== pw || cv.height !== ph) { cv.width = pw; cv.height = ph; }
+  var ctx = cv.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, fw, fh);
+  st.drawn = (st.drawn || 0) + 1;
+  ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+
+  if (st.search || !st.box || !st.nodes) {
+    // searching: breathing corner brackets around the frame centre + sweep line
+    var pulse = 0.5 + 0.5 * Math.sin(now / 420);
+    var w0 = fw * 0.3, h0 = fh * 0.22, x0 = (fw - w0) / 2, y0 = (fh - h0) / 2;
+    ctx.strokeStyle = 'rgba(' + TRK_EM + ',' + (0.35 + pulse * 0.3).toFixed(3) + ')';
+    ctx.lineWidth = 1.8;
+    var l0 = Math.min(w0, h0) * 0.18;
+    [[x0, y0, 1, 1], [x0 + w0, y0, -1, 1], [x0, y0 + h0, 1, -1], [x0 + w0, y0 + h0, -1, -1]].forEach(function(c){
+      ctx.beginPath(); ctx.moveTo(c[0] + c[2] * l0, c[1]); ctx.lineTo(c[0], c[1]); ctx.lineTo(c[0], c[1] + c[3] * l0); ctx.stroke();
+    });
+    var sy0 = y0 + h0 * ((now / 1600) % 1);
+    var g0 = ctx.createLinearGradient(x0, 0, x0 + w0, 0);
+    g0.addColorStop(0, 'rgba(' + TRK_EM + ',0)'); g0.addColorStop(.5, 'rgba(' + TRK_EM + ',.35)'); g0.addColorStop(1, 'rgba(' + TRK_EM + ',0)');
+    ctx.strokeStyle = g0; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(x0, sy0); ctx.lineTo(x0 + w0, sy0); ctx.stroke();
+    return;
+  }
+
+  var map = trkMapFn(st, fw, fh);
+  var b = st.box;
+  var A = map(b.x0, b.y0), B = map(b.x1, b.y1);
+  var bx = Math.max(2, A.x), by = Math.max(2, A.y), bx2 = Math.min(fw - 2, B.x), by2 = Math.min(fh - 2, B.y);
+  var bw = Math.max(8, bx2 - bx), bh = Math.max(8, by2 - by);
+  var busy = mode === 'live' && state.busy;
+  var em = busy ? '110,231,183' : TRK_EM;
+  var pts = [];
+  for (var i = 0; i < st.nodes.length; i++) pts.push(map(st.nodes[i].x, st.nodes[i].y));
+
+  // 1) very light emerald wash so the tracked object reads as selected without hiding the photo
+  var fill = ctx.createLinearGradient(0, by, 0, by + bh);
+  fill.addColorStop(0, 'rgba(' + TRK_DEEP + ',.055)'); fill.addColorStop(1, 'rgba(' + TRK_DEEP + ',.015)');
+  ctx.fillStyle = fill; ctx.fillRect(bx, by, bw, bh);
+
+  // 2) fine inner mesh: thin lines connecting the feature nodes
+  ctx.lineWidth = 0.8;
+  ctx.strokeStyle = 'rgba(' + em + ',.30)';
+  ctx.beginPath();
+  for (var r = 0; r < TRK_ROWS; r++) {
+    for (var c = 0; c < TRK_COLS; c++) {
+      var p = pts[r * TRK_COLS + c];
+      if (c < TRK_COLS - 1) { var pn = pts[r * TRK_COLS + c + 1]; ctx.moveTo(p.x, p.y); ctx.lineTo(pn.x, pn.y); }
+      if (r < TRK_ROWS - 1) { var pd = pts[(r + 1) * TRK_COLS + c]; ctx.moveTo(p.x, p.y); ctx.lineTo(pd.x, pd.y); }
+    }
+  }
+  ctx.stroke();
+  // faint diagonal weave for a 3D-ish scan mesh
+  ctx.strokeStyle = 'rgba(' + em + ',.12)';
+  ctx.beginPath();
+  for (var r2 = 0; r2 < TRK_ROWS - 1; r2++) {
+    for (var c2 = 0; c2 < TRK_COLS - 1; c2++) {
+      if ((r2 + c2) % 2) continue;
+      var q1 = pts[r2 * TRK_COLS + c2], q2 = pts[(r2 + 1) * TRK_COLS + c2 + 1];
+      ctx.moveTo(q1.x, q1.y); ctx.lineTo(q2.x, q2.y);
+    }
+  }
+  ctx.stroke();
+
+  // 3) scan feature dots (ringed & brighter on strong edges)
+  for (var d = 0; d < pts.length; d++) {
+    var pt = pts[d], sVal = st.nodes[d].s;
+    var hot = sVal > 1.5;
+    if (hot) {
+      ctx.beginPath(); ctx.arc(pt.x, pt.y, 4.6, 0, Math.PI * 2);
+      ctx.strokeStyle = 'rgba(' + em + ',.38)'; ctx.lineWidth = 1; ctx.stroke();
+    }
+    ctx.beginPath(); ctx.arc(pt.x, pt.y, hot ? 2.1 : 1.45, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(' + (hot ? '209,250,229' : em) + ',' + (hot ? '.95' : '.85') + ')';
+    ctx.fill();
+  }
+
+  // 4) scan sweep inside the tracked area
+  var sy = by + bh * (0.04 + ((now / 1400) % 1) * 0.92);
+  var lg = ctx.createLinearGradient(bx, 0, bx + bw, 0);
+  lg.addColorStop(0, 'rgba(' + em + ',0)'); lg.addColorStop(.5, 'rgba(' + em + ',' + (busy ? '.7' : '.5') + ')'); lg.addColorStop(1, 'rgba(' + em + ',0)');
+  ctx.strokeStyle = lg; ctx.lineWidth = 1.3;
+  ctx.beginPath(); ctx.moveTo(bx + 2, sy); ctx.lineTo(bx + bw - 2, sy); ctx.stroke();
+
+  // 5) thin full outline + glowing corner brackets
+  ctx.strokeStyle = 'rgba(' + em + ',.24)'; ctx.lineWidth = 1;
+  ctx.strokeRect(bx + 0.5, by + 0.5, bw - 1, bh - 1);
+  var L = Math.max(10, Math.min(26, Math.min(bw, bh) * 0.17));
+  ctx.strokeStyle = 'rgba(' + em + ',.95)'; ctx.lineWidth = 2.4;
+  ctx.shadowColor = 'rgba(' + TRK_DEEP + ',.85)'; ctx.shadowBlur = 9;
+  [[bx, by, 1, 1], [bx + bw, by, -1, 1], [bx, by + bh, 1, -1], [bx + bw, by + bh, -1, -1]].forEach(function(k){
+    ctx.beginPath(); ctx.moveTo(k[0] + k[2] * L, k[1]); ctx.lineTo(k[0], k[1]); ctx.lineTo(k[0], k[1] + k[3] * L); ctx.stroke();
+  });
+  ctx.shadowBlur = 0;
+
+  // 6) while the AI is reading the frame: pulsing centre reticle dot
+  if (busy) {
+    var mx = bx + bw / 2, my = by + bh / 2;
+    var rr = 2.4 + 1.2 * (0.5 + 0.5 * Math.sin(now / 130));
+    ctx.beginPath(); ctx.arc(mx, my, rr, 0, Math.PI * 2); ctx.fillStyle = 'rgba(236,253,245,.9)'; ctx.fill();
+  }
 }
 
 /* ======================= wiring ======================= */
