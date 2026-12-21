@@ -276,6 +276,18 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(-
 .ask-detail{font-size:12px; color:var(--soft); font-weight:600; line-height:1.45}
 .ask-hint{margin:7px 0 0; font-size:11px; color:var(--faint); line-height:1.5}
 
+/* ---------- v6: tax refund estimate (slim card under asking price) ---------- */
+.tax-box{margin-top:12px; background:var(--deep); border:1px solid var(--line); border-radius:14px; padding:10px 12px}
+.tax-top{display:flex; align-items:baseline; justify-content:space-between; gap:2px 10px; flex-wrap:wrap}
+.tax-title{font-size:11.5px; font-weight:750; color:var(--muted); white-space:nowrap}
+.tax-basis{font-family:var(--mono); font-size:9.5px; font-weight:700; letter-spacing:.01em; color:var(--faint); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:100%}
+.tax-line{display:flex; align-items:baseline; flex-wrap:wrap; gap:2px 10px; margin-top:3px}
+.tax-val{font-family:var(--mono); font-size:17px; font-weight:800; letter-spacing:-.01em; color:var(--emerald); line-height:1.25}
+.tax-box[data-state="off"] .tax-val{font-family:var(--sans); font-size:12.5px; font-weight:650; letter-spacing:0; color:var(--gold)}
+.tax-box[data-state="idle"] .tax-val{font-family:var(--sans); font-size:12px; font-weight:650; letter-spacing:0; color:var(--faint)}
+.tax-fx{font-family:var(--mono); font-size:10.5px; font-weight:650; color:var(--soft); line-height:1.4}
+.tax-tip{margin:5px 0 0; font-size:10px; color:var(--faint); line-height:1.45}
+
 .disc{display:flex; gap:8px; align-items:flex-start; margin:14px 0 0; padding-top:12px; border-top:1px dashed var(--line2); font-size:11.5px; line-height:1.5; color:#8E98A3}
 .disc svg{flex:none; margin-top:1px; color:var(--gold)}
 
@@ -691,6 +703,19 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(-
           <p class="ask-hint" id="askHint"></p>
         </div>
 
+        <!-- v6: Korea tax refund estimate (auto-calculated from asking price / retail / resale) -->
+        <div class="tax-box" id="taxBox" data-state="idle">
+          <div class="tax-top">
+            <span class="tax-title" data-i18n="taxTitle">🧾 Tax Refund Estimate</span>
+            <span class="tax-basis" id="taxBasis"></span>
+          </div>
+          <div class="tax-line">
+            <span class="tax-val" id="taxVal">—</span>
+            <span class="tax-fx" id="taxFx"></span>
+          </div>
+          <p class="tax-tip" id="taxTip"></p>
+        </div>
+
         <p class="disc">
           <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>
           <span id="discText" data-i18n="disclaimer">This is a first-pass AI check for reference only — not a legally binding authenticity appraisal.</span>
@@ -828,6 +853,14 @@ var I18N = {
     det_fair: "{gap} vs. Korea average · est. gain +{gain}",
     det_neg: "{gap} vs. Korea average · negotiate down to {fair} for a fair price",
     det_over: "{gap} vs. Korea average · est. overpay −{loss}",
+    taxTitle: "🧾 Tax Refund Estimate",
+    taxBasisAsk: "Basis: asking price {amt}",
+    taxBasisRetail: "Basis: retail price {amt}",
+    taxBasisResale: "Basis: used-market avg {amt}",
+    taxRange: "≈ {low} – {high}",
+    taxUnder: "Under ₩15,000 (not eligible for tax refund · add {diff} to qualify)",
+    taxTip: "Show your passport for instant or airport refund at tax-free shops · excluded for private secondhand deals",
+    taxIdle: "Enter an asking price to estimate your tax refund.",
     disclaimer: "This is a first-pass AI check for reference only — not a legally binding authenticity appraisal.",
     noticeFallback: "External AI calls are blocked inside the Pickle mini-app for security. The standalone HTML / GitHub Pages build can call the API live — for now the built-in checklist was used.",
     noticeApiError: "AI call failed ({msg}). Showing the built-in checklist result instead.",
@@ -950,6 +983,14 @@ var I18N = {
     det_fair: "한국 평균 대비 {gap} · 예상 이득 +{gain}",
     det_neg: "한국 평균 대비 {gap} · {fair}까지 협상하면 적정가",
     det_over: "한국 평균 대비 {gap} · 예상 손실 −{loss}",
+    taxTitle: "🧾 택스 리펀드 예상 환급액",
+    taxBasisAsk: "기준: 제시가 {amt}",
+    taxBasisRetail: "기준: 신제품 정가 {amt}",
+    taxBasisResale: "기준: 중고 시세 {amt}",
+    taxRange: "약 {low} – {high}",
+    taxUnder: "₩15,000 미만 (택스 리펀드 대상 아님 · {diff} 더 구매 시 가능)",
+    taxTip: "여권 지참 시 사후면세 가맹점 즉시·공항 환급 가능 · 개인 간 중고거래는 제외",
+    taxIdle: "판매자 제시가를 입력하면 예상 환급액을 계산합니다.",
     disclaimer: "1차 참고용 AI 체크이며, 법적 효력이 있는 정품 감정서가 아닙니다.",
     noticeFallback: "피클 미니앱 내에서는 보안상 외부 AI 호출이 제한될 수 있습니다. 단독 HTML 또는 GitHub Pages에서 열면 실시간 호출이 가능하며, 지금은 내장 체크리스트 분석으로 전환했습니다.",
     noticeApiError: "AI 호출 실패({msg}). 내장 체크리스트 결과로 전환합니다.",
@@ -1072,6 +1113,14 @@ var I18N = {
     det_fair: "韓国平均比 {gap} · 予想利益 +{gain}",
     det_neg: "韓国平均比 {gap} · {fair}まで交渉すれば適正価格",
     det_over: "韓国平均比 {gap} · 予想損 −{loss}",
+    taxTitle: "🧾 免税還付 予想額",
+    taxBasisAsk: "基準: 提示価格 {amt}",
+    taxBasisRetail: "基準: 新品定価 {amt}",
+    taxBasisResale: "基準: 中古相場 {amt}",
+    taxRange: "約 {low} – {high}",
+    taxUnder: "₩15,000未満（免税還付の対象外 · あと{diff}で対象）",
+    taxTip: "パスポート提示で免税加盟店の即時・空港還付が可能 · 個人間の中古取引は対象外",
+    taxIdle: "提示価格を入力すると還付予想額を計算します。",
     disclaimer: "一次参考用のAIチェックであり、法的効力のある正規品鑑定書ではありません。",
     noticeFallback: "Pickleミニアプリ内ではセキュリティ上、外部AIの呼び出しが制限される場合があります。単体HTMLまたはGitHub Pagesではリアルタイムに呼び出し可能です。今回は内蔵チェックリストで分析しました。",
     noticeApiError: "AI呼び出しに失敗しました（{msg}）。内蔵チェックリストの結果に切り替えます。",
@@ -1194,6 +1243,14 @@ var I18N = {
     det_fair: "较韩国均价 {gap} · 预计收益 +{gain}",
     det_neg: "较韩国均价 {gap} · 议价至 {fair} 即为合理价",
     det_over: "较韩国均价 {gap} · 预计多付 −{loss}",
+    taxTitle: "🧾 退税预计金额",
+    taxBasisAsk: "基准: 卖家报价 {amt}",
+    taxBasisRetail: "基准: 新品零售价 {amt}",
+    taxBasisResale: "基准: 二手行情 {amt}",
+    taxRange: "约 {low} – {high}",
+    taxUnder: "低于 ₩15,000（不符合退税条件 · 再消费 {diff} 即可）",
+    taxTip: "出示护照可在免税商店即时或机场退税 · 个人二手交易不适用",
+    taxIdle: "输入卖家报价即可估算退税金额。",
     disclaimer: "本结果仅为初步参考用 AI 检查，并非具有法律效力的正品鉴定书。",
     noticeFallback: "在 Pickle 小程序内，出于安全考虑外部 AI 调用可能受限。在独立 HTML 或 GitHub Pages 中可实时调用；本次已改用内置检查清单分析。",
     noticeApiError: "AI 调用失败（{msg}）。已切换为内置检查清单结果。",
@@ -2201,9 +2258,73 @@ function requestGeoForMap(){
   }, { enableHighAccuracy: false, timeout: 6000, maximumAge: 300000 });
 }
 
+/* ======================= v6: Korea tax refund estimate ======================= */
+var TAX_MIN = 15000;        // Korea tax refund minimum purchase (KRW)
+var TAX_RATE_LOW = 0.065;   // VAT 10% minus refund-agency fee — effective low bound
+var TAX_RATE_HIGH = 0.075;  // effective high bound
+
+function fmtFxPair(prefix, lowKrw, highKrw, rate){
+  function f(v){
+    if (v < 10) return (Math.round(v * 10) / 10).toFixed(1);
+    return fmtNum(v);
+  }
+  return prefix + f(lowKrw / rate) + '–' + f(highKrw / rate);
+}
+
+function updateTax(){
+  var box = $('taxBox');
+  if (!box) return;
+  var d = currentData();
+  if (!d) { box.hidden = true; return; }
+  box.hidden = false;
+  var basisEl = $('taxBasis'), valEl = $('taxVal'), fxEl = $('taxFx'), tipEl = $('taxTip');
+
+  var rawAsk = String($('askInput').value || '').replace(/[^\d]/g, '');
+  var ask = rawAsk ? parseInt(rawAsk, 10) : 0;
+  if (!isFinite(ask) || ask <= 0) ask = 0;
+  var p = d.price || null;
+  var retail = (p && p.retail && p.retail > 0) ? Math.round(p.retail) : 0;
+  var avg = (p && p.avg && p.avg > 0) ? Math.round(p.avg) : 0;
+
+  var amount = 0, basisKey = '';
+  if (ask > 0) { amount = ask; basisKey = 'taxBasisAsk'; }
+  else if (retail > 0) { amount = retail; basisKey = 'taxBasisRetail'; }
+  else if (avg > 0) { amount = avg; basisKey = 'taxBasisResale'; }
+
+  if (!amount) {
+    box.setAttribute('data-state', 'idle');
+    basisEl.textContent = '';
+    valEl.textContent = t('taxIdle');
+    fxEl.textContent = ''; fxEl.hidden = true;
+    tipEl.textContent = ''; tipEl.hidden = true;
+    return;
+  }
+  basisEl.textContent = t(basisKey, { amt: fmtKRW(amount) });
+
+  if (amount < TAX_MIN) {
+    box.setAttribute('data-state', 'off');
+    valEl.textContent = t('taxUnder', { diff: fmtKRW(TAX_MIN - amount) });
+    fxEl.textContent = ''; fxEl.hidden = true;
+    tipEl.textContent = ''; tipEl.hidden = true;
+    return;
+  }
+
+  var low = Math.round(amount * TAX_RATE_LOW);
+  var high = Math.round(amount * TAX_RATE_HIGH);
+  box.setAttribute('data-state', 'ok');
+  valEl.textContent = t('taxRange', { low: fmtKRW(low), high: fmtKRW(high) });
+  fxEl.textContent = fmtFxPair('$', low, high, FX.usd) + ' · ' +
+                     fmtFxPair('¥', low, high, FX.jpy) + ' · ' +
+                     fmtFxPair('CN¥', low, high, FX.cny);
+  fxEl.hidden = false;
+  tipEl.textContent = t('taxTip');
+  tipEl.hidden = false;
+}
+
 function updateAsk(){
   var d = currentData();
   if (!d) return;
+  updateTax();
   var price = d.price;
   var resEl = $('askResult');
   var hintEl = $('askHint');
