@@ -387,6 +387,42 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(-
 .grounding-list{display:flex; flex-wrap:wrap; gap:5px}
 .g-link{font-size:10.5px; color:var(--emerald); text-decoration:none; border:1px solid rgba(47,227,160,.3); background:rgba(47,227,160,.06); border-radius:999px; padding:3px 8px; max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
 .g-link:active{transform:translateY(1px)}
+
+/* ---------- v5: nearby official stores & spots (slim toggle + collapsed panel) ---------- */
+.map-sec{margin-top:12px; padding-top:12px; border-top:1px dashed var(--line2)}
+.map-toggle{display:flex; align-items:center; justify-content:space-between; gap:10px; width:100%; min-height:44px; padding:0 13px;
+  border:1px solid var(--line2); border-radius:13px; background:var(--fill); color:var(--text);
+  font-size:12.5px; font-weight:750; letter-spacing:.005em; text-align:left; line-height:1.3;
+  transition:border-color .15s, background .15s, color .15s}
+.map-toggle:hover{border-color:rgba(240,194,75,.45)}
+.map-toggle:active{transform:translateY(1px)}
+.map-toggle[aria-expanded="true"]{border-color:rgba(240,194,75,.5); background:var(--goldBg); color:#F6DFA6}
+.mt-label{min-width:0}
+.mt-chev{flex:none; font-family:var(--mono); font-size:10px; color:var(--muted); transition:transform .18s}
+.map-toggle[aria-expanded="true"] .mt-chev{transform:rotate(180deg); color:var(--gold)}
+.map-panel{margin-top:8px; padding:13px; border:1px solid var(--line); border-radius:16px; background:var(--deep); animation:mapIn .18s ease-out}
+@keyframes mapIn{from{opacity:0; transform:translateY(-4px)} to{opacity:1; transform:none}}
+.mp-title{margin:0; font-size:12.5px; font-weight:800; color:var(--text); line-height:1.35}
+.mp-sub{margin:3px 0 0; font-size:11px; color:var(--muted); line-height:1.5}
+.mp-item{margin:8px 0 0; font-size:11px; color:var(--faint); line-height:1.45}
+.mp-item b{color:var(--soft); font-weight:700}
+.mp-links{display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:9px}
+.mp-link{display:flex; align-items:center; justify-content:center; gap:4px; min-height:44px; padding:0 8px; border-radius:12px;
+  border:1px solid var(--line2); background:var(--card2); color:var(--text); font-size:12.5px; font-weight:750; text-decoration:none; text-align:center; line-height:1.25}
+.mp-link:active{transform:translateY(1px)}
+.mp-link.gmaps{border-color:rgba(47,227,160,.42); color:#BDF7E1}
+.mp-link.nmap{border-color:rgba(240,194,75,.42); color:#F6DFA6}
+.mp-loc{display:flex; align-items:center; gap:6px; margin:9px 0 0; font-family:var(--mono); font-size:9.6px; letter-spacing:.01em; color:var(--faint); line-height:1.4}
+.mp-dot{width:6px; height:6px; border-radius:50%; flex:none; background:#58626D}
+.mp-loc[data-state="pending"] .mp-dot{background:var(--gold); animation:pulse 1.1s ease-in-out infinite}
+.mp-loc[data-state="near"] .mp-dot{background:var(--emerald); box-shadow:0 0 6px rgba(47,227,160,.6)}
+.mp-spots{margin-top:11px; padding-top:9px; border-top:1px dashed var(--line2)}
+.mp-spots-title{margin:0 0 4px; font-size:10.5px; font-weight:750; color:var(--muted)}
+.mp-spot{display:flex; align-items:center; justify-content:space-between; gap:8px; min-height:44px; padding:0 2px; border-bottom:1px solid var(--line);
+  color:var(--text); font-size:12.5px; font-weight:650; text-decoration:none; line-height:1.3}
+.mp-spot:last-child{border-bottom:0}
+.mp-spot:active{opacity:.75}
+.sp-arrow{flex:none; font-family:var(--mono); font-size:11px; color:var(--faint)}
 </style>
 </head>
 <body>
@@ -664,6 +700,39 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(-
           <p class="grounding-title" data-i18n="sourcesTitle">Reference sources</p>
           <div class="grounding-list" id="groundingList"></div>
         </div>
+
+        <!-- v5: nearby official stores & shopping spots (collapsed by default) -->
+        <div class="map-sec" id="mapSec" hidden>
+          <button type="button" class="map-toggle" id="mapToggle" aria-expanded="false" aria-controls="mapPanel">
+            <span class="mt-label" id="mapToggleLabel" data-i18n="mapBtn">📍 Find Official Stores &amp; Spots Nearby</span>
+            <span class="mt-chev" aria-hidden="true">▾</span>
+          </button>
+          <div class="map-panel" id="mapPanel" hidden>
+            <p class="mp-title" data-i18n="mapTitle">Find this item at nearby stores</p>
+            <p class="mp-sub" data-i18n="mapSub">Uses your location if allowed; otherwise searches around Seoul.</p>
+            <p class="mp-item"><span data-i18n="mapItemLabel">Searching for</span> · <b id="mapItemName">—</b></p>
+            <div class="mp-links">
+              <a class="mp-link gmaps" id="mapGoogle" href="https://www.google.com/maps/search/?api=1&amp;query=Seoul" target="_blank" rel="noopener" data-i18n="mapGoogle">Google Maps ↗</a>
+              <a class="mp-link nmap" id="mapNaver" href="https://map.naver.com/p/search/%EC%84%9C%EC%9A%B8" target="_blank" rel="noopener" data-i18n="mapNaver">Naver Map ↗</a>
+            </div>
+            <p class="mp-loc" id="mapLoc" data-state="seoul"><span class="mp-dot" aria-hidden="true"></span><span id="mapLocText"></span></p>
+            <div class="mp-spots">
+              <p class="mp-spots-title" data-i18n="mapSpotsTitle">Seoul shopping &amp; verification spots</p>
+              <a class="mp-spot" data-spot="myeongdong" href="https://www.google.com/maps/search/?api=1&amp;query=Myeongdong%20duty%20free%20shop%20Seoul" target="_blank" rel="noopener">
+                <span data-i18n="spot_myeongdong">Myeongdong duty-free · flagship stores</span><span class="sp-arrow" aria-hidden="true">↗</span>
+              </a>
+              <a class="mp-spot" data-spot="seongsu" href="https://www.google.com/maps/search/?api=1&amp;query=Seongsu-dong%20Seoul" target="_blank" rel="noopener">
+                <span data-i18n="spot_seongsu">Seongsu-dong concept stores · pop-ups</span><span class="sp-arrow" aria-hidden="true">↗</span>
+              </a>
+              <a class="mp-spot" data-spot="hannam" href="https://www.google.com/maps/search/?api=1&amp;query=Hannam-dong%20Seoul" target="_blank" rel="noopener">
+                <span data-i18n="spot_hannam">Hannam-dong luxury · vintage street</span><span class="sp-arrow" aria-hidden="true">↗</span>
+              </a>
+              <a class="mp-spot" data-spot="dongmyo" href="https://www.google.com/maps/search/?api=1&amp;query=Dongmyo%20Flea%20Market%20Seoul" target="_blank" rel="noopener">
+                <span data-i18n="spot_dongmyo">Dongmyo Flea Market</span><span class="sp-arrow" aria-hidden="true">↗</span>
+              </a>
+            </div>
+          </div>
+        </div>
       </article>
 
     </section>
@@ -806,7 +875,26 @@ var I18N = {
     priceSourceLabel: "Price source: {src}",
     sourcesTitle: "Reference sources",
     searchToggle: "🌐 Live price search (Google Search)",
-    searchNote: "Gemini searches Naver Shopping, KREAM and Bunjang for the new retail price and used resale prices. If search is unavailable, it retries in normal mode."
+    searchNote: "Gemini searches Naver Shopping, KREAM and Bunjang for the new retail price and used resale prices. If search is unavailable, it retries in normal mode.",
+    mapBtn: "📍 Find Official Stores & Spots Nearby",
+    mapTitle: "Find this item at nearby stores",
+    mapSub: "Uses your location if allowed; otherwise searches around Seoul.",
+    mapItemLabel: "Searching for",
+    mapGoogle: "Google Maps ↗",
+    mapNaver: "Naver Map ↗",
+    mapGenericQuery: "official brand store",
+    mapLocNear: "Near your location · {lat}, {lng}",
+    mapLocPending: "Checking your location…",
+    mapLocSeoul: "Searching around Seoul (location off)",
+    mapSpotsTitle: "Seoul shopping & verification spots",
+    spot_myeongdong: "Myeongdong duty-free · flagship stores",
+    spot_seongsu: "Seongsu-dong concept stores · pop-ups",
+    spot_hannam: "Hannam-dong luxury · vintage street",
+    spot_dongmyo: "Dongmyo Flea Market",
+    spotQ_myeongdong: "Myeongdong duty free shop Seoul",
+    spotQ_seongsu: "Seongsu-dong Seoul",
+    spotQ_hannam: "Hannam-dong Seoul",
+    spotQ_dongmyo: "Dongmyo Flea Market Seoul"
   },
   ko: {
     docTitle: "K-Verify · 한국 정품·시세 스캐너",
@@ -909,7 +997,26 @@ var I18N = {
     priceSourceLabel: "시세 출처: {src}",
     sourcesTitle: "참고 출처",
     searchToggle: "🌐 실시간 시세 검색 (Google Search)",
-    searchNote: "Gemini가 네이버 쇼핑·크림(KREAM)·번개장터에서 신제품 정가와 중고 시세를 검색합니다. 검색이 불가하면 일반 모드로 자동 재시도합니다."
+    searchNote: "Gemini가 네이버 쇼핑·크림(KREAM)·번개장터에서 신제품 정가와 중고 시세를 검색합니다. 검색이 불가하면 일반 모드로 자동 재시도합니다.",
+    mapBtn: "📍 주변 정품 매장·쇼핑 스팟",
+    mapTitle: "이 물건 주변 매장 바로 찾기",
+    mapSub: "내 위치가 허용되면 좌표 주변, 아니면 서울 기준으로 검색합니다.",
+    mapItemLabel: "검색 품목",
+    mapGoogle: "Google 지도 ↗",
+    mapNaver: "네이버 지도 ↗",
+    mapGenericQuery: "정품 매장",
+    mapLocNear: "내 위치 주변 · {lat}, {lng}",
+    mapLocPending: "내 위치 확인 중…",
+    mapLocSeoul: "서울 기준 검색 (위치 권한 꺼짐)",
+    mapSpotsTitle: "서울 쇼핑·검증 스팟 4곳",
+    spot_myeongdong: "명동 면세점·플래그십",
+    spot_seongsu: "성수동 편집샵·팝업",
+    spot_hannam: "한남동 명품·빈티지 거리",
+    spot_dongmyo: "동묘 벼룩시장",
+    spotQ_myeongdong: "명동 면세점",
+    spotQ_seongsu: "성수동 편집샵",
+    spotQ_hannam: "한남동 명품거리",
+    spotQ_dongmyo: "동묘 벼룩시장"
   },
   ja: {
     docTitle: "K-Verify · 韓国 正規品・相場スキャナー",
@@ -1012,7 +1119,26 @@ var I18N = {
     priceSourceLabel: "価格出典: {src}",
     sourcesTitle: "参考出典",
     searchToggle: "🌐 リアルタイム相場検索 (Google Search)",
-    searchNote: "GeminiがNaverショッピング・KREAM・Bunjangで新品定価と中古相場を検索します。検索できない場合は通常モードで自動再試行します。"
+    searchNote: "GeminiがNaverショッピング・KREAM・Bunjangで新品定価と中古相場を検索します。検索できない場合は通常モードで自動再試行します。",
+    mapBtn: "📍 近くの正規販売店・ショッピングスポット",
+    mapTitle: "この商品の近くの店舗を探す",
+    mapSub: "位置情報が許可されれば現在地周辺、拒否されればソウル基準で検索します。",
+    mapItemLabel: "検索する商品",
+    mapGoogle: "Google マップ ↗",
+    mapNaver: "Naver マップ ↗",
+    mapGenericQuery: "正規販売店",
+    mapLocNear: "現在地周辺 · {lat}, {lng}",
+    mapLocPending: "位置情報を確認中…",
+    mapLocSeoul: "ソウル基準で検索（位置情報オフ）",
+    mapSpotsTitle: "ソウルのショッピング・確認スポット4選",
+    spot_myeongdong: "明洞 免税店・旗艦店",
+    spot_seongsu: "聖水洞 セレクトショップ・ポップアップ",
+    spot_hannam: "漢南洞 ラグジュアリー・ヴィンテージ通り",
+    spot_dongmyo: "東廟 蚤の市",
+    spotQ_myeongdong: "明洞 免税店 ソウル",
+    spotQ_seongsu: "聖水洞 セレクトショップ ソウル",
+    spotQ_hannam: "漢南洞 ラグジュアリー通り ソウル",
+    spotQ_dongmyo: "東廟の蚤の市 ソウル"
   },
   zh: {
     docTitle: "K-Verify · 韩国正品·行情扫描器",
@@ -1115,7 +1241,26 @@ var I18N = {
     priceSourceLabel: "价格来源：{src}",
     sourcesTitle: "参考来源",
     searchToggle: "🌐 实时行情搜索 (Google Search)",
-    searchNote: "Gemini 会在 Naver 购物、KREAM 和 Bunjang 上搜索新品零售价与二手行情。搜索不可用时自动切换普通模式重试。"
+    searchNote: "Gemini 会在 Naver 购物、KREAM 和 Bunjang 上搜索新品零售价与二手行情。搜索不可用时自动切换普通模式重试。",
+    mapBtn: "📍 附近的官方门店·购物地点",
+    mapTitle: "在附近门店查找此商品",
+    mapSub: "允许定位时按当前位置坐标搜索，否则按首尔搜索。",
+    mapItemLabel: "搜索商品",
+    mapGoogle: "Google 地图 ↗",
+    mapNaver: "Naver 地图 ↗",
+    mapGenericQuery: "官方门店",
+    mapLocNear: "当前位置附近 · {lat}, {lng}",
+    mapLocPending: "正在确认位置…",
+    mapLocSeoul: "按首尔搜索（定位关闭）",
+    mapSpotsTitle: "首尔购物·验货 4 个地点",
+    spot_myeongdong: "明洞 免税店·旗舰店",
+    spot_seongsu: "圣水洞 买手店·快闪店",
+    spot_hannam: "汉南洞 奢侈品·复古街",
+    spot_dongmyo: "东庙 跳蚤市场",
+    spotQ_myeongdong: "明洞 免税店 首尔",
+    spotQ_seongsu: "圣水洞 买手店 首尔",
+    spotQ_hannam: "汉南洞 奢侈品街 首尔",
+    spotQ_dongmyo: "东庙 跳蚤市场 首尔"
   }
 };
 
@@ -1286,7 +1431,12 @@ var state = {
   notice: null,         // {key, vars}
   busy: false,
   enhance: true,        // ✨ 자동보정 (기본 ON)
-  search: true          // 🌐 Gemini Google Search 실시간 시세 검색 (기본 ON)
+  search: true,         // 🌐 Gemini Google Search 실시간 시세 검색 (기본 ON)
+  mapOpen: false,       // v5: 주변 정품 매장·쇼핑 스팟 패널 (기본 닫힘)
+  geo: null,            // {lat, lng} — 위치 허용 시에만
+  geoPending: false,
+  geoAsked: false,
+  geoDenied: false
 };
 
 function t(key, vars){
@@ -1945,6 +2095,10 @@ function renderResult(keepAsk){
   $('discText').textContent = t('disclaimer');
   $('askInput').placeholder = t('askPh');
 
+  // v5: nearby stores & spots — collapsed on every new result, stays as-is on language switch
+  if (!keepAsk) toggleMapPanel(false);
+  renderMapPanel();
+
   if (!keepAsk) {
     $('askInput').value = '';
     $('askField').classList.remove('has-val');
@@ -1953,6 +2107,98 @@ function renderResult(keepAsk){
   updateAsk();
   renderHud();
   updateLiveUI();
+}
+
+/* ======================= v5: nearby stores & spots ======================= */
+var MAP_SPOTS = ['myeongdong','seongsu','hannam','dongmyo'];
+
+function mapItemQuery(){
+  var r = state.result;
+  if (!r) return '';
+  if (r.type === 'generic') return t('mapGenericQuery');
+  var d = currentData();
+  var q = (d && d.name) ? String(d.name).trim() : '';
+  return q || t('mapGenericQuery');
+}
+
+function naverMapCenter(lat, lng){
+  // Naver Map (map.naver.com/p/search) c= takes Web Mercator (EPSG:3857) x,y + zoom + map type
+  var x = lng * 20037508.34 / 180;
+  var y = Math.log(Math.tan((90 + lat) * Math.PI / 360)) / (Math.PI / 180) * 20037508.34 / 180;
+  return x.toFixed(2) + ',' + y.toFixed(2) + ',15,0,0,0,dh';
+}
+
+function mapUrls(){
+  var q = mapItemQuery();
+  var g, n;
+  if (state.geo) {
+    g = 'https://www.google.com/maps/search/?api=1&query=' +
+        encodeURIComponent(q + ' near ' + state.geo.lat.toFixed(5) + ',' + state.geo.lng.toFixed(5));
+    n = 'https://map.naver.com/p/search/' + encodeURIComponent(q) + '?c=' + naverMapCenter(state.geo.lat, state.geo.lng);
+  } else {
+    g = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(q + ' Seoul');
+    n = 'https://map.naver.com/p/search/' + encodeURIComponent(q + ' 서울');
+  }
+  return { g: g, n: n };
+}
+
+function renderMapPanel(){
+  var sec = $('mapSec');
+  if (!sec) return;
+  if (!state.result) { sec.hidden = true; return; }
+  sec.hidden = false;
+  $('mapItemName').textContent = mapItemQuery();
+  var u = mapUrls();
+  $('mapGoogle').href = u.g;
+  $('mapNaver').href = u.n;
+  for (var i = 0; i < MAP_SPOTS.length; i++) {
+    var k = MAP_SPOTS[i];
+    var a = document.querySelector('.mp-spot[data-spot="' + k + '"]');
+    if (a) a.href = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(t('spotQ_' + k));
+  }
+  var locEl = $('mapLoc');
+  var locTx = $('mapLocText');
+  if (state.geo) {
+    locEl.setAttribute('data-state', 'near');
+    locTx.textContent = t('mapLocNear', { lat: state.geo.lat.toFixed(3), lng: state.geo.lng.toFixed(3) });
+  } else if (state.geoPending) {
+    locEl.setAttribute('data-state', 'pending');
+    locTx.textContent = t('mapLocPending');
+  } else {
+    locEl.setAttribute('data-state', 'seoul');
+    locTx.textContent = t('mapLocSeoul');
+  }
+}
+
+function toggleMapPanel(force){
+  var btn = $('mapToggle');
+  var panel = $('mapPanel');
+  if (!btn || !panel) return;
+  var open = (typeof force === 'boolean') ? force : (btn.getAttribute('aria-expanded') !== 'true');
+  btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+  panel.hidden = !open;
+  state.mapOpen = open;
+  if (open) {
+    renderMapPanel();
+    requestGeoForMap();
+  }
+}
+
+function requestGeoForMap(){
+  if (state.geo || state.geoAsked) return;
+  state.geoAsked = true;
+  if (!navigator.geolocation) { state.geoDenied = true; renderMapPanel(); return; }
+  state.geoPending = true;
+  renderMapPanel();
+  navigator.geolocation.getCurrentPosition(function(pos){
+    state.geoPending = false;
+    state.geo = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+    renderMapPanel();
+  }, function(){
+    state.geoPending = false;
+    state.geoDenied = true;
+    renderMapPanel();
+  }, { enableHighAccuracy: false, timeout: 6000, maximumAge: 300000 });
 }
 
 function updateAsk(){
@@ -2732,6 +2978,7 @@ $('liveAuto').addEventListener('click', toggleLiveAuto);
 $('liveShoot').addEventListener('click', function(){ if (!LIVE.active || state.busy) return; liveCaptureAndScan(false); });
 $('liveClose').addEventListener('click', stopLive);
 $('searchSwitch').addEventListener('click', toggleSearch);
+$('mapToggle').addEventListener('click', function(){ toggleMapPanel(); });
 
 /* ======================= init ======================= */
 (function init(){

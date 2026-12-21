@@ -1,8 +1,8 @@
-/* K-Verify PWA 서비스워커 — k-verify-v4
+/* K-Verify PWA 서비스워커 — k-verify-v5
    앱 껍데기(HTML·매니페스트·아이콘)만 캐시해 오프라인 설치를 지원합니다.
    AI 비전 API(generativelanguage.googleapis.com, api.openai.com)와 그 밖의 다른 출처 요청은
    가로채지 않고 그대로 네트워크로 보냅니다(사용자 API 키와 사진이 캐시에 남지 않음). */
-const CACHE_NAME = "k-verify-v4";
+const CACHE_NAME = "k-verify-v5";
 const PRECACHE = [
   "./",
   "./index.html",
