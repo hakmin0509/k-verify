@@ -811,7 +811,7 @@ var I18N = {
     scoreCap: "AI CHECK SCORE",
     verdict_good: "LOOKS GOOD", verdict_check: "CHECK NEEDED", verdict_risk: "HIGH RISK",
     vsub_good: "Low risk · still verify in person", vsub_check: "Verify before buying", vsub_risk: "Do not buy without proof",
-    ck_logo: "Logo & Font", ck_stitch: "Stitching & Edge", ck_engrave: "Engraving & Serial", ck_hardware: "Hardware & Zipper", ck_tag: "Tag & Packaging",
+    ck_logo: "Logo & Font", ck_stitch: "Stitching & Edge", ck_engrave: "Engraving & Serial", ck_hardware: "Hardware & Zipper", ck_tag: "Tag & Packaging", ck_other: "Other check",
     st_good: "OK", st_warn: "Check", st_unknown: "Unclear",
     priceTitle: "Korea used-market average (Resale Avg)",
     priceRange: "Typical range {low} – {high}",
@@ -920,7 +920,7 @@ var I18N = {
     scoreCap: "AI 체크 점수",
     verdict_good: "LOOKS GOOD", verdict_check: "CHECK NEEDED", verdict_risk: "HIGH RISK",
     vsub_good: "위험 낮음 · 그래도 현장 확인", vsub_check: "구매 전 추가 확인 필요", vsub_risk: "증빙 없이 구매 금지",
-    ck_logo: "로고·폰트", ck_stitch: "바느질·마감", ck_engrave: "각인·시리얼", ck_hardware: "하드웨어·지퍼", ck_tag: "택·패키징",
+    ck_logo: "로고·폰트", ck_stitch: "바느질·마감", ck_engrave: "각인·시리얼", ck_hardware: "하드웨어·지퍼", ck_tag: "택·패키징", ck_other: "기타 확인",
     st_good: "좋음", st_warn: "확인 필요", st_unknown: "판단 불가",
     priceTitle: "한국 중고 시세 (Resale Avg)",
     priceRange: "일반 거래 범위 {low} – {high}",
@@ -1029,7 +1029,7 @@ var I18N = {
     scoreCap: "AIチェックスコア",
     verdict_good: "LOOKS GOOD", verdict_check: "CHECK NEEDED", verdict_risk: "HIGH RISK",
     vsub_good: "低リスク・現物確認は必須", vsub_check: "購入前に要確認", vsub_risk: "証明なしの購入は避けて",
-    ck_logo: "ロゴ・フォント", ck_stitch: "ステッチ・縁", ck_engrave: "刻印・シリアル", ck_hardware: "金具・ジッパー", ck_tag: "タグ・パッケージ",
+    ck_logo: "ロゴ・フォント", ck_stitch: "ステッチ・縁", ck_engrave: "刻印・シリアル", ck_hardware: "金具・ジッパー", ck_tag: "タグ・パッケージ", ck_other: "その他確認",
     st_good: "良好", st_warn: "要確認", st_unknown: "判断不可",
     priceTitle: "韓国中古相場 (Resale Avg)",
     priceRange: "一般的な価格帯 {low} – {high}",
@@ -1138,7 +1138,7 @@ var I18N = {
     scoreCap: "AI 检查评分",
     verdict_good: "LOOKS GOOD", verdict_check: "CHECK NEEDED", verdict_risk: "HIGH RISK",
     vsub_good: "风险低 · 仍建议当面确认", vsub_check: "购买前需确认", vsub_risk: "无凭证勿购买",
-    ck_logo: "标志·字体", ck_stitch: "缝线·边缘", ck_engrave: "刻字·序列号", ck_hardware: "五金·拉链", ck_tag: "吊牌·包装",
+    ck_logo: "标志·字体", ck_stitch: "缝线·边缘", ck_engrave: "刻字·序列号", ck_hardware: "五金·拉链", ck_tag: "吊牌·包装", ck_other: "其他检查",
     st_good: "正常", st_warn: "需确认", st_unknown: "无法判断",
     priceTitle: "韩国二手行情 (Resale Avg)",
     priceRange: "常见成交区间 {low} – {high}",
@@ -1803,10 +1803,14 @@ function setView(v){
 function buildScanCk(){
   var box = $('scanCk');
   box.textContent = '';
+  var d = currentData();
+  var dyn = hasDynamicChecks(d);
   CK_ORDER.forEach(function(k){
     var el = document.createElement('span'); el.className = 'sck';
     var dot = document.createElement('span'); dot.className = 'dot';
-    var tx = document.createElement('span'); tx.textContent = t('ck_' + k);
+    var tx = document.createElement('span');
+    var dc = d && d.checks && d.checks[k];
+    tx.textContent = dyn ? ((dc && dc.label) ? dc.label : t('ck_other')) : t('ck_' + k);
     el.appendChild(dot); el.appendChild(tx); box.appendChild(el);
   });
 }
@@ -1983,8 +1987,9 @@ function renderResult(keepAsk){
     ic.textContent = c.status === 'good' ? '✓' : (c.status === 'warn' ? '!' : '?');
     var body = document.createElement('div'); body.className = 'ck-body';
     var head = document.createElement('div'); head.className = 'ck-head';
-    var nm = document.createElement('span'); nm.className = 'ck-name'; nm.textContent = t('ck_' + k);
-    var en = document.createElement('span'); en.className = 'ck-en'; en.textContent = (state.lang === 'en') ? '' : CK_EN[k];
+    var dyn = !!c.label;
+    var nm = document.createElement('span'); nm.className = 'ck-name'; nm.textContent = dyn ? c.label : t('ck_' + k);
+    var en = document.createElement('span'); en.className = 'ck-en'; en.textContent = (state.lang === 'en' || dyn) ? '' : CK_EN[k];
     var st = document.createElement('span'); st.className = 'ck-st'; st.textContent = t('st_' + c.status);
     head.appendChild(nm); head.appendChild(en); head.appendChild(st);
     var note = document.createElement('p'); note.className = 'ck-note'; note.textContent = c.note;
@@ -2168,20 +2173,21 @@ function parseJsonLoose(text){
 
 function buildPrompt(lang, useSearch){
   var langName = { en: 'English', ko: 'Korean (한국어)', ja: 'Japanese (日本語)', zh: 'Simplified Chinese (简体中文)' }[lang] || 'English';
-  var shape = '{"item_name":string,"category":string,"score":integer 0-100,"verdict":"good"|"check"|"risk","summary":string,"checkpoints":{"logo":{"status":"good"|"warn"|"unknown","note":string},"stitch":{"status":"good"|"warn"|"unknown","note":string},"engrave":{"status":"good"|"warn"|"unknown","note":string},"hardware":{"status":"good"|"warn"|"unknown","note":string},"tag":{"status":"good"|"warn"|"unknown","note":string}},"price":{"retailKrw":integer|null,"marketAvgKrw":integer|null,"lowKrw":integer|null,"highKrw":integer|null,"priceSource":string}|null}';
+  var shape = '{"item_name":string,"category":string,"score":integer 0-100,"verdict":"good"|"check"|"risk","summary":string,"checks":[{"label":string,"status":"ok"|"warn"|"unknown","note":string}],"price":{"retailKrw":integer|null,"marketAvgKrw":integer|null,"lowKrw":integer|null,"highKrw":integer|null,"priceSource":string}|null}';
   var lines = [
     'You are K-Verify, an authenticity pre-check and Korea used-market price assistant for foreign shoppers in Korea.',
     'Look at the item photo and return ONLY a raw JSON object (no markdown, no code fence, no commentary) with this exact shape:',
     shape,
     'score = likelihood the item is authentic (higher is better). verdict = "good" for 80+, "check" for 55-79, "risk" below 55.',
-    'checkpoint keys: logo = Logo & Font, stitch = Stitching & Edge, engrave = Engraving & Serial, hardware = Hardware & Zipper, tag = Tag & Packaging.',
+    'checks = exactly 5 checkpoints tailored to the photographed item. Do NOT assume it is luxury goods or a watch: first auto-detect the item category from the photo — luxury goods, watches and sneakers, but also Korean food, dried seafood, liquor, supplements/health products, cosmetics/beauty, electronics and general goods. Pick the 5 signals that really matter for that category (e.g. food: origin label, expiry date, seal/packaging, certification mark, ingredients; cosmetics: batch code, seal, packaging, label print, ingredients; luxury: logo & font, stitching, engraving & serial, hardware, tag & packaging). Each check = {"label": short 2-6 word chip label in the output language (e.g. "원산지·라벨", "유통기한·포장", "정품 인증마크"), "status": "ok"|"warn"|"unknown", "note": 1-2 sentence explanation}. Order the 5 checks by importance — the first 3 become the HUD callout pins.',
+    '명품·시계·스니커즈뿐 아니라 한국 식품·건어물·주류·화장품·뷰티·영양제·전자제품·일반 상품 등 어떤 물건이든 촬영된 품목의 카테고리를 자동 판별하고, 그 품목에 딱 맞는 5개 체크포인트를 `checks` 배열로 반환하라. 각 체크포인트는 label(짧은 라벨명, 예: "원산지·라벨", "유통기한·포장", "정품 인증마크"), status("ok"|"warn"|"unknown"), note(설명)로 구성한다. (예: 식품/건어물은 원산지·라벨·유통기한·봉인·정품 인증마크·성분표, 화장품은 배치코드·각인·봉인·패키징·로고·인쇄 등) 중요한 순서대로 정렬하라.',
     'price = new retail price (retailKrw) and realistic second-hand private-sale price range in South Korea in KRW (marketAvgKrw average, lowKrw, highKrw) for this exact item; priceSource = short summary of where the prices came from; set price to null if the item cannot be identified or priced.'
   ];
   if (useSearch) {
     lines.push('Use Google Search to find live Korean market prices. 한국 네이버 쇼핑·크림(KREAM)·번개장터 등 실제 시세를 검색해 신제품 정가(retailKrw)와 중고 평균가(marketAvgKrw), 출처 요약(priceSource)을 정확히 찾아 반영하라.');
     lines.push('If an exact retail price for a new item is not sold anymore, give the last known original retail price (retailKrw) or null. Return ONLY the JSON object as plain text — no markdown fences, no extra words.');
   }
-  lines.push('Write item_name, category, summary (max 2 sentences) and every note in ' + langName + '. Be concise and practical. Never invent serial numbers or certainty you cannot see.');
+  lines.push('Write item_name, category, summary (max 2 sentences), every check label and note in ' + langName + '. Be concise and practical. Never invent serial numbers or certainty you cannot see.');
   lines.push('This is a first-pass reference check only, not a legally binding appraisal.');
   return lines.join('\n');
 }
@@ -2194,16 +2200,17 @@ var AI_SCHEMA = {
     score: { type: 'INTEGER' },
     verdict: { type: 'STRING', enum: ['good', 'check', 'risk'] },
     summary: { type: 'STRING' },
-    checkpoints: {
-      type: 'OBJECT',
-      properties: {
-        logo: { type: 'OBJECT', properties: { status: { type: 'STRING', enum: ['good', 'warn', 'unknown'] }, note: { type: 'STRING' } }, required: ['status', 'note'] },
-        stitch: { type: 'OBJECT', properties: { status: { type: 'STRING', enum: ['good', 'warn', 'unknown'] }, note: { type: 'STRING' } }, required: ['status', 'note'] },
-        engrave: { type: 'OBJECT', properties: { status: { type: 'STRING', enum: ['good', 'warn', 'unknown'] }, note: { type: 'STRING' } }, required: ['status', 'note'] },
-        hardware: { type: 'OBJECT', properties: { status: { type: 'STRING', enum: ['good', 'warn', 'unknown'] }, note: { type: 'STRING' } }, required: ['status', 'note'] },
-        tag: { type: 'OBJECT', properties: { status: { type: 'STRING', enum: ['good', 'warn', 'unknown'] }, note: { type: 'STRING' } }, required: ['status', 'note'] }
-      },
-      required: ['logo', 'stitch', 'engrave', 'hardware', 'tag']
+    checks: {
+      type: 'ARRAY',
+      items: {
+        type: 'OBJECT',
+        properties: {
+          label: { type: 'STRING' },
+          status: { type: 'STRING', enum: ['ok', 'warn', 'unknown'] },
+          note: { type: 'STRING' }
+        },
+        required: ['label', 'status', 'note']
+      }
     },
     price: {
       type: 'OBJECT',
@@ -2217,7 +2224,7 @@ var AI_SCHEMA = {
       required: ['marketAvgKrw', 'lowKrw', 'highKrw', 'priceSource']
     }
   },
-  required: ['item_name', 'category', 'score', 'verdict', 'summary', 'checkpoints', 'price']
+  required: ['item_name', 'category', 'score', 'verdict', 'summary', 'checks', 'price']
 };
 
 function posNum(v){
@@ -2226,20 +2233,56 @@ function posNum(v){
   return (isFinite(n) && n > 0) ? Math.round(n) : null;
 }
 
+function normCheckStatus(raw){
+  var st = String(raw || '').toLowerCase();
+  if (['good', 'warn', 'unknown'].indexOf(st) >= 0) return st;
+  if (/ok|good|pass|fine|genuine/.test(st)) return 'good';
+  if (/warn|check|caution|suspect|suspicious|question/.test(st)) return 'warn';
+  return 'unknown';
+}
+
+function cleanCheckLabel(raw){
+  return String(raw || '').replace(/\s+/g, ' ').trim().slice(0, 40);
+}
+
+function hasDynamicChecks(d){
+  if (!d || !d.checks) return false;
+  for (var i = 0; i < CK_ORDER.length; i++) {
+    var c = d.checks[CK_ORDER[i]];
+    if (c && c.label) return true;
+  }
+  return false;
+}
+
 function normalizeAI(o, lang){
   o = o || {};
-  var cps = o.checkpoints || o.checks || {};
   var checks = {};
-  CK_ORDER.forEach(function(k){
-    var c = cps[k] || {};
-    var st = String(c.status || '').toLowerCase();
-    if (['good', 'warn', 'unknown'].indexOf(st) < 0) {
-      if (/ok|good|pass|fine|genuine/.test(st)) st = 'good';
-      else if (/warn|check|caution|suspect|suspicious|question/.test(st)) st = 'warn';
-      else st = 'unknown';
+  var list = null;
+  if (Array.isArray(o.checks)) list = o.checks;
+  else if (Array.isArray(o.checkpoints)) list = o.checkpoints;
+  if (list) {
+    // v3b: AI returns 5 item-specific checkpoints (label/status/note) as an array — keep their order and labels.
+    // Slots reuse CK_ORDER keys internally; the item-specific label is what the card and HUD pins show.
+    for (var i = 0; i < CK_ORDER.length; i++) {
+      var lc = (list[i] && typeof list[i] === 'object') ? list[i] : {};
+      checks[CK_ORDER[i]] = {
+        status: normCheckStatus(lc.status),
+        note: String(lc.note || lc.description || '—').slice(0, 400),
+        label: cleanCheckLabel(lc.label || lc.name || lc.title)
+      };
     }
-    checks[k] = { status: st, note: String(c.note || c.description || '—').slice(0, 400) };
-  });
+  } else {
+    // legacy shape: checkpoints object keyed by logo/stitch/engrave/hardware/tag (samples & older responses)
+    var cps = o.checkpoints || o.checks || {};
+    CK_ORDER.forEach(function(k){
+      var c = cps[k] || {};
+      checks[k] = {
+        status: normCheckStatus(c.status),
+        note: String(c.note || c.description || '—').slice(0, 400),
+        label: cleanCheckLabel(c.label)
+      };
+    });
+  }
   var score = Number(o.score);
   if (!isFinite(score)) score = 50;
   score = Math.max(0, Math.min(100, Math.round(score)));
@@ -2490,14 +2533,26 @@ function hudModel(d){
     resale = '?';
   }
   var pins = [];
-  for (var k = 0; k < HUD_PIN_KEYS.length; k++) {
-    var key = HUD_PIN_KEYS[k];
-    var st = 'pulse';
-    if (d) {
-      var pc = d.checks && d.checks[key];
-      st = (pc && pc.status) ? pc.status : 'unknown';
+  if (d && hasDynamicChecks(d)) {
+    // v3b: top 3 item-specific labels from the AI response become the HUD callout pins
+    // (e.g. food: 원산지·라벨 / 유통기한·포장 / 정품 인증마크 · cosmetics: 배치코드·각인 / 봉인·패키징 / 로고·인쇄)
+    for (var pi = 0; pi < 3 && pi < CK_ORDER.length; pi++) {
+      var pk = CK_ORDER[pi];
+      var pc = d.checks[pk] || {};
+      var pst = pc.status || 'unknown';
+      pins.push({ key: pk, label: pc.label || t('ck_other'), status: pst, icon: HUD_PIN_ICON[pst] || '?' });
     }
-    pins.push({ key: key, label: t('pin_' + key), status: st, icon: HUD_PIN_ICON[st] || '?' });
+  } else {
+    // legacy (built-in samples, old checkpoint responses, waiting state): fixed pin keys
+    for (var k = 0; k < HUD_PIN_KEYS.length; k++) {
+      var key = HUD_PIN_KEYS[k];
+      var st = 'pulse';
+      if (d) {
+        var pc2 = d.checks && d.checks[key];
+        st = (pc2 && pc2.status) ? pc2.status : 'unknown';
+      }
+      pins.push({ key: key, label: t('pin_' + key), status: st, icon: HUD_PIN_ICON[st] || '?' });
+    }
   }
   return { badgeState: bState, badgeText: bText, name: name, cat: cat, asking: asking,
            original: original, origTone: origTone, cond: cond, condTone: condTone, resale: resale,
