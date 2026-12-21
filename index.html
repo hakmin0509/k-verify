@@ -307,6 +307,138 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(-
 @media (prefers-reduced-motion: reduce){
   *{animation:none !important; transition:none !important; scroll-behavior:auto !important}
 }
+
+/* ---------- v3: Live camera HUD + callout pins + motion-stabilized auto scan ---------- */
+.btn-live{width:100%; margin-top:8px; min-height:46px; background:linear-gradient(180deg,#1F262E 0%,#151A20 100%); border:1px solid var(--line2); color:var(--text); font-size:13px; font-weight:800}
+.btn-live:hover{border-color:rgba(47,227,160,.55)}
+.live-notice{margin-top:10px; display:flex; gap:9px; align-items:flex-start; background:rgba(240,194,75,.1); border:1px solid rgba(240,194,75,.42); color:#F6DFA6; border-radius:13px; padding:10px 12px; font-size:12px; line-height:1.5}
+.live-notice svg{flex:none; margin-top:1px; color:var(--gold)}
+.live-notice a{color:var(--emerald); font-weight:750; text-decoration:none; border-bottom:1px dashed rgba(47,227,160,.45); white-space:nowrap; display:inline-block; margin-top:3px}
+
+.hud-root{position:absolute; inset:0; z-index:5; pointer-events:none; padding:7px; font-family:var(--mono)}
+.hud-root[hidden]{display:none !important}
+.hud{display:flex; flex-direction:column; gap:4px}
+.hud-bar{display:flex; align-items:center; justify-content:space-between; gap:6px}
+.hud-brand{display:inline-flex; align-items:center; gap:4px; background:rgba(6,8,10,.74); border:1px solid rgba(255,255,255,.13); color:#E9EDF1; border-radius:999px; padding:3px 8px; font-size:9.5px; font-weight:700; white-space:nowrap; backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); max-width:72%; overflow:hidden; text-overflow:ellipsis}
+.hud-rec{color:var(--emerald); font-size:7px; line-height:1}
+.hud-badge{font-family:var(--mono); font-size:8.5px; font-weight:800; letter-spacing:.07em; border-radius:999px; padding:3px 8px; border:1px solid var(--line2); background:rgba(6,8,10,.78); color:var(--muted); white-space:nowrap; backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px)}
+.hud-badge[data-state="scanning"]{color:var(--emerald); border-color:rgba(47,227,160,.55); animation:pulse 1.2s ease-in-out infinite}
+.hud-badge[data-state="locked"]{color:#D9FFEF; border-color:rgba(47,227,160,.8); background:rgba(16,74,54,.8)}
+.hud-badge[data-state="match"]{color:#FFE08A; border-color:rgba(240,194,75,.78); background:rgba(60,44,10,.82); box-shadow:0 0 14px rgba(240,194,75,.28)}
+.hud-card{background:rgba(8,10,13,.76); border:1px solid rgba(255,255,255,.13); border-radius:10px; padding:6px 8px 5px; backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px); box-shadow:0 8px 24px rgba(0,0,0,.35)}
+.hud-name{font-family:var(--mono); font-size:11.5px; font-weight:800; letter-spacing:.03em; color:#F7F9FB; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; text-transform:uppercase}
+.hud-cat{font-family:var(--sans); font-size:8.5px; color:#AEB8C2; margin-top:1px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.hud-cells{display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:4px; margin-top:5px; padding-top:4px; border-top:1px solid rgba(255,255,255,.08)}
+.hud-cell{min-width:0}
+.hud-k{display:block; font-size:6.8px; font-weight:700; letter-spacing:.07em; color:#8E98A3; white-space:nowrap}
+.hud-v{display:block; font-size:10px; font-weight:800; color:#F3F5F7; margin-top:1px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.hud-v[data-tone="good"]{color:var(--emerald)}
+.hud-v[data-tone="warn"]{color:var(--gold)}
+.hud-v[data-tone="risk"]{color:var(--red)}
+.hud-pins{position:absolute; inset:0}
+.pin{position:absolute; display:flex; align-items:center; gap:0; font-family:var(--mono); font-size:9px; font-weight:800; letter-spacing:.01em; animation:pinIn .3s ease both}
+.pin.p1{left:5%; top:69%}
+.pin.p2{left:4%; top:80%}
+.pin.p3{right:5%; top:69%; flex-direction:row-reverse}
+.pin-label{display:inline-flex; align-items:center; gap:3px; background:rgba(6,8,10,.84); border:1px solid rgba(47,227,160,.5); color:var(--emerald); border-radius:999px; padding:2.5px 6px; white-space:nowrap; backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px); box-shadow:0 4px 14px rgba(0,0,0,.35)}
+.pin[data-status="warn"] .pin-label{color:var(--gold); border-color:rgba(240,194,75,.6)}
+.pin[data-status="unknown"] .pin-label{color:#C2CAD3; border-color:rgba(255,255,255,.24)}
+.pin[data-status="pulse"] .pin-label{color:#9CA6B1; border-color:rgba(255,255,255,.2); animation:pulse 1.1s ease-in-out infinite}
+.pin-line{display:block; width:10px; height:1.5px; background:linear-gradient(90deg, rgba(47,227,160,.85), rgba(47,227,160,.25)); flex:none}
+.pin[data-status="warn"] .pin-line{background:linear-gradient(90deg, rgba(240,194,75,.85), rgba(240,194,75,.25))}
+.pin[data-status="unknown"] .pin-line, .pin[data-status="pulse"] .pin-line{background:linear-gradient(90deg, rgba(255,255,255,.55), rgba(255,255,255,.15))}
+.pin.p3 .pin-line{background:linear-gradient(270deg, rgba(47,227,160,.85), rgba(47,227,160,.25))}
+.pin.p3[data-status="warn"] .pin-line{background:linear-gradient(270deg, rgba(240,194,75,.85), rgba(240,194,75,.25))}
+.pin.p3[data-status="unknown"] .pin-line, .pin.p3[data-status="pulse"] .pin-line{background:linear-gradient(270deg, rgba(255,255,255,.55), rgba(255,255,255,.15))}
+.pin-dot{display:block; width:5px; height:5px; border-radius:50%; background:var(--emerald); box-shadow:0 0 0 2px rgba(47,227,160,.22), 0 0 10px rgba(47,227,160,.7); flex:none}
+.pin[data-status="warn"] .pin-dot{background:var(--gold); box-shadow:0 0 0 2px rgba(240,194,75,.22), 0 0 10px rgba(240,194,75,.7)}
+.pin[data-status="unknown"] .pin-dot, .pin[data-status="pulse"] .pin-dot{background:#AEB8C2; box-shadow:0 0 0 2px rgba(255,255,255,.14)}
+@keyframes pinIn{from{opacity:0; transform:translateY(3px)} to{opacity:1; transform:none}}
+
+.live-overlay{position:fixed; inset:0; z-index:90; background:#030405; display:flex; align-items:center; justify-content:center}
+.live-frame{position:relative; width:min(100vw, 460px); height:100dvh; max-height:100dvh; overflow:hidden; background:#05070A; box-shadow:0 0 80px rgba(0,0,0,.8)}
+@media (min-width:600px) and (min-height:700px){ .live-frame{height:min(94dvh, 880px); border-radius:26px; border:1px solid rgba(255,255,255,.12)} }
+#liveVideo{position:absolute; inset:0; width:100%; height:100%; object-fit:cover; background:#05070A}
+.live-shade{position:absolute; inset:0; pointer-events:none; background:linear-gradient(180deg, rgba(0,0,0,.42) 0%, transparent 24%, transparent 64%, rgba(0,0,0,.66) 100%)}
+.live-flash{position:absolute; inset:0; pointer-events:none; background:#fff; opacity:0}
+.live-flash.go{animation:liveFlash .45s ease-out}
+@keyframes liveFlash{0%{opacity:.75} 100%{opacity:0}}
+.live-frame .hud-root{padding:12px 12px 0}
+.live-frame .hud-bar{gap:8px}
+.live-frame .hud-brand{font-size:11.5px; padding:5px 10px; gap:5px}
+.live-frame .hud-rec{font-size:9px}
+.live-frame .hud-badge{font-size:10.5px; padding:5px 10px}
+.live-frame .hud-card{padding:10px 12px 9px; border-radius:14px}
+.live-frame .hud-name{font-size:16px; letter-spacing:.02em}
+.live-frame .hud-cat{font-size:11px; margin-top:2px}
+.live-frame .hud-cells{gap:6px; margin-top:8px; padding-top:7px}
+.live-frame .hud-k{font-size:8px}
+.live-frame .hud-v{font-size:13px; margin-top:2px}
+.live-frame .pin{font-size:11px}
+.live-frame .pin.p1{left:5%; top:54%}
+.live-frame .pin.p2{left:4%; top:66%}
+.live-frame .pin.p3{right:5%; top:60%}
+.live-frame .pin-label{padding:4px 8px; gap:4px}
+.live-frame .pin-line{width:16px}
+.live-frame .pin-dot{width:7px; height:7px}
+
+.live-bottom{position:absolute; left:0; right:0; bottom:0; z-index:7; padding:10px 12px calc(12px + env(safe-area-inset-bottom)); display:flex; flex-direction:column; gap:8px; background:linear-gradient(180deg, transparent, rgba(3,5,7,.9) 36%)}
+.live-stab-row{display:flex; align-items:center; gap:7px; font-size:11.5px; color:#D8DEE5; font-weight:650}
+.live-stab-dot{width:7px; height:7px; border-radius:50%; background:var(--muted); flex:none}
+.live-stab-dot[data-state="moving"]{background:var(--red)}
+.live-stab-dot[data-state="holding"]{background:var(--gold)}
+.live-stab-dot[data-state="locked"]{background:var(--emerald); box-shadow:0 0 8px rgba(47,227,160,.8)}
+.live-stab-dot[data-state="busy"]{background:var(--emerald); box-shadow:0 0 8px rgba(47,227,160,.7); animation:pulse 1s ease-in-out infinite}
+.live-stab-dot[data-state="cooldown"]{background:#8E98A3}
+.live-stab-dot[data-state="off"]{background:#8E98A3}
+.live-stab-dot[data-state="iqafail"]{background:var(--gold)}
+.live-stab-dot[data-state="starting"]{background:var(--muted)}
+.live-motion{margin-left:auto; font-family:var(--mono); font-size:9.5px; color:var(--faint); white-space:nowrap}
+.live-progress{height:4px; border-radius:99px; background:rgba(255,255,255,.12); overflow:hidden}
+.live-fill{height:100%; width:0%; background:linear-gradient(90deg, var(--gold), var(--emerald)); transition:width .2s linear}
+.live-controls{display:flex; gap:7px; align-items:stretch}
+.live-auto{display:inline-flex; align-items:center; gap:6px; min-height:46px; padding:0 9px; border-radius:12px; background:rgba(15,19,24,.86); border:1px solid var(--line2); color:var(--text); font-weight:750; font-size:11px; white-space:nowrap}
+.live-auto .enh-track{width:30px; height:18px}
+.live-auto .enh-knob{width:14px; height:14px}
+.live-auto[aria-checked="true"] .enh-track{background:rgba(47,227,160,.55)}
+.live-auto[aria-checked="true"] .enh-knob{transform:translateX(12px); background:var(--emerald)}
+.live-auto[aria-checked="true"]{border-color:rgba(47,227,160,.5); background:rgba(10,42,31,.86)}
+.live-shoot{flex:1; min-height:46px; padding:0 10px; border-radius:12px; background:linear-gradient(180deg,#3BEFB0,#19C48B); color:var(--emeraldInk); font-weight:850; font-size:12.5px; border:1px solid transparent; white-space:nowrap; box-shadow:0 8px 20px rgba(47,227,160,.22)}
+.live-shoot:disabled{opacity:.45; box-shadow:none}
+.live-close{min-height:46px; padding:0 11px; border-radius:12px; background:rgba(15,19,24,.86); border:1px solid var(--line2); color:var(--text); font-weight:750; font-size:12px; white-space:nowrap}
+.live-close:active, .live-shoot:active, .live-auto:active{transform:translateY(1px)}
+
+/* ---------- v3.1: retail price + discount + grounding sources + search toggle ---------- */
+.hud-retail{display:flex; align-items:center; gap:5px; margin-top:5px; padding-top:4px; border-top:1px solid rgba(255,255,255,.08); font-family:var(--mono); font-size:8px; white-space:nowrap; overflow:hidden}
+.hud-retail[hidden]{display:none !important}
+.hud-retail-k{font-size:6.8px; font-weight:700; letter-spacing:.06em; color:#8E98A3}
+.hud-retail-v{font-weight:800; color:#DCE2E8}
+.hud-disc{font-weight:800; color:var(--emerald); background:rgba(47,227,160,.12); border:1px solid rgba(47,227,160,.4); border-radius:999px; padding:1.5px 5px; font-size:7.6px}
+.hud-disc[data-tone="warn"]{color:var(--gold); background:rgba(240,194,75,.12); border-color:rgba(240,194,75,.45)}
+.live-frame .hud-retail{font-size:10.5px; margin-top:7px; padding-top:6px; gap:6px}
+.live-frame .hud-retail-k{font-size:8px}
+.live-frame .hud-disc{font-size:9.5px; padding:2px 7px}
+.search-switch{display:flex; align-items:center; gap:9px; width:100%; min-height:46px; padding:6px 10px; margin-bottom:2px; background:var(--fill); border:1px solid var(--line); border-radius:13px; color:var(--text); text-align:left; font-weight:750; font-size:12.5px}
+.search-switch[aria-checked="true"]{border-color:rgba(47,227,160,.5); background:var(--emeraldBg)}
+.search-switch .enh-track{position:relative; flex:none; width:38px; height:22px; border-radius:99px; background:#2A323B; transition:background .18s}
+.search-switch .enh-knob{position:absolute; top:2px; left:2px; width:18px; height:18px; border-radius:50%; background:#9CA6B1; transition:transform .18s, background .18s}
+.search-switch[aria-checked="true"] .enh-track{background:rgba(47,227,160,.5)}
+.search-switch[aria-checked="true"] .enh-knob{transform:translateX(16px); background:var(--emerald)}
+.search-switch .enh-label{flex:1; min-width:0; line-height:1.3; word-break:keep-all; overflow-wrap:anywhere}
+.search-state{flex:none; font-family:var(--mono); font-size:9.5px; font-weight:800; letter-spacing:.05em; color:var(--emerald); border:1px solid rgba(47,227,160,.45); border-radius:6px; padding:3px 6px; white-space:nowrap}
+.search-switch[aria-checked="false"] .search-state{color:var(--muted); border-color:var(--line2)}
+.pb-head{display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap}
+.disc-badge{font-family:var(--mono); font-size:11px; font-weight:800; letter-spacing:.02em; color:var(--emerald); background:var(--emeraldBg); border:1px solid rgba(47,227,160,.45); border-radius:999px; padding:3px 8px; white-space:nowrap}
+.disc-badge[data-tone="warn"]{color:var(--gold); background:var(--goldBg); border-color:rgba(240,194,75,.45)}
+.retail-row{display:flex; align-items:baseline; justify-content:space-between; gap:8px; margin-top:8px; padding:7px 9px; background:#14191E; border:1px solid var(--line); border-radius:11px}
+.retail-k{font-size:11px; color:var(--muted); font-weight:650}
+.retail-v{font-family:var(--mono); font-size:14px; font-weight:800; color:#E5EAEF; white-space:nowrap}
+.price-src{margin:8px 0 0; font-size:10.5px; color:var(--soft); line-height:1.5}
+.grounding{margin-top:12px; padding-top:10px; border-top:1px dashed var(--line2)}
+.grounding-title{margin:0 0 6px; font-size:10.5px; font-weight:750; color:var(--muted)}
+.grounding-list{display:flex; flex-wrap:wrap; gap:5px}
+.g-link{font-size:10.5px; color:var(--emerald); text-decoration:none; border:1px solid rgba(47,227,160,.3); background:rgba(47,227,160,.06); border-radius:999px; padding:3px 8px; max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.g-link:active{transform:translateY(1px)}
 </style>
 </head>
 <body>
@@ -359,6 +491,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(-
         <div class="vf-shade"></div>
         <div class="vf-tag" id="vfTag"></div>
         <div class="vf-enh" id="vfEnh" hidden></div>
+        <div class="hud-root vf-hud" id="vfHud" hidden></div>
       </div>
 
       <div class="iqa" id="iqa" data-status="sharp" role="status" aria-live="polite" hidden>
@@ -397,6 +530,17 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(-
           </svg>
           <span id="btnScanLabel" data-i18n="btnScan">SCAN ITEM</span>
         </button>
+      </div>
+
+      <button type="button" class="btn btn-live" id="btnLive">
+        <span id="btnLiveLabel" data-i18n="btnLive">📹 Live Scan</span>
+      </button>
+      <div class="live-notice" id="liveNotice" role="alert" hidden>
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>
+        <div>
+          <span id="liveNoticeText"></span>
+          <a href="https://hakmin0509.github.io/k-verify/" target="_blank" rel="noopener" id="liveNoticeLink" data-i18n="liveOpenGithub">Open the GitHub app ↗</a>
+        </div>
       </div>
 
       <div class="samples">
@@ -455,6 +599,12 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(-
               <span class="pv-model">gpt-6.3-astra</span>
             </button>
           </div>
+          <button type="button" class="search-switch" id="searchSwitch" role="switch" aria-checked="true">
+            <span class="enh-track" aria-hidden="true"><span class="enh-knob"></span></span>
+            <span class="enh-label" data-i18n="searchToggle">🌐 Live price search (Google Search)</span>
+            <span class="search-state" id="searchState">ON</span>
+          </button>
+          <p class="api-note" data-i18n="searchNote" style="margin-top:6px">Gemini searches Naver Shopping, KREAM and Bunjang for the new retail price and used resale prices. If search is unavailable, it retries in normal mode.</p>
           <label class="fld">
             <span class="fld-lab" data-i18n="apiKeyGemini">Gemini API key</span>
             <input id="keyGemini" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" data-i18n-ph="apiKeyPh" placeholder="Paste your API key">
@@ -536,10 +686,17 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(-
         <div class="checks" id="checks"></div>
 
         <div class="price-box">
-          <p class="pb-title" data-i18n="priceTitle">Korea used-market average</p>
+          <div class="pb-head">
+            <p class="pb-title" data-i18n="priceTitle">Korea used-market average (Resale Avg)</p>
+            <span class="disc-badge" id="priceDisc" hidden></span>
+          </div>
           <div class="price-main">
             <span class="price-krw" id="priceKrw">—</span>
             <span class="price-range" id="priceRange"></span>
+          </div>
+          <div class="retail-row" id="retailRow" hidden>
+            <span class="retail-k" data-i18n="retailTitle">Retail price (new)</span>
+            <span class="retail-v" id="priceRetail">—</span>
           </div>
           <div class="fx-grid">
             <div class="fx-cell"><div class="fx-cur">USD</div><div class="fx-val" id="fxUsd">—</div></div>
@@ -547,6 +704,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(-
             <div class="fx-cell"><div class="fx-cur">CNY</div><div class="fx-val" id="fxCny">—</div></div>
           </div>
           <p class="fx-note" id="fxNote"></p>
+          <p class="price-src" id="priceSrc" hidden></p>
         </div>
 
         <div class="ask-box">
@@ -567,12 +725,43 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(-
           <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>
           <span id="discText" data-i18n="disclaimer">This is a first-pass AI check for reference only — not a legally binding authenticity appraisal.</span>
         </p>
+
+        <div class="grounding" id="groundingBox" hidden>
+          <p class="grounding-title" data-i18n="sourcesTitle">Reference sources</p>
+          <div class="grounding-list" id="groundingList"></div>
+        </div>
       </article>
 
     </section>
   </main>
 
   <footer class="foot">K-VERIFY · KOREA AUTHENTICITY &amp; PRICE SCANNER · FX 2026-12-21</footer>
+</div>
+
+<!-- ================= LIVE CAMERA HUD (v3) ================= -->
+<div class="live-overlay" id="liveOverlay" hidden role="dialog" aria-modal="true" aria-label="K-Verify Live Scan">
+  <div class="live-frame" id="liveFrame">
+    <video id="liveVideo" playsinline autoplay muted></video>
+    <div class="live-shade"></div>
+    <div class="hud-root live-hud" id="liveHud"></div>
+    <div class="live-flash" id="liveFlash"></div>
+    <div class="live-bottom">
+      <div class="live-stab-row">
+        <span class="live-stab-dot" id="liveStabDot" data-state="starting"></span>
+        <span class="live-stab-text" id="liveStab"></span>
+        <span class="live-motion" id="liveMotion"></span>
+      </div>
+      <div class="live-progress"><div class="live-fill" id="liveStabFill"></div></div>
+      <div class="live-controls">
+        <button type="button" class="live-auto" id="liveAuto" role="switch" aria-checked="true">
+          <span class="enh-track" aria-hidden="true"><span class="enh-knob"></span></span>
+          <span data-i18n="liveAuto">Auto scan</span>
+        </button>
+        <button type="button" class="live-shoot" id="liveShoot" data-i18n="liveShoot">📸 Scan now</button>
+        <button type="button" class="live-close" id="liveClose" data-i18n="liveClose">✕ Close</button>
+      </div>
+    </div>
+  </div>
 </div>
 
 <script>
@@ -624,7 +813,7 @@ var I18N = {
     vsub_good: "Low risk · still verify in person", vsub_check: "Verify before buying", vsub_risk: "Do not buy without proof",
     ck_logo: "Logo & Font", ck_stitch: "Stitching & Edge", ck_engrave: "Engraving & Serial", ck_hardware: "Hardware & Zipper", ck_tag: "Tag & Packaging",
     st_good: "OK", st_warn: "Check", st_unknown: "Unclear",
-    priceTitle: "Korea used-market average",
+    priceTitle: "Korea used-market average (Resale Avg)",
     priceRange: "Typical range {low} – {high}",
     fxNote: "Reference FX · 2026-12-21 · ₩1,340/USD · ₩828/JPY100 · ₩200/CNY",
     askTitle: "Seller's asking price (KRW)",
@@ -663,7 +852,33 @@ var I18N = {
     enhanceShowOriginal: "View original",
     enhanceShowEnhanced: "View enhanced",
     enhanceNote: "Local contrast + sharpening is applied to the photo sent to the AI.",
-    vfOriginal: "ORIGINAL"
+    vfOriginal: "ORIGINAL",
+    btnLive: "📹 Live Scan",
+    liveBlocked: "For security, the live camera is restricted inside the Pickle mini-app. Open the standalone GitHub app (hakmin0509.github.io/k-verify) to use Live Scan. For now, use the Take / upload photo button below.",
+    liveOpenGithub: "Open the GitHub app ↗",
+    liveStarting: "Starting camera…",
+    liveAuto: "Auto scan",
+    liveShoot: "📸 Scan now",
+    liveClose: "✕ Close",
+    liveScanning: "Scanning with AI…",
+    liveStabMoving: "Motion detected · hold steady",
+    liveStabHolding: "Stabilizing… {sec}s",
+    liveStabLocked: "Stable · auto scan ready",
+    liveStabIqaFail: "Image quality low ({status}) · hold steady closer",
+    liveStabCooldown: "Scan done · change the item to scan again",
+    liveStabOff: "Auto scan OFF · tap Scan now",
+    liveStabBusy: "Scanning with AI…",
+    hudWaitingName: "Scanning item…",
+    hudWaitingCat: "Korea market · AI check",
+    orig_good: "OK", orig_check: "CHECK", orig_risk: "RISK",
+    pin_logo: "Logo & font", pin_engrave: "Engraving / Scale", pin_stitch: "Stitching", pin_hardware: "Hardware", pin_tag: "Tag & box",
+    retailTitle: "Retail price (new)",
+    retailShort: "RETAIL",
+    priceDisc: "{pct} vs retail",
+    priceSourceLabel: "Price source: {src}",
+    sourcesTitle: "Reference sources",
+    searchToggle: "🌐 Live price search (Google Search)",
+    searchNote: "Gemini searches Naver Shopping, KREAM and Bunjang for the new retail price and used resale prices. If search is unavailable, it retries in normal mode."
   },
   ko: {
     docTitle: "K-Verify · 한국 정품·시세 스캐너",
@@ -707,7 +922,7 @@ var I18N = {
     vsub_good: "위험 낮음 · 그래도 현장 확인", vsub_check: "구매 전 추가 확인 필요", vsub_risk: "증빙 없이 구매 금지",
     ck_logo: "로고·폰트", ck_stitch: "바느질·마감", ck_engrave: "각인·시리얼", ck_hardware: "하드웨어·지퍼", ck_tag: "택·패키징",
     st_good: "좋음", st_warn: "확인 필요", st_unknown: "판단 불가",
-    priceTitle: "한국 평균 중고 시세",
+    priceTitle: "한국 중고 시세 (Resale Avg)",
     priceRange: "일반 거래 범위 {low} – {high}",
     fxNote: "참고 환율 · 2026.12.21 · ₩1,340/USD · ₩828/JPY100 · ₩200/CNY",
     askTitle: "판매자 제시가 (KRW)",
@@ -746,7 +961,33 @@ var I18N = {
     enhanceShowOriginal: "원본 보기",
     enhanceShowEnhanced: "보정본 보기",
     enhanceNote: "AI로 전송되는 사진에 로컬 대비 강화·샤프닝 보정이 적용됩니다.",
-    vfOriginal: "원본"
+    vfOriginal: "원본",
+    btnLive: "📹 라이브 스캔",
+    liveBlocked: "피클 미니앱에서는 보안상 실시간 카메라가 제한됩니다. 깃허브 독립 앱(`hakmin0509.github.io/k-verify`)에서 열면 라이브 스캔이 작동합니다. 지금은 아래 사진 촬영·업로드 버튼으로 스캔해 주세요.",
+    liveOpenGithub: "깃허브 앱 열기 ↗",
+    liveStarting: "카메라 준비 중…",
+    liveAuto: "자동 스캔",
+    liveShoot: "📸 지금 스캔",
+    liveClose: "✕ 닫기",
+    liveScanning: "AI 판독 중…",
+    liveStabMoving: "움직임 감지 중 · 잠시 멈춰 주세요",
+    liveStabHolding: "동작 안정화 중… {sec}초",
+    liveStabLocked: "안정화 완료 · 자동 스캔",
+    liveStabIqaFail: "화질 부족({status}) · 가까이서 흔들림 없이 잡아 주세요",
+    liveStabCooldown: "스캔 완료 · 물건을 바꾸면 다음 스캔",
+    liveStabOff: "자동 스캔 꺼짐 · 지금 스캔 버튼으로 촬영",
+    liveStabBusy: "AI 판독 중…",
+    hudWaitingName: "물건을 찾는 중…",
+    hudWaitingCat: "한국 시세 · AI 정품 체크",
+    orig_good: "양호", orig_check: "확인", orig_risk: "위험",
+    pin_logo: "로고·폰트", pin_engrave: "각인·스케일", pin_stitch: "바느질", pin_hardware: "하드웨어", pin_tag: "택·박스",
+    retailTitle: "신제품 정가 (Retail Price)",
+    retailShort: "신제품 정가",
+    priceDisc: "신제품 대비 {pct}",
+    priceSourceLabel: "시세 출처: {src}",
+    sourcesTitle: "참고 출처",
+    searchToggle: "🌐 실시간 시세 검색 (Google Search)",
+    searchNote: "Gemini가 네이버 쇼핑·크림(KREAM)·번개장터에서 신제품 정가와 중고 시세를 검색합니다. 검색이 불가하면 일반 모드로 자동 재시도합니다."
   },
   ja: {
     docTitle: "K-Verify · 韓国 正規品・相場スキャナー",
@@ -790,7 +1031,7 @@ var I18N = {
     vsub_good: "低リスク・現物確認は必須", vsub_check: "購入前に要確認", vsub_risk: "証明なしの購入は避けて",
     ck_logo: "ロゴ・フォント", ck_stitch: "ステッチ・縁", ck_engrave: "刻印・シリアル", ck_hardware: "金具・ジッパー", ck_tag: "タグ・パッケージ",
     st_good: "良好", st_warn: "要確認", st_unknown: "判断不可",
-    priceTitle: "韓国の中古平均相場",
+    priceTitle: "韓国中古相場 (Resale Avg)",
     priceRange: "一般的な価格帯 {low} – {high}",
     fxNote: "参考為替 · 2026.12.21 · ₩1,340/USD · ₩828/JPY100 · ₩200/CNY",
     askTitle: "販売者の提示価格 (KRW)",
@@ -829,7 +1070,33 @@ var I18N = {
     enhanceShowOriginal: "原本を見る",
     enhanceShowEnhanced: "補正版を見る",
     enhanceNote: "AIに送る写真へローカルコントラストとシャープニング補正を適用します。",
-    vfOriginal: "原本"
+    vfOriginal: "原本",
+    btnLive: "📹 ライブスキャン",
+    liveBlocked: "Pickleミニアプリ内ではセキュリティ上、リアルタイムカメラが制限されます。GitHubの独立アプリ（hakmin0509.github.io/k-verify）で開くとライブスキャンが動作します。今は下の写真撮影・アップロードボタンでスキャンしてください。",
+    liveOpenGithub: "GitHubアプリを開く ↗",
+    liveStarting: "カメラ準備中…",
+    liveAuto: "自動スキャン",
+    liveShoot: "📸 今すぐスキャン",
+    liveClose: "✕ 閉じる",
+    liveScanning: "AI判定中…",
+    liveStabMoving: "動きを検知中・少し止めてください",
+    liveStabHolding: "安定化中… {sec}秒",
+    liveStabLocked: "安定・自動スキャン",
+    liveStabIqaFail: "画質不足（{status}）・近づけて固定してください",
+    liveStabCooldown: "スキャン完了・商品を変えると次をスキャン",
+    liveStabOff: "自動スキャンOFF・今すぐスキャンで撮影",
+    liveStabBusy: "AI判定中…",
+    hudWaitingName: "商品をスキャン中…",
+    hudWaitingCat: "韓国相場・AI真贋チェック",
+    orig_good: "良好", orig_check: "要確認", orig_risk: "危険",
+    pin_logo: "ロゴ・フォント", pin_engrave: "刻印・目盛り", pin_stitch: "ステッチ", pin_hardware: "金具", pin_tag: "タグ・箱",
+    retailTitle: "定価（新品）",
+    retailShort: "定価",
+    priceDisc: "定価比 {pct}",
+    priceSourceLabel: "価格出典: {src}",
+    sourcesTitle: "参考出典",
+    searchToggle: "🌐 リアルタイム相場検索 (Google Search)",
+    searchNote: "GeminiがNaverショッピング・KREAM・Bunjangで新品定価と中古相場を検索します。検索できない場合は通常モードで自動再試行します。"
   },
   zh: {
     docTitle: "K-Verify · 韩国正品·行情扫描器",
@@ -873,7 +1140,7 @@ var I18N = {
     vsub_good: "风险低 · 仍建议当面确认", vsub_check: "购买前需确认", vsub_risk: "无凭证勿购买",
     ck_logo: "标志·字体", ck_stitch: "缝线·边缘", ck_engrave: "刻字·序列号", ck_hardware: "五金·拉链", ck_tag: "吊牌·包装",
     st_good: "正常", st_warn: "需确认", st_unknown: "无法判断",
-    priceTitle: "韩国二手平均行情",
+    priceTitle: "韩国二手行情 (Resale Avg)",
     priceRange: "常见成交区间 {low} – {high}",
     fxNote: "参考汇率 · 2026.12.21 · ₩1,340/USD · ₩828/JPY100 · ₩200/CNY",
     askTitle: "卖家报价 (KRW)",
@@ -912,7 +1179,33 @@ var I18N = {
     enhanceShowOriginal: "查看原图",
     enhanceShowEnhanced: "查看增强版",
     enhanceNote: "对发送给 AI 的照片应用局部对比度与锐化增强。",
-    vfOriginal: "原图"
+    vfOriginal: "原图",
+    btnLive: "📹 实时扫描",
+    liveBlocked: "在 Pickle 小程序内，出于安全考虑实时摄像头受限。打开 GitHub 独立应用（hakmin0509.github.io/k-verify）即可使用实时扫描。现在请使用下方的拍照 / 上传照片按钮进行扫描。",
+    liveOpenGithub: "打开 GitHub 应用 ↗",
+    liveStarting: "正在启动摄像头…",
+    liveAuto: "自动扫描",
+    liveShoot: "📸 立即扫描",
+    liveClose: "✕ 关闭",
+    liveScanning: "AI 正在判定…",
+    liveStabMoving: "检测到移动 · 请保持静止",
+    liveStabHolding: "稳定中… {sec}秒",
+    liveStabLocked: "已稳定 · 自动扫描",
+    liveStabIqaFail: "画质不足（{status}）· 请靠近并保持稳定",
+    liveStabCooldown: "扫描完成 · 更换物品后可再次扫描",
+    liveStabOff: "自动扫描关闭 · 请点击立即扫描",
+    liveStabBusy: "AI 正在判定…",
+    hudWaitingName: "正在寻找商品…",
+    hudWaitingCat: "韩国行情 · AI 正品检查",
+    orig_good: "正常", orig_check: "需确认", orig_risk: "风险",
+    pin_logo: "标志·字体", pin_engrave: "刻字 / 刻度", pin_stitch: "缝线", pin_hardware: "五金", pin_tag: "吊牌·盒",
+    retailTitle: "新品零售价 (Retail Price)",
+    retailShort: "零售价",
+    priceDisc: "较零售价 {pct}",
+    priceSourceLabel: "价格来源：{src}",
+    sourcesTitle: "参考来源",
+    searchToggle: "🌐 实时行情搜索 (Google Search)",
+    searchNote: "Gemini 会在 Naver 购物、KREAM 和 Bunjang 上搜索新品零售价与二手行情。搜索不可用时自动切换普通模式重试。"
   }
 };
 
@@ -922,14 +1215,14 @@ var GEMINI_MODEL = 'gemini-3.5-flash-lite';
 var OPENAI_MODEL = 'gpt-6.3-astra';
 var CK_ORDER = ['logo','stitch','engrave','hardware','tag'];
 var CK_EN = { logo:'Logo & Font', stitch:'Stitching & Edge', engrave:'Engraving & Serial', hardware:'Hardware & Zipper', tag:'Tag & Packaging' };
-var LS = { lang:'kverify_lang', provider:'kverify_provider', gemini:'kverify_gemini_key', openai:'kverify_openai_key', enhance:'kverify_enhance' };
+var LS = { lang:'kverify_lang', provider:'kverify_provider', gemini:'kverify_gemini_key', openai:'kverify_openai_key', enhance:'kverify_enhance', liveAuto:'kverify_live_auto', search:'kverify_search' };
 
 /* ======================= sample data ======================= */
 var SAMPLES = {
   watch: {
     no: '01',
     score: 68, verdict: 'check',
-    price: { avg: 1250000, low: 980000, high: 1550000 },
+    price: { avg: 1250000, low: 980000, high: 1550000, retail: 3200000 }, asking: 1650000,
     statuses: { logo:'warn', stitch:'good', engrave:'warn', hardware:'unknown', tag:'unknown' },
     L: {
       en: {
@@ -973,7 +1266,7 @@ var SAMPLES = {
   bag: {
     no: '02',
     score: 88, verdict: 'good',
-    price: { avg: 2850000, low: 2400000, high: 3300000 },
+    price: { avg: 2850000, low: 2400000, high: 3300000, retail: 4900000 }, asking: 2550000,
     statuses: { logo:'good', stitch:'good', engrave:'good', hardware:'good', tag:'warn' },
     L: {
       en: {
@@ -1017,7 +1310,7 @@ var SAMPLES = {
   sneakers: {
     no: '03',
     score: 34, verdict: 'risk',
-    price: { avg: 420000, low: 350000, high: 520000 },
+    price: { avg: 420000, low: 350000, high: 520000, retail: 790000 }, asking: 390000,
     statuses: { logo:'warn', stitch:'warn', engrave:'unknown', hardware:'warn', tag:'warn' },
     L: {
       en: {
@@ -1083,7 +1376,8 @@ var state = {
   notice: null,         // {key, vars}
   busy: false,
   enhance: true,        // ✨ 각인·로고 선명화 보정 (기본 ON)
-  showOriginal: false   // 뷰파인더 원본 vs 보정본 비교
+  showOriginal: false,  // 뷰파인더 원본 vs 보정본 비교
+  search: true          // 🌐 Gemini Google Search 실시간 시세 검색 (기본 ON)
 };
 
 function t(key, vars){
@@ -1140,6 +1434,11 @@ function applyI18n(){
   updateEnhanceUI();
   // scan mini checklist
   if (!$('scanCard').hidden) buildScanCk();
+  // v3: live fallback banner + HUD overlay
+  if (!$('liveNotice').hidden) $('liveNoticeText').textContent = t('liveBlocked');
+  updateSearchUI();
+  renderHud();
+  updateLiveUI();
 }
 
 function setLang(l){
@@ -1192,6 +1491,19 @@ function clearKeys(){
   $('keyGemini').value = ''; $('keyOpenai').value = '';
   lsSet(LS.gemini, null); lsSet(LS.openai, null);
   updateChip(); updateChipText();
+}
+
+/* 🌐 Gemini Google Search 실시간 시세 검색 토글 (기본 ON) */
+function updateSearchUI(){
+  var sw = $('searchSwitch');
+  if (!sw) return;
+  sw.setAttribute('aria-checked', state.search ? 'true' : 'false');
+  $('searchState').textContent = state.search ? 'ON' : 'OFF';
+}
+function toggleSearch(){
+  state.search = !state.search;
+  lsSet(LS.search, state.search ? '1' : '0');
+  updateSearchUI();
 }
 
 /* ======================= viewfinder ======================= */
@@ -1450,16 +1762,20 @@ function onFile(e){
   var f = e.target.files && e.target.files[0];
   if (!f) return;
   if (!/^image\//.test(f.type || '')) { showNotice('fileNotImage'); e.target.value = ''; return; }
+  hideLiveNotice();
   var reader = new FileReader();
   reader.onload = function(){
+    state.result = null;
     state.selection = { kind: 'photo', dataUrl: String(reader.result), name: f.name || 'photo', enhancedDataUrl: null, iqa: null };
     state.showOriginal = false;
     showPhotoPreview(state.selection.dataUrl);
     renderIQA(null);
     updateEnhanceUI();
     hideNotice();
+    setView('empty');
     $('btnScan').disabled = false;
     processPhoto(state.selection);
+    renderHud();
   };
   reader.onerror = function(){ showNotice('fileNotImage'); };
   reader.readAsDataURL(f);
@@ -1501,8 +1817,10 @@ var SCAN_MS = 2400;
 
 function selectSample(key){
   if (!SAMPLES[key]) return;
+  hideLiveNotice();
   photoToken++;
   state.showOriginal = false;
+  state.result = null;
   state.selection = { kind: 'sample', key: key };
   showSampleArt(key);
   renderIQA(null);
@@ -1525,6 +1843,8 @@ function runScan(){
   $('btnScan').disabled = true;
   $('btnScanLabel').textContent = t('btnScanning');
   buildScanCk();
+  renderHud();
+  updateLiveUI();
   $('scanPct').textContent = '0%';
   $('scanFill').style.width = '0%';
   $('scanStep').textContent = t('step0');
@@ -1602,7 +1922,8 @@ function finishScan(token, failed, err){
     else showNotice('noticeApiError', { msg: (err && err.detail) ? String(err.detail).slice(0, 80) : 'error' });
   }
   renderResult(false);
-  if (window.matchMedia && window.matchMedia('(max-width: 959px)').matches) {
+  updateLiveUI();
+  if (!LIVE.active && window.matchMedia && window.matchMedia('(max-width: 959px)').matches) {
     setTimeout(function(){
       try { $('resCard').scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch(e){}
     }, 80);
@@ -1672,7 +1993,7 @@ function renderResult(keepAsk){
     box.appendChild(row);
   });
 
-  // price
+  // price (Resale Avg + Retail Price + discount vs retail)
   var p = d.price;
   if (p && p.avg) {
     $('priceKrw').textContent = fmtKRW(p.avg);
@@ -1680,14 +2001,58 @@ function renderResult(keepAsk){
     $('fxUsd').textContent = '$' + fmtNum(p.avg / FX.usd);
     $('fxJpy').textContent = '¥' + fmtNum(p.avg / FX.jpy);
     $('fxCny').textContent = 'CN¥' + fmtNum(p.avg / FX.cny);
+    var retail = p.retail && p.retail > 0 ? Math.round(p.retail) : 0;
+    if (retail) {
+      $('priceRetail').textContent = fmtKRW(retail);
+      $('retailRow').hidden = false;
+      var pct = Math.round((p.avg - retail) / retail * 100);
+      var discEl = $('priceDisc');
+      discEl.hidden = false;
+      discEl.textContent = t('priceDisc', { pct: (pct > 0 ? '+' : '') + pct + '%' });
+      discEl.setAttribute('data-tone', pct <= 0 ? 'good' : 'warn');
+    } else {
+      $('retailRow').hidden = true;
+      $('priceDisc').hidden = true;
+    }
+    if (p.source) {
+      $('priceSrc').textContent = t('priceSourceLabel', { src: p.source });
+      $('priceSrc').hidden = false;
+    } else {
+      $('priceSrc').textContent = '';
+      $('priceSrc').hidden = true;
+    }
   } else {
     $('priceKrw').textContent = '—';
     $('priceRange').textContent = '';
     $('fxUsd').textContent = '—';
     $('fxJpy').textContent = '—';
     $('fxCny').textContent = '—';
+    $('retailRow').hidden = true;
+    $('priceDisc').hidden = true;
+    $('priceSrc').textContent = '';
+    $('priceSrc').hidden = true;
   }
   $('fxNote').textContent = t('fxNote');
+
+  // Google Search grounding source links (shown small at the bottom of the result card)
+  var gbox = $('groundingBox');
+  var glist = $('groundingList');
+  glist.textContent = '';
+  var gs = d.grounding || [];
+  if (gs.length) {
+    gbox.hidden = false;
+    for (var gi = 0; gi < gs.length; gi++) {
+      var a = document.createElement('a');
+      a.className = 'g-link';
+      a.href = gs[gi].uri;
+      a.target = '_blank';
+      a.rel = 'noopener';
+      a.textContent = gs[gi].title || gs[gi].uri;
+      glist.appendChild(a);
+    }
+  } else {
+    gbox.hidden = true;
+  }
   $('discText').textContent = t('disclaimer');
   $('askInput').placeholder = t('askPh');
 
@@ -1697,6 +2062,8 @@ function renderResult(keepAsk){
   }
   setView('result');
   updateAsk();
+  renderHud();
+  updateLiveUI();
 }
 
 function updateAsk(){
@@ -1747,11 +2114,13 @@ function onAskInput(){
   el.value = digits ? Number(digits).toLocaleString('en-US') : '';
   $('askField').classList.toggle('has-val', !!digits);
   updateAsk();
+  renderHud();
 }
 function clearAsk(){
   $('askInput').value = '';
   $('askField').classList.remove('has-val');
   updateAsk();
+  renderHud();
   $('askInput').focus();
 }
 
@@ -1797,18 +2166,24 @@ function parseJsonLoose(text){
   throw apiErr('parse', 'invalid JSON');
 }
 
-function buildPrompt(lang){
+function buildPrompt(lang, useSearch){
   var langName = { en: 'English', ko: 'Korean (한국어)', ja: 'Japanese (日本語)', zh: 'Simplified Chinese (简体中文)' }[lang] || 'English';
-  return [
+  var shape = '{"item_name":string,"category":string,"score":integer 0-100,"verdict":"good"|"check"|"risk","summary":string,"checkpoints":{"logo":{"status":"good"|"warn"|"unknown","note":string},"stitch":{"status":"good"|"warn"|"unknown","note":string},"engrave":{"status":"good"|"warn"|"unknown","note":string},"hardware":{"status":"good"|"warn"|"unknown","note":string},"tag":{"status":"good"|"warn"|"unknown","note":string}},"price":{"retailKrw":integer|null,"marketAvgKrw":integer|null,"lowKrw":integer|null,"highKrw":integer|null,"priceSource":string}|null}';
+  var lines = [
     'You are K-Verify, an authenticity pre-check and Korea used-market price assistant for foreign shoppers in Korea.',
-    'Look at the item photo and return ONLY a JSON object (no markdown) with this exact shape:',
-    '{"item_name":string,"category":string,"score":integer 0-100,"verdict":"good"|"check"|"risk","summary":string,"checkpoints":{"logo":{"status":"good"|"warn"|"unknown","note":string},"stitch":{"status":"good"|"warn"|"unknown","note":string},"engrave":{"status":"good"|"warn"|"unknown","note":string},"hardware":{"status":"good"|"warn"|"unknown","note":string},"tag":{"status":"good"|"warn"|"unknown","note":string}},"price":{"avg_krw":integer,"low_krw":integer,"high_krw":integer}|null}',
+    'Look at the item photo and return ONLY a raw JSON object (no markdown, no code fence, no commentary) with this exact shape:',
+    shape,
     'score = likelihood the item is authentic (higher is better). verdict = "good" for 80+, "check" for 55-79, "risk" below 55.',
     'checkpoint keys: logo = Logo & Font, stitch = Stitching & Edge, engrave = Engraving & Serial, hardware = Hardware & Zipper, tag = Tag & Packaging.',
-    'price = realistic second-hand private-sale price range in South Korea for this exact item, in KRW; set price to null if the item cannot be identified or priced.',
-    'Write item_name, category, summary (max 2 sentences) and every note in ' + langName + '. Be concise and practical. Never invent serial numbers or certainty you cannot see.',
-    'This is a first-pass reference check only, not a legally binding appraisal.'
-  ].join('\n');
+    'price = new retail price (retailKrw) and realistic second-hand private-sale price range in South Korea in KRW (marketAvgKrw average, lowKrw, highKrw) for this exact item; priceSource = short summary of where the prices came from; set price to null if the item cannot be identified or priced.'
+  ];
+  if (useSearch) {
+    lines.push('Use Google Search to find live Korean market prices. 한국 네이버 쇼핑·크림(KREAM)·번개장터 등 실제 시세를 검색해 신제품 정가(retailKrw)와 중고 평균가(marketAvgKrw), 출처 요약(priceSource)을 정확히 찾아 반영하라.');
+    lines.push('If an exact retail price for a new item is not sold anymore, give the last known original retail price (retailKrw) or null. Return ONLY the JSON object as plain text — no markdown fences, no extra words.');
+  }
+  lines.push('Write item_name, category, summary (max 2 sentences) and every note in ' + langName + '. Be concise and practical. Never invent serial numbers or certainty you cannot see.');
+  lines.push('This is a first-pass reference check only, not a legally binding appraisal.');
+  return lines.join('\n');
 }
 
 var AI_SCHEMA = {
@@ -1832,12 +2207,24 @@ var AI_SCHEMA = {
     },
     price: {
       type: 'OBJECT',
-      properties: { avg_krw: { type: 'INTEGER' }, low_krw: { type: 'INTEGER' }, high_krw: { type: 'INTEGER' } },
-      required: ['avg_krw', 'low_krw', 'high_krw']
+      properties: {
+        retailKrw: { type: 'INTEGER' },
+        marketAvgKrw: { type: 'INTEGER' },
+        lowKrw: { type: 'INTEGER' },
+        highKrw: { type: 'INTEGER' },
+        priceSource: { type: 'STRING' }
+      },
+      required: ['marketAvgKrw', 'lowKrw', 'highKrw', 'priceSource']
     }
   },
   required: ['item_name', 'category', 'score', 'verdict', 'summary', 'checkpoints', 'price']
 };
+
+function posNum(v){
+  if (v === null || v === undefined || v === '') return null;
+  var n = Number(v);
+  return (isFinite(n) && n > 0) ? Math.round(n) : null;
+}
 
 function normalizeAI(o, lang){
   o = o || {};
@@ -1859,17 +2246,21 @@ function normalizeAI(o, lang){
   var verdict = String(o.verdict || '').toLowerCase();
   if (['good', 'check', 'risk'].indexOf(verdict) < 0) verdict = score >= 80 ? 'good' : (score >= 55 ? 'check' : 'risk');
   var p = o.price || o.prices || null;
+  var topSource = String(o.priceSource || o.price_source || '');
   var price = null;
   if (p && typeof p === 'object') {
-    var avg = Number(p.avg_krw != null ? p.avg_krw : (p.avg != null ? p.avg : p.average));
-    if (isFinite(avg) && avg > 0) {
-      var low = Number(p.low_krw != null ? p.low_krw : p.low);
-      var high = Number(p.high_krw != null ? p.high_krw : p.high);
-      avg = Math.round(avg);
+    var avg = posNum(p.marketAvgKrw != null ? p.marketAvgKrw : (p.market_avg_krw != null ? p.market_avg_krw : (p.avg_krw != null ? p.avg_krw : (p.avg != null ? p.avg : p.average))));
+    if (avg) {
+      var low = posNum(p.lowKrw != null ? p.lowKrw : (p.low_krw != null ? p.low_krw : p.low));
+      var high = posNum(p.highKrw != null ? p.highKrw : (p.high_krw != null ? p.high_krw : p.high));
+      var retail = posNum(p.retailKrw != null ? p.retailKrw : (p.retail_krw != null ? p.retail_krw : p.retail));
+      var src = String(p.priceSource || p.price_source || topSource || '').slice(0, 300);
       price = {
         avg: avg,
-        low: (isFinite(low) && low > 0) ? Math.round(low) : Math.round(avg * 0.85),
-        high: (isFinite(high) && high > 0) ? Math.round(high) : Math.round(avg * 1.15)
+        low: low || Math.round(avg * 0.85),
+        high: high || Math.round(avg * 1.15),
+        retail: retail,
+        source: src
       };
     }
   }
@@ -1878,45 +2269,79 @@ function normalizeAI(o, lang){
     cat: String(o.category || '').slice(0, 80) || '—',
     score: score, verdict: verdict,
     summary: String(o.summary || '').slice(0, 700),
-    checks: checks, price: price, lang: lang
+    checks: checks, price: price, lang: lang, grounding: []
   };
+}
+
+function extractGrounding(gjson){
+  var out = [];
+  try {
+    var cand = (gjson && gjson.candidates && gjson.candidates[0]) || {};
+    var gm = cand.groundingMetadata || (gjson && gjson.groundingMetadata) || {};
+    var chunks = gm.groundingChunks || [];
+    var seen = {};
+    for (var i = 0; i < chunks.length; i++) {
+      var web = chunks[i] && chunks[i].web;
+      if (!web || !web.uri || seen[web.uri]) continue;
+      seen[web.uri] = true;
+      var title = String(web.title || '').trim();
+      if (!title) { try { title = new URL(web.uri).hostname; } catch (e) { title = web.uri; } }
+      out.push({ title: title.slice(0, 80), uri: String(web.uri) });
+      if (out.length >= 5) break;
+    }
+  } catch (e) {}
+  return out;
 }
 
 async function callVisionAPI(provider, key, dataUrl, lang){
   var b64 = await toJpegBase64(dataUrl);
-  var prompt = buildPrompt(lang);
   var ctrl = new AbortController();
   var timer = setTimeout(function(){ ctrl.abort(); }, 45000);
   try {
     var res;
     if (provider === 'gemini') {
       var url = 'https://generativelanguage.googleapis.com/v1beta/models/' + GEMINI_MODEL + ':generateContent?key=' + encodeURIComponent(key);
-      res = await fetch(url, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        signal: ctrl.signal,
-        body: JSON.stringify({
+      // 🌐 Google Search 그라운딩: responseMimeType/responseSchema와 함께 쓸 수 없으므로
+      // 검색 모드에서는 스키마 없이 프롬프트로만 순수 JSON을 요구하고, 400 오류 시 일반 모드로 자동 재시도한다.
+      var attempts = state.search ? [true, false] : [false];
+      for (var a = 0; a < attempts.length; a++) {
+        var trySearch = attempts[a];
+        var payload = {
           contents: [{
             role: 'user',
             parts: [
-              { text: prompt },
+              { text: buildPrompt(lang, trySearch) },
               { inlineData: { mimeType: 'image/jpeg', data: b64 } }
             ]
           }],
-          generationConfig: { temperature: 0.2, responseMimeType: 'application/json', responseSchema: AI_SCHEMA }
-        })
-      });
-      if (!res.ok) {
-        var gj = null; try { gj = await res.json(); } catch(e){}
-        var gm = (gj && gj.error && gj.error.message) ? gj.error.message : ('HTTP ' + res.status);
-        throw apiErr('http', res.status + ' · ' + String(gm).slice(0, 70));
+          generationConfig: trySearch
+            ? { temperature: 0.2 }
+            : { temperature: 0.2, responseMimeType: 'application/json', responseSchema: AI_SCHEMA }
+        };
+        if (trySearch) payload.tools = [{ google_search: {} }];
+        res = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          signal: ctrl.signal,
+          body: JSON.stringify(payload)
+        });
+        if (!res.ok) {
+          var gj = null; try { gj = await res.json(); } catch (e) {}
+          var gm = (gj && gj.error && gj.error.message) ? gj.error.message : ('HTTP ' + res.status);
+          if (trySearch && res.status === 400 && a < attempts.length - 1) continue;  // 400 → 검색 없이 일반 모드로 안전 폴백
+          throw apiErr('http', res.status + ' · ' + String(gm).slice(0, 70));
+        }
+        var gjson = await res.json();
+        var cand = (gjson.candidates || [])[0] || {};
+        var parts = (cand.content && cand.content.parts) || [];
+        var gtext = parts.map(function(x){ return x.text || ''; }).join('');
+        var gdata = normalizeAI(parseJsonLoose(gtext), lang);
+        gdata.grounding = extractGrounding(gjson);
+        gdata.searchUsed = trySearch;
+        return gdata;
       }
-      var gjson = await res.json();
-      var cand = (gjson.candidates || [])[0] || {};
-      var parts = (cand.content && cand.content.parts) || [];
-      var gtext = parts.map(function(x){ return x.text || ''; }).join('');
-      return normalizeAI(parseJsonLoose(gtext), lang);
     } else {
+      var prompt = buildPrompt(lang, false);
       res = await fetch('https://api.openai.com/v1/chat/completions', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + key },
@@ -1934,7 +2359,7 @@ async function callVisionAPI(provider, key, dataUrl, lang){
         })
       });
       if (!res.ok) {
-        var oj = null; try { oj = await res.json(); } catch(e){}
+        var oj = null; try { oj = await res.json(); } catch (e) {}
         var om = (oj && oj.error && oj.error.message) ? oj.error.message : ('HTTP ' + res.status);
         throw apiErr('http', res.status + ' · ' + String(om).slice(0, 70));
       }
@@ -1949,6 +2374,468 @@ async function callVisionAPI(provider, key, dataUrl, lang){
   } finally {
     clearTimeout(timer);
   }
+}
+
+/* ======================= v3: HUD overlay + live camera + motion stabilization ======================= */
+var HUD_PIN_KEYS = ['logo', 'engrave', 'stitch'];
+var HUD_PIN_ICON = { good: '✓', warn: '!', unknown: '?', pulse: '…' };
+
+function hudMarkup(){
+  return '<div class="hud">' +
+      '<div class="hud-bar">' +
+        '<span class="hud-brand"><span class="hud-rec">●</span> K-Verify · Market scan</span>' +
+        '<span class="hud-badge" data-hud="badge" data-state="scanning">SCANNING</span>' +
+      '</div>' +
+      '<div class="hud-card">' +
+        '<div class="hud-name" data-hud="name"></div>' +
+        '<div class="hud-cat" data-hud="cat"></div>' +
+        '<div class="hud-cells">' +
+          '<div class="hud-cell"><span class="hud-k">ASKING</span><span class="hud-v" data-hud="asking">?</span></div>' +
+          '<div class="hud-cell"><span class="hud-k">ORIGINAL</span><span class="hud-v" data-hud="original">?</span></div>' +
+          '<div class="hud-cell"><span class="hud-k">CONDITION</span><span class="hud-v" data-hud="condition">?</span></div>' +
+          '<div class="hud-cell"><span class="hud-k">RESALE</span><span class="hud-v" data-hud="resale">?</span></div>' +
+        '</div>' +
+        '<div class="hud-retail" data-hud="retailRow" hidden><span class="hud-retail-k" data-i18n="retailShort">RETAIL</span> <span class="hud-retail-v" data-hud="retail">?</span> <span class="hud-disc" data-hud="disc"></span></div>' +
+      '</div>' +
+    '</div>' +
+    '<div class="hud-pins" data-hud="pins"></div>';
+}
+
+function initHud(){
+  $('vfHud').innerHTML = hudMarkup();
+  $('liveHud').innerHTML = hudMarkup();
+}
+
+function fmtCompactKRW(n){
+  n = Math.round(Number(n) || 0);
+  if (n >= 1000000) {
+    var m = n / 1000000;
+    return '₩' + (m >= 100 ? m.toFixed(0) : String(Math.round(m * 100) / 100)) + 'M';
+  }
+  if (n >= 1000) return '₩' + Math.round(n / 1000) + 'K';
+  return '₩' + n;
+}
+
+function currentAsking(){
+  var raw = String(($('askInput') && $('askInput').value) || '').replace(/[^\d]/g, '');
+  if (raw) { var n = parseInt(raw, 10); if (n > 0) return n; }
+  if (state.result && state.result.type === 'sample' && SAMPLES[state.result.key]) return SAMPLES[state.result.key].asking || null;
+  return null;
+}
+
+function hudBadgeState(hasData){
+  if (state.busy) return 'scanning';
+  if (hasData) return 'match';
+  if (LIVE.active && LIVE.locked && !LIVE.iqaFail) return 'locked';
+  return 'scanning';
+}
+
+function setHudTone(el, tone){
+  if (tone) el.setAttribute('data-tone', tone);
+  else el.removeAttribute('data-tone');
+}
+
+function buildPinEls(container, pins){
+  container.textContent = '';
+  for (var i = 0; i < pins.length; i++) {
+    var p = pins[i];
+    var el = document.createElement('div');
+    el.className = 'pin p' + (i + 1);
+    el.setAttribute('data-key', p.key);
+    el.setAttribute('data-status', p.status);
+    var lab = document.createElement('span'); lab.className = 'pin-label';
+    var tx = document.createElement('span'); tx.className = 'pin-txt'; tx.textContent = p.label;
+    var ic = document.createElement('span'); ic.className = 'pin-ic'; ic.textContent = p.icon;
+    lab.appendChild(tx); lab.appendChild(document.createTextNode(' ')); lab.appendChild(ic);
+    var line = document.createElement('span'); line.className = 'pin-line';
+    var dot = document.createElement('span'); dot.className = 'pin-dot';
+    el.appendChild(lab); el.appendChild(line); el.appendChild(dot);
+    container.appendChild(el);
+  }
+}
+
+function hudModel(d){
+  var busy = !!state.busy;
+  var bState = hudBadgeState(!!d);
+  var bText = bState === 'match' ? '1 MATCH' : (bState === 'locked' ? 'LOCKED' : 'SCANNING');
+  var name, cat, asking, original, origTone, cond, condTone, resale;
+  var retail = '?', disc = '', discTone = '', showRetail = false;
+  if (d) {
+    name = d.name;
+    cat = d.cat;
+    var ask = currentAsking();
+    asking = ask ? fmtCompactKRW(ask) : '?';
+    original = t('orig_' + d.verdict);
+    origTone = d.verdict === 'good' ? 'good' : (d.verdict === 'risk' ? 'risk' : 'warn');
+    var good = 0;
+    for (var i = 0; i < CK_ORDER.length; i++) {
+      var ck = d.checks && d.checks[CK_ORDER[i]];
+      if (ck && ck.status === 'good') good++;
+    }
+    cond = good + '/' + CK_ORDER.length;
+    condTone = good >= 4 ? 'good' : (good >= 2 ? 'warn' : 'risk');
+    resale = (d.price && d.price.avg) ? fmtCompactKRW(d.price.avg) : '?';
+    if (d.price && d.price.avg && d.price.retail) {
+      retail = fmtCompactKRW(d.price.retail);
+      var pct = Math.round((d.price.avg - d.price.retail) / d.price.retail * 100);
+      disc = (pct > 0 ? '+' : '') + pct + '%';
+      discTone = pct <= 0 ? 'good' : 'warn';
+      showRetail = true;
+    }
+  } else {
+    name = t('hudWaitingName');
+    cat = t('hudWaitingCat');
+    asking = '?'; original = '?'; origTone = '';
+    cond = '?'; condTone = '';
+    resale = '?';
+  }
+  var pins = [];
+  for (var k = 0; k < HUD_PIN_KEYS.length; k++) {
+    var key = HUD_PIN_KEYS[k];
+    var st = 'pulse';
+    if (d) {
+      var pc = d.checks && d.checks[key];
+      st = (pc && pc.status) ? pc.status : 'unknown';
+    }
+    pins.push({ key: key, label: t('pin_' + key), status: st, icon: HUD_PIN_ICON[st] || '?' });
+  }
+  return { badgeState: bState, badgeText: bText, name: name, cat: cat, asking: asking,
+           original: original, origTone: origTone, cond: cond, condTone: condTone, resale: resale,
+           retail: retail, disc: disc, discTone: discTone, showRetail: showRetail, pins: pins };
+}
+
+function renderHud(){
+  var sel = state.selection;
+  var vf = $('vfHud');
+  if (!vf) return;
+  vf.hidden = !sel;
+  var tagEl = $('vfTag');
+  if (tagEl) tagEl.hidden = !!sel;  // HUD 카드가 떴을 때는 하단 태그가 핀과 겪치므로 숨김
+  var busy = !!state.busy;
+  var dBase = (!busy && state.result) ? currentData() : null;
+  var liveSearching = LIVE.active && LIVE.armed && !busy;
+  var mBase = hudModel(dBase);
+  var mWait = hudModel(null);
+
+  var roots = document.querySelectorAll('.hud-root');
+  for (var r = 0; r < roots.length; r++) {
+    var root = roots[r];
+    // In live mode after a match, once the item moves again (re-armed) the live HUD goes back
+    // to searching (SCANNING / LOCKED) until the next capture arrives.
+    var m = (root.id === 'liveHud' && liveSearching) ? mWait : mBase;
+    var badge = root.querySelector('[data-hud="badge"]');
+    if (badge) { badge.textContent = m.badgeText; badge.setAttribute('data-state', m.badgeState); }
+    var nEl = root.querySelector('[data-hud="name"]');
+    if (nEl) nEl.textContent = m.name;
+    var cEl = root.querySelector('[data-hud="cat"]');
+    if (cEl) cEl.textContent = m.cat;
+    var aEl = root.querySelector('[data-hud="asking"]');
+    if (aEl) { aEl.textContent = m.asking; aEl.removeAttribute('data-tone'); }
+    var oEl = root.querySelector('[data-hud="original"]');
+    if (oEl) { oEl.textContent = m.original; setHudTone(oEl, m.origTone); }
+    var coEl = root.querySelector('[data-hud="condition"]');
+    if (coEl) { coEl.textContent = m.cond; setHudTone(coEl, m.condTone); }
+    var reEl = root.querySelector('[data-hud="resale"]');
+    if (reEl) { reEl.textContent = m.resale; reEl.removeAttribute('data-tone'); }
+    var rr = root.querySelector('[data-hud="retailRow"]');
+    if (rr) rr.hidden = !m.showRetail;
+    var rtEl = root.querySelector('[data-hud="retail"]');
+    if (rtEl) rtEl.textContent = m.retail;
+    var dEl = root.querySelector('[data-hud="disc"]');
+    if (dEl) {
+      dEl.textContent = m.disc;
+      if (m.discTone) dEl.setAttribute('data-tone', m.discTone); else dEl.removeAttribute('data-tone');
+    }
+    var pEl = root.querySelector('[data-hud="pins"]');
+    if (pEl) buildPinEls(pEl, m.pins);
+  }
+}
+
+function hideLiveNotice(){ $('liveNotice').hidden = true; }
+function showLiveFallback(){
+  $('liveNoticeText').textContent = t('liveBlocked');
+  $('liveNoticeLink').textContent = t('liveOpenGithub');
+  $('liveNotice').hidden = false;
+}
+
+function nowMs(){ return (window.performance && performance.now) ? performance.now() : Date.now(); }
+
+var LIVE = {
+  active: false,
+  stream: null,
+  timer: null,
+  prev: null,
+  diff: 0,
+  stableSince: 0,
+  locked: false,
+  iqaFail: false,
+  auto: true,
+  armed: true,
+  moved: false,
+  cooldownUntil: 0,
+  lastIqa: null,
+  lastIqaAt: 0
+};
+var LIVE_TICK_MS = 250;
+var LIVE_STABLE_MS = 1500;
+var LIVE_STABLE_DIFF = 2.2;
+var LIVE_MOVE_DIFF = 5.0;
+var LIVE_COOLDOWN_MS = 3000;
+var LIVE_W = 64, LIVE_H = 48;
+var liveDiffCanvas = null;
+
+function grabLiveCanvas(maxSize){
+  var v = $('liveVideo');
+  var w = v ? (v.videoWidth || 0) : 0;
+  var h = v ? (v.videoHeight || 0) : 0;
+  if (!w || !h) return null;
+  var sc = Math.min(1, (maxSize || 1200) / Math.max(w, h));
+  var c = document.createElement('canvas');
+  c.width = Math.max(1, Math.round(w * sc));
+  c.height = Math.max(1, Math.round(h * sc));
+  c.getContext('2d').drawImage(v, 0, 0, c.width, c.height);
+  return c;
+}
+
+function captureLiveFrame(){
+  var c = grabLiveCanvas(1200);
+  return c ? c.toDataURL('image/jpeg', 0.92) : null;
+}
+
+function sampleLiveGray(){
+  var v = $('liveVideo');
+  if (!v || !v.videoWidth) return null;
+  if (!liveDiffCanvas) {
+    liveDiffCanvas = document.createElement('canvas');
+    liveDiffCanvas.width = LIVE_W;
+    liveDiffCanvas.height = LIVE_H;
+  }
+  var ctx = liveDiffCanvas.getContext('2d', { willReadFrequently: true });
+  ctx.drawImage(v, 0, 0, LIVE_W, LIVE_H);
+  var data = ctx.getImageData(0, 0, LIVE_W, LIVE_H).data;
+  var n = LIVE_W * LIVE_H;
+  var g = new Float32Array(n);
+  for (var i = 0, p = 0; i < n; i++, p += 4) {
+    g[i] = 0.299 * data[p] + 0.587 * data[p + 1] + 0.114 * data[p + 2];
+  }
+  return g;
+}
+
+function frameDiff(a, b){
+  if (!a || !b || a.length !== b.length) return 0;
+  var s = 0;
+  for (var i = 0; i < a.length; i++) s += Math.abs(a[i] - b[i]);
+  return s / a.length;
+}
+
+function setLiveLocked(v){
+  if (LIVE.locked === v) return;
+  LIVE.locked = v;
+  renderHud();
+}
+
+function flashLive(){
+  var f = $('liveFlash');
+  if (!f) return;
+  f.classList.remove('go');
+  void f.offsetWidth;
+  f.classList.add('go');
+}
+
+function liveTick(){
+  if (!LIVE.active) return;
+  var now = nowMs();
+  var cur = sampleLiveGray();
+  if (!cur) return;
+  if (!LIVE.prev) { LIVE.prev = cur; return; }
+  var diff = frameDiff(LIVE.prev, cur);
+  LIVE.prev = cur;
+  LIVE.diff = diff;
+
+  if (!state.busy && diff > LIVE_MOVE_DIFF) LIVE.moved = true;
+  if (!LIVE.armed && LIVE.moved && now >= LIVE.cooldownUntil) {
+    LIVE.armed = true;
+    LIVE.moved = false;
+    renderHud();
+  }
+
+  if (state.busy) {
+    LIVE.stableSince = 0;
+    LIVE.iqaFail = false;
+    setLiveLocked(false);
+    updateLiveUI();
+    return;
+  }
+
+  if (diff > LIVE_STABLE_DIFF) {
+    LIVE.stableSince = 0;
+    LIVE.iqaFail = false;
+    setLiveLocked(false);
+    updateLiveUI();
+    return;
+  }
+
+  if (!LIVE.stableSince) LIVE.stableSince = now;
+  var held = now - LIVE.stableSince;
+  if (held < LIVE_STABLE_MS) {
+    LIVE.iqaFail = false;
+    setLiveLocked(false);
+    updateLiveUI();
+    return;
+  }
+
+  if (now - LIVE.lastIqaAt >= 500 || !LIVE.lastIqa) {
+    var snap = grabLiveCanvas(1280);
+    LIVE.lastIqa = snap ? analyzeImage(snap) : null;
+    LIVE.lastIqaAt = now;
+  }
+  var iqa = LIVE.lastIqa;
+  if (!iqa || iqa.status !== 'sharp') {
+    LIVE.iqaFail = true;
+    setLiveLocked(false);
+    updateLiveUI();
+    return;
+  }
+
+  LIVE.iqaFail = false;
+  setLiveLocked(true);
+  if (LIVE.auto && LIVE.armed && now >= LIVE.cooldownUntil && !state.busy) {
+    updateLiveUI();
+    liveCaptureAndScan(true);
+    return;
+  }
+  updateLiveUI();
+}
+
+async function liveCaptureAndScan(auto){
+  if (!LIVE.active || state.busy) return;
+  var dataUrl = captureLiveFrame();
+  if (!dataUrl) return;
+  LIVE.stableSince = 0;
+  LIVE.iqaFail = false;
+  LIVE.locked = false;
+  LIVE.armed = false;
+  LIVE.moved = false;
+  LIVE.cooldownUntil = nowMs() + LIVE_COOLDOWN_MS;
+  flashLive();
+  photoToken++;
+  state.showOriginal = false;
+  state.result = null;
+  var sel = { kind: 'photo', dataUrl: dataUrl, name: 'live-scan.jpg', enhancedDataUrl: null, iqa: null, fromLive: true };
+  state.selection = sel;
+  showPhotoPreview(dataUrl);
+  renderIQA(null);
+  updateEnhanceUI();
+  hideNotice();
+  setView('empty');
+  $('btnScan').disabled = false;
+  renderHud();
+  updateLiveUI();
+  await processPhoto(sel);
+  if (state.selection !== sel || state.busy) return;
+  runScan();
+}
+
+function liveStabInfo(){
+  var now = nowMs();
+  if (!LIVE.active) return { state: 'starting', text: '', pct: 0 };
+  if (state.busy) return { state: 'busy', text: t('liveStabBusy'), pct: 100 };
+  if (!LIVE.auto) return { state: 'off', text: t('liveStabOff'), pct: 0 };
+  if (!LIVE.armed) return { state: 'cooldown', text: t('liveStabCooldown'), pct: 0 };
+  if (!LIVE.stableSince) return { state: 'moving', text: t('liveStabMoving'), pct: 0 };
+  var held = now - LIVE.stableSince;
+  if (held < LIVE_STABLE_MS) {
+    var remain = Math.max(0, (LIVE_STABLE_MS - held) / 1000);
+    return { state: 'holding', text: t('liveStabHolding', { sec: remain.toFixed(1) }), pct: Math.round(held / LIVE_STABLE_MS * 100) };
+  }
+  if (LIVE.locked) return { state: 'locked', text: t('liveStabLocked'), pct: 100 };
+  if (LIVE.iqaFail && LIVE.lastIqa) return { state: 'iqafail', text: t('liveStabIqaFail', { status: t('iqa_' + LIVE.lastIqa.status) }), pct: 100 };
+  return { state: 'holding', text: t('liveStabHolding', { sec: '0.0' }), pct: 100 };
+}
+
+function updateLiveUI(){
+  var el = $('liveStab');
+  if (!el) return;
+  var info = liveStabInfo();
+  el.textContent = info.text;
+  $('liveStabDot').setAttribute('data-state', info.state);
+  $('liveStabFill').style.width = info.pct + '%';
+  $('liveMotion').textContent = LIVE.active ? ('Δ ' + LIVE.diff.toFixed(1)) : '';
+  $('liveAuto').setAttribute('aria-checked', LIVE.auto ? 'true' : 'false');
+  $('liveShoot').disabled = !!state.busy;
+}
+
+function toggleLiveAuto(){
+  LIVE.auto = !LIVE.auto;
+  lsSet(LS.liveAuto, LIVE.auto ? '1' : '0');
+  updateLiveUI();
+  renderHud();
+}
+
+async function startLive(){
+  if (LIVE.active) return;
+  hideLiveNotice();
+  hideNotice();
+  var md = navigator.mediaDevices;
+  if (!md || typeof md.getUserMedia !== 'function') { showLiveFallback(); return; }
+  $('liveOverlay').hidden = false;
+  $('liveStab').textContent = t('liveStarting');
+  $('liveStabDot').setAttribute('data-state', 'starting');
+  $('liveMotion').textContent = '';
+  $('liveStabFill').style.width = '0%';
+  renderHud();
+  try {
+    var stream = await md.getUserMedia({ video: { facingMode: { ideal: 'environment' } }, audio: false });
+    if (!stream) throw new Error('no stream');
+    LIVE.stream = stream;
+    var v = $('liveVideo');
+    v.srcObject = stream;
+    try { await v.play(); } catch (e) {}
+    LIVE.active = true;
+    LIVE.prev = null;
+    LIVE.diff = 0;
+    LIVE.stableSince = 0;
+    LIVE.locked = false;
+    LIVE.iqaFail = false;
+    LIVE.armed = true;
+    LIVE.moved = false;
+    LIVE.cooldownUntil = 0;
+    LIVE.lastIqa = null;
+    LIVE.lastIqaAt = 0;
+    LIVE.auto = lsGet(LS.liveAuto) !== '0';
+    clearInterval(LIVE.timer);
+    LIVE.timer = setInterval(liveTick, LIVE_TICK_MS);
+    updateLiveUI();
+    renderHud();
+  } catch (err) {
+    stopLive();
+    showLiveFallback();
+  }
+}
+
+function stopLive(){
+  clearInterval(LIVE.timer);
+  LIVE.timer = null;
+  if (LIVE.stream) {
+    try {
+      LIVE.stream.getTracks().forEach(function(tr){ try { tr.stop(); } catch (e) {} });
+    } catch (e) {}
+  }
+  LIVE.stream = null;
+  LIVE.active = false;
+  LIVE.prev = null;
+  LIVE.diff = 0;
+  LIVE.stableSince = 0;
+  LIVE.locked = false;
+  LIVE.iqaFail = false;
+  var v = $('liveVideo');
+  if (v) {
+    try { v.pause(); } catch (e) {}
+    v.srcObject = null;
+  }
+  $('liveOverlay').hidden = true;
+  renderHud();
+  updateLiveUI();
 }
 
 /* ======================= wiring ======================= */
@@ -1976,6 +2863,11 @@ $('askInput').addEventListener('input', onAskInput);
 $('askClear').addEventListener('click', clearAsk);
 $('enhanceSwitch').addEventListener('click', toggleEnhance);
 $('enhanceCompare').addEventListener('click', toggleCompare);
+$('btnLive').addEventListener('click', function(){ startLive(); });
+$('liveAuto').addEventListener('click', toggleLiveAuto);
+$('liveShoot').addEventListener('click', function(){ if (!LIVE.active || state.busy) return; liveCaptureAndScan(false); });
+$('liveClose').addEventListener('click', stopLive);
+$('searchSwitch').addEventListener('click', toggleSearch);
 
 /* ======================= init ======================= */
 (function init(){
@@ -1987,12 +2879,17 @@ $('enhanceCompare').addEventListener('click', toggleCompare);
   state.keys.gemini = lsGet(LS.gemini) || '';
   state.keys.openai = lsGet(LS.openai) || '';
   state.enhance = lsGet(LS.enhance) !== '0';  // 기본 ON, 사용자가 끄면 기억
+  LIVE.auto = lsGet(LS.liveAuto) !== '0';
+  state.search = lsGet(LS.search) !== '0';    // 🌐 Google Search 실시간 시세 검색 기본 ON
   $('keyGemini').value = state.keys.gemini;
   $('keyOpenai').value = state.keys.openai;
+  initHud();
   applyI18n();
   $('vfTag').textContent = '';
   updateEnhanceUI();
   setView('empty');
+  renderHud();
+  updateLiveUI();
 })();
 
 })();
