@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-wide data-version="v10.1">
+<html lang="en" data-wide data-version="v10.3">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -12,7 +12,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<meta name="app-version" content="v10.1">
+<meta name="app-version" content="v10.3">
 <script>
 /* v8: apply the saved/system theme before first paint to avoid a flash */
 (function(){try{
@@ -691,6 +691,23 @@ html[data-theme="light"] .empty svg.loupe path:nth-of-type(2){stroke:#059669}
 .live-key-btn.live-key-pulse{animation:keyPulse .9s ease-out 1}
 @keyframes keyPulse{0%{box-shadow:0 0 0 0 rgba(var(--goldRgb),.75)} 100%{box-shadow:0 0 0 14px rgba(var(--goldRgb),0)}}
 .live-stab-dot[data-state="nokey"]{background:var(--gold)}
+/* ---------- v10.2: busy HUD message + bottom control bar never clips at 360px ---------- */
+.live-top .lt-k{font-size:9.5px}
+.live-top.is-busy .lt-price{display:none}
+.live-top.is-busy .lt-name{font-size:clamp(11px, 3.2vw, 12.5px); letter-spacing:0; color:#F3F5F7}
+.live-controls{width:100%; min-width:0}
+.live-controls > *{min-width:0}
+.live-auto{flex:0 1 auto}
+.live-auto [data-i18n="liveAuto"]{min-width:0; overflow:hidden; text-overflow:ellipsis}
+.live-shoot{flex:1 1 auto; overflow:hidden; text-overflow:ellipsis}
+.live-close{flex:0 1 auto; overflow:hidden; text-overflow:ellipsis}
+@media (max-width:370px){
+  .live-bottom{padding-left:10px; padding-right:10px}
+  .live-controls{gap:5px}
+  .live-auto{padding:0 7px; gap:5px; font-size:10.5px}
+  .live-shoot{padding:0 6px; font-size:12px}
+  .live-close{padding:0 8px; font-size:11.5px}
+}
 </style>
 </head>
 <body>
@@ -938,7 +955,7 @@ html[data-theme="light"] .empty svg.loupe path:nth-of-type(2){stroke:#059669}
 
         <div class="price-box">
           <div class="pb-head">
-            <p class="pb-title" data-i18n="priceTitle">Korea used-market average (Resale Avg)</p>
+            <p class="pb-title" id="pbTitle" data-i18n="priceTitle">Korea used-market average (Resale Avg)</p>
             <span class="disc-badge" id="priceDisc" hidden></span>
           </div>
           <div class="price-main">
@@ -946,7 +963,7 @@ html[data-theme="light"] .empty svg.loupe path:nth-of-type(2){stroke:#059669}
             <span class="price-range" id="priceRange"></span>
           </div>
           <div class="retail-row" id="retailRow" hidden>
-            <span class="retail-k" data-i18n="retailTitle">Retail price (new)</span>
+            <span class="retail-k" id="retailK" data-i18n="retailTitle">Retail price (new)</span>
             <span class="retail-v" id="priceRetail">—</span>
           </div>
           <div class="fx-grid">
@@ -1032,7 +1049,7 @@ html[data-theme="light"] .empty svg.loupe path:nth-of-type(2){stroke:#059669}
     </section>
   </main>
 
-  <footer class="foot">K-VERIFY · KOREA AUTHENTICITY &amp; PRICE SCANNER · FX 2026-12-21 · v10.1</footer>
+  <footer class="foot">K-VERIFY · KOREA AUTHENTICITY &amp; PRICE SCANNER · FX 2026-12-21 · v10.3</footer>
 </div>
 
 <!-- ================= v7: SETTINGS SHEET (AI vision API · model · live search) ================= -->
@@ -1249,6 +1266,15 @@ var I18N = {
     trkLiveFps: "Live camera · {fps} fps",
     trkFpsStill: "Live tracking · {fps} fps",
     hudWaitingName: "Scanning item…",
+    hudScanBusy: "🔍 AI is identifying the item and market price…",
+    hudResaleLabel: "RESALE",
+    hudStoreLabel: "STORE",
+    hudOnlineLabel: "ONLINE",
+    hudRetailLabel: "RETAIL",
+    hudOnlineChip: "Online {pct}",
+    priceTitleNew: "Store price (convenience store · cafe · shop)",
+    priceRangeNew: "Online low {online}",
+    onlineTitle: "Online lowest (Coupang · Naver)",
     hudWaitingCat: "Korea market · AI check",
     orig_good: "OK", orig_check: "CHECK", orig_risk: "RISK",
     pin_logo: "Logo & font", pin_engrave: "Engraving / Scale", pin_stitch: "Stitching", pin_hardware: "Hardware", pin_tag: "Tag & box",
@@ -1258,7 +1284,7 @@ var I18N = {
     priceSourceLabel: "Price source: {src}",
     sourcesTitle: "Reference sources",
     searchToggle: "🌐 Live price search (Google Search)",
-    searchNote: "Gemini searches Naver Shopping, KREAM and Bunjang for the new retail price and used resale prices. If search is unavailable, it retries in normal mode.",
+    searchNote: "Gemini searches Naver Shopping, KREAM and Bunjang for the new retail price and used resale prices, and for convenience-store, cafe and other new goods it searches the store price and the Coupang/Naver lowest online price. If search is unavailable, it retries in normal mode.",
     mapBtn: "📍 Find Official Stores & Spots Nearby",
     mapTitle: "Find this item at nearby stores",
     mapSub: "Uses your location if allowed; otherwise searches around Seoul.",
@@ -1401,6 +1427,15 @@ var I18N = {
     trkLiveFps: "실시간 카메라 · {fps} fps",
     trkFpsStill: "실시간 추적 · {fps} fps",
     hudWaitingName: "물건을 찾는 중…",
+    hudScanBusy: "🔍 AI가 물건과 시세를 찾는 중…",
+    hudResaleLabel: "RESALE",
+    hudStoreLabel: "매장가",
+    hudOnlineLabel: "온라인",
+    hudRetailLabel: "정가",
+    hudOnlineChip: "온라인 {pct}",
+    priceTitleNew: "매장 판매가 (편의점·카페·매장)",
+    priceRangeNew: "온라인 최저 {online}",
+    onlineTitle: "온라인 최저가 (쿠팡·네이버)",
     hudWaitingCat: "한국 시세 · AI 정품 체크",
     orig_good: "양호", orig_check: "확인", orig_risk: "위험",
     pin_logo: "로고·폰트", pin_engrave: "각인·스케일", pin_stitch: "바느질", pin_hardware: "하드웨어", pin_tag: "택·박스",
@@ -1410,7 +1445,7 @@ var I18N = {
     priceSourceLabel: "시세 출처: {src}",
     sourcesTitle: "참고 출처",
     searchToggle: "🌐 실시간 시세 검색 (Google Search)",
-    searchNote: "Gemini가 네이버 쇼핑·크림(KREAM)·번개장터에서 신제품 정가와 중고 시세를 검색합니다. 검색이 불가하면 일반 모드로 자동 재시도합니다.",
+    searchNote: "Gemini가 네이버 쇼핑·크림(KREAM)·번개장터에서 신제품 정가와 중고 시세를, 편의점·카페·일반 매장의 새상품은 매장가와 쿠팡/네이버 최저가를 검색합니다. 검색이 불가하면 일반 모드로 자동 재시도합니다.",
     mapBtn: "📍 주변 정품 매장·쇼핑 스팟",
     mapTitle: "이 물건 주변 매장 바로 찾기",
     mapSub: "내 위치가 허용되면 좌표 주변, 아니면 서울 기준으로 검색합니다.",
@@ -1553,6 +1588,15 @@ var I18N = {
     trkLiveFps: "リアルタイムカメラ · {fps} fps",
     trkFpsStill: "リアルタイム追跡 · {fps} fps",
     hudWaitingName: "商品をスキャン中…",
+    hudScanBusy: "🔍 AIが商品と相場を調べています…",
+    hudResaleLabel: "RESALE",
+    hudStoreLabel: "店頭価格",
+    hudOnlineLabel: "オンライン",
+    hudRetailLabel: "定価",
+    hudOnlineChip: "オンライン {pct}",
+    priceTitleNew: "店頭価格（コンビニ・カフェ・店舗）",
+    priceRangeNew: "オンライン最安 {online}",
+    onlineTitle: "オンライン最安値（クパン・Naver）",
     hudWaitingCat: "韓国相場・AI真贋チェック",
     orig_good: "良好", orig_check: "要確認", orig_risk: "危険",
     pin_logo: "ロゴ・フォント", pin_engrave: "刻印・目盛り", pin_stitch: "ステッチ", pin_hardware: "金具", pin_tag: "タグ・箱",
@@ -1562,7 +1606,7 @@ var I18N = {
     priceSourceLabel: "価格出典: {src}",
     sourcesTitle: "参考出典",
     searchToggle: "🌐 リアルタイム相場検索 (Google Search)",
-    searchNote: "GeminiがNaverショッピング・KREAM・Bunjangで新品定価と中古相場を検索します。検索できない場合は通常モードで自動再試行します。",
+    searchNote: "GeminiがNaverショッピング・KREAM・Bunjangで新品定価と中古相場を、コンビニ・カフェ・店舗の新商品は店頭価格とクパン/Naverの最安値を検索します。検索できない場合は通常モードで自動再試行します。",
     mapBtn: "📍 近くの正規販売店・ショッピングスポット",
     mapTitle: "この商品の近くの店舗を探す",
     mapSub: "位置情報が許可されれば現在地周辺、拒否されればソウル基準で検索します。",
@@ -1705,6 +1749,15 @@ var I18N = {
     trkLiveFps: "实时相机 · {fps} fps",
     trkFpsStill: "实时追踪 · {fps} fps",
     hudWaitingName: "正在寻找商品…",
+    hudScanBusy: "🔍 AI 正在查找商品和行情…",
+    hudResaleLabel: "RESALE",
+    hudStoreLabel: "门店价",
+    hudOnlineLabel: "线上",
+    hudRetailLabel: "零售价",
+    hudOnlineChip: "线上 {pct}",
+    priceTitleNew: "门店价（便利店·咖啡店·商店）",
+    priceRangeNew: "线上最低 {online}",
+    onlineTitle: "线上最低价（酷澎·Naver）",
     hudWaitingCat: "韩国行情 · AI 正品检查",
     orig_good: "正常", orig_check: "需确认", orig_risk: "风险",
     pin_logo: "标志·字体", pin_engrave: "刻字 / 刻度", pin_stitch: "缝线", pin_hardware: "五金", pin_tag: "吊牌·盒",
@@ -1714,7 +1767,7 @@ var I18N = {
     priceSourceLabel: "价格来源：{src}",
     sourcesTitle: "参考来源",
     searchToggle: "🌐 实时行情搜索 (Google Search)",
-    searchNote: "Gemini 会在 Naver 购物、KREAM 和 Bunjang 上搜索新品零售价与二手行情。搜索不可用时自动切换普通模式重试。",
+    searchNote: "Gemini 会在 Naver 购物、KREAM 和 Bunjang 上搜索新品零售价与二手行情；对便利店、咖啡店和一般商店的新商品，会搜索门店价与酷澎/Naver 的线上最低价。搜索不可用时自动切换普通模式重试。",
     mapBtn: "📍 附近的官方门店·购物地点",
     mapTitle: "在附近门店查找此商品",
     mapSub: "允许定位时按当前位置坐标搜索，否则按首尔搜索。",
@@ -2411,6 +2464,7 @@ function runScan(){
   var sel = state.selection;
   if (!sel || state.busy) return;
   state.busy = true;
+  LIVE.busySince = nowMs();   // v10.2: live progress bar fills while the AI call runs
   scanToken++;
   var token = scanToken;
   hideNotice();
@@ -2599,26 +2653,65 @@ function renderResult(keepAsk){
     box.appendChild(row);
   });
 
-  // price (Resale Avg + Retail Price + discount vs retail)
+  // price (v10.3: new retail goods → store price vs online lowest; resale items → used-market avg + retail)
   var p = d.price;
+  var isNewP = !!(p && p.kind === 'new');
+  var pbT = $('pbTitle');
+  if (pbT) pbT.textContent = t(isNewP ? 'priceTitleNew' : 'priceTitle');
+  var askBox = document.querySelector('.ask-box');
+  if (askBox) askBox.hidden = isNewP;   // bargaining vs used-market price does not apply to a new retail product
+  var discEl = $('priceDisc');
   if (p && p.avg) {
     $('priceKrw').textContent = fmtKRW(p.avg);
-    $('priceRange').textContent = t('priceRange', { low: fmtKRW(p.low), high: fmtKRW(p.high) });
     $('fxUsd').textContent = '$' + fmtNum(p.avg / FX.usd);
     $('fxJpy').textContent = '¥' + fmtNum(p.avg / FX.jpy);
     $('fxCny').textContent = 'CN¥' + fmtNum(p.avg / FX.cny);
-    var retail = p.retail && p.retail > 0 ? Math.round(p.retail) : 0;
-    if (retail) {
-      $('priceRetail').textContent = fmtKRW(retail);
-      $('retailRow').hidden = false;
-      var pct = Math.round((p.avg - retail) / retail * 100);
-      var discEl = $('priceDisc');
-      discEl.hidden = false;
-      discEl.textContent = t('priceDisc', { pct: (pct > 0 ? '+' : '') + pct + '%' });
-      discEl.setAttribute('data-tone', pct <= 0 ? 'good' : 'warn');
+    if (isNewP) {
+      var online = p.online && p.online > 0 ? Math.round(p.online) : 0;
+      var retailN = p.retail && p.retail > 0 ? Math.round(p.retail) : 0;
+      $('priceRange').textContent = (online && online !== Math.round(p.avg)) ? t('priceRangeNew', { online: fmtKRW(online) }) : '';
+      if (p.store && online) {
+        var opct = Math.round((online - p.store) / p.store * 100);
+        discEl.hidden = false;
+        discEl.textContent = t('hudOnlineChip', { pct: (opct > 0 ? '+' : '') + opct + '%' });
+        discEl.setAttribute('data-tone', opct <= 0 ? 'good' : 'warn');
+      } else if (retailN && retailN !== Math.round(p.avg)) {
+        var npct = Math.round((p.avg - retailN) / retailN * 100);
+        discEl.hidden = false;
+        discEl.textContent = t('priceDisc', { pct: (npct > 0 ? '+' : '') + npct + '%' });
+        discEl.setAttribute('data-tone', npct <= 0 ? 'good' : 'warn');
+      } else {
+        discEl.hidden = true;
+      }
+      if (online) {
+        $('retailK').textContent = t('onlineTitle');
+        $('priceRetail').textContent = fmtKRW(online);
+        $('retailRow').hidden = false;
+        $('retailRow').setAttribute('data-kind', 'online');
+      } else if (retailN) {
+        $('retailK').textContent = t('retailTitle');
+        $('priceRetail').textContent = fmtKRW(retailN);
+        $('retailRow').hidden = false;
+        $('retailRow').setAttribute('data-kind', 'retail');
+      } else {
+        $('retailRow').hidden = true;
+      }
     } else {
-      $('retailRow').hidden = true;
-      $('priceDisc').hidden = true;
+      $('priceRange').textContent = t('priceRange', { low: fmtKRW(p.low), high: fmtKRW(p.high) });
+      var retail = p.retail && p.retail > 0 ? Math.round(p.retail) : 0;
+      if (retail) {
+        $('retailK').textContent = t('retailTitle');
+        $('priceRetail').textContent = fmtKRW(retail);
+        $('retailRow').hidden = false;
+        $('retailRow').setAttribute('data-kind', 'retail');
+        var pct = Math.round((p.avg - retail) / retail * 100);
+        discEl.hidden = false;
+        discEl.textContent = t('priceDisc', { pct: (pct > 0 ? '+' : '') + pct + '%' });
+        discEl.setAttribute('data-tone', pct <= 0 ? 'good' : 'warn');
+      } else {
+        $('retailRow').hidden = true;
+        discEl.hidden = true;
+      }
     }
     if (p.source) {
       $('priceSrc').textContent = t('priceSourceLabel', { src: p.source });
@@ -2634,7 +2727,7 @@ function renderResult(keepAsk){
     $('fxJpy').textContent = '—';
     $('fxCny').textContent = '—';
     $('retailRow').hidden = true;
-    $('priceDisc').hidden = true;
+    discEl.hidden = true;
     $('priceSrc').textContent = '';
     $('priceSrc').hidden = true;
   }
@@ -2934,7 +3027,7 @@ function parseJsonLoose(text){
 
 function buildPrompt(lang, useSearch){
   var langName = { en: 'English', ko: 'Korean (한국어)', ja: 'Japanese (日本語)', zh: 'Simplified Chinese (简体中文)' }[lang] || 'English';
-  var shape = '{"item_name":string,"category":string,"score":integer 0-100,"verdict":"good"|"check"|"risk","summary":string,"checks":[{"label":string,"status":"ok"|"warn"|"unknown","note":string}],"price":{"retailKrw":integer|null,"marketAvgKrw":integer|null,"lowKrw":integer|null,"highKrw":integer|null,"priceSource":string}|null}';
+  var shape = '{"item_name":string,"category":string,"score":integer 0-100,"verdict":"good"|"check"|"risk","summary":string,"checks":[{"label":string,"status":"ok"|"warn"|"unknown","note":string}],"priceType":"resale"|"new","price":{"retailKrw":integer|null,"storePriceKrw":integer|null,"onlineLowKrw":integer|null,"marketAvgKrw":integer|null,"lowKrw":integer|null,"highKrw":integer|null,"priceSource":string}|null}';
   var lines = [
     'You are K-Verify, an authenticity pre-check and Korea used-market price assistant for foreign shoppers in Korea.',
     'Look at the item photo and return ONLY a raw JSON object (no markdown, no code fence, no commentary) with this exact shape:',
@@ -2942,10 +3035,12 @@ function buildPrompt(lang, useSearch){
     'score = likelihood the item is authentic (higher is better). verdict = "good" for 80+, "check" for 55-79, "risk" below 55.',
     'checks = exactly 5 checkpoints tailored to the photographed item. Do NOT assume it is luxury goods or a watch: first auto-detect the item category from the photo — luxury goods, watches and sneakers, but also Korean food, dried seafood, liquor, supplements/health products, cosmetics/beauty, electronics and general goods. Pick the 5 signals that really matter for that category (e.g. food: origin label, expiry date, seal/packaging, certification mark, ingredients; cosmetics: batch code, seal, packaging, label print, ingredients; luxury: logo & font, stitching, engraving & serial, hardware, tag & packaging). Each check = {"label": short 2-6 word chip label in the output language (e.g. "원산지·라벨", "유통기한·포장", "정품 인증마크"), "status": "ok"|"warn"|"unknown", "note": 1-2 sentence explanation}. Order the 5 checks by importance — the first 3 become the HUD callout pins.',
     '명품·시계·스니커즈뿐 아니라 한국 식품·건어물·주류·화장품·뷰티·영양제·전자제품·일반 상품 등 어떤 물건이든 촬영된 품목의 카테고리를 자동 판별하고, 그 품목에 딱 맞는 5개 체크포인트를 `checks` 배열로 반환하라. 각 체크포인트는 label(짧은 라벨명, 예: "원산지·라벨", "유통기한·포장", "정품 인증마크"), status("ok"|"warn"|"unknown"), note(설명)로 구성한다. (예: 식품/건어물은 원산지·라벨·유통기한·봉인·정품 인증마크·성분표, 화장품은 배치코드·각인·봉인·패키징·로고·인쇄 등) 중요한 순서대로 정렬하라.',
-    'price = new retail price (retailKrw) and realistic second-hand private-sale price range in South Korea in KRW (marketAvgKrw average, lowKrw, highKrw) for this exact item; priceSource = short summary of where the prices came from; set price to null if the item cannot be identified or priced.'
+    'priceType = "new" for ordinary NEW retail goods sold in stores — convenience store / cafe coffee, canned or bottled drinks, snacks, ramen, food, daily goods, cosmetics at regular retail — and "resale" for luxury goods, watches, bags, sneakers, collectibles and other items usually bought and sold second-hand.',
+    'price: for priceType "resale" → retailKrw = new retail (list) price and marketAvgKrw/lowKrw/highKrw = realistic second-hand private-sale price range of this exact item in South Korea in KRW (average, low, high). For priceType "new" → storePriceKrw = the posted in-store price in KRW (convenience store shelf price, cafe menu price — e.g. CU·GS25·7-Eleven, Starbucks·Mega Coffee), onlineLowKrw = the lowest current online price in Korea in KRW (Coupang, Naver Shopping, convenience-store delivery app), retailKrw = list price if different; do NOT put a second-hand resale price for new goods. priceSource = short summary of where the prices came from; set price to null if the item cannot be identified or priced.'
   ];
   if (useSearch) {
-    lines.push('Use Google Search to find live Korean market prices. 한국 네이버 쇼핑·크림(KREAM)·번개장터 등 실제 시세를 검색해 신제품 정가(retailKrw)와 중고 평균가(marketAvgKrw), 출처 요약(priceSource)을 정확히 찾아 반영하라.');
+    lines.push('Use Google Search to find live Korean prices. 한국 네이버 쇼핑·쿠팡·크림(KREAM)·번개장터·편의점(CU·GS25·세븐일레븐)·카페 공식/판매가를 실제로 검색해 신제품 정가(retailKrw)와 중고 평균가(marketAvgKrw), 출처 요약(priceSource)을 정확히 찾아 반영하라.');
+    lines.push('커피·음료·과자·라면·식품·생활용품·화장품처럼 편의점·카페·일반 매장에서 파는 새상품(priceType "new")이면: 한국 매장 판매가(편의점 정가·카페 메뉴판 가격, storePriceKrw)와 쿠팡/네이버 쇼핑 온라인 최저가(onlineLowKrw)를 실제로 검색해 숫자(KRW)로 반환하라. 이런 새상품에는 중고 시세(marketAvgKrw)를 넣지 말 것. 반대로 명품·시계·가방·스니커즈 등 중고 거래 품목(priceType "resale")은 retailKrw와 marketAvgKrw/lowKrw/highKrw를 반환하라.');
     lines.push('If an exact retail price for a new item is not sold anymore, give the last known original retail price (retailKrw) or null. Return ONLY the JSON object as plain text — no markdown fences, no extra words.');
   }
   lines.push('Write item_name, category, summary (max 2 sentences), every check label and note in ' + langName + '. Be concise and practical. Never invent serial numbers or certainty you cannot see.');
@@ -2961,6 +3056,7 @@ var AI_SCHEMA = {
     score: { type: 'INTEGER' },
     verdict: { type: 'STRING', enum: ['good', 'check', 'risk'] },
     summary: { type: 'STRING' },
+    priceType: { type: 'STRING', enum: ['resale', 'new'] },
     checks: {
       type: 'ARRAY',
       items: {
@@ -2976,13 +3072,15 @@ var AI_SCHEMA = {
     price: {
       type: 'OBJECT',
       properties: {
-        retailKrw: { type: 'INTEGER' },
-        marketAvgKrw: { type: 'INTEGER' },
-        lowKrw: { type: 'INTEGER' },
-        highKrw: { type: 'INTEGER' },
+        retailKrw: { type: 'INTEGER', nullable: true },
+        storePriceKrw: { type: 'INTEGER', nullable: true },
+        onlineLowKrw: { type: 'INTEGER', nullable: true },
+        marketAvgKrw: { type: 'INTEGER', nullable: true },
+        lowKrw: { type: 'INTEGER', nullable: true },
+        highKrw: { type: 'INTEGER', nullable: true },
         priceSource: { type: 'STRING' }
       },
-      required: ['marketAvgKrw', 'lowKrw', 'highKrw', 'priceSource']
+      required: ['priceSource']
     }
   },
   required: ['item_name', 'category', 'score', 'verdict', 'summary', 'checks', 'price']
@@ -3029,6 +3127,13 @@ function hasDynamicChecks(d){
   return false;
 }
 
+function firstPosNum(obj, keys){
+  for (var i = 0; i < keys.length; i++) {
+    if (obj[keys[i]] !== undefined && obj[keys[i]] !== null) { var v = posNum(obj[keys[i]]); if (v) return v; }
+  }
+  return null;
+}
+
 function normalizeAI(o, lang){
   o = o || {};
   var checks = {};
@@ -3065,19 +3170,32 @@ function normalizeAI(o, lang){
   if (['good', 'check', 'risk'].indexOf(verdict) < 0) verdict = score >= 80 ? 'good' : (score >= 55 ? 'check' : 'risk');
   var p = o.price || o.prices || null;
   var topSource = String(o.priceSource || o.price_source || '');
+  var topKind = String(o.priceType || o.price_type || o.priceKind || '').toLowerCase();
   var price = null;
   if (p && typeof p === 'object') {
-    var avg = posNum(p.marketAvgKrw != null ? p.marketAvgKrw : (p.market_avg_krw != null ? p.market_avg_krw : (p.avg_krw != null ? p.avg_krw : (p.avg != null ? p.avg : p.average))));
-    if (avg) {
-      var low = posNum(p.lowKrw != null ? p.lowKrw : (p.low_krw != null ? p.low_krw : p.low));
-      var high = posNum(p.highKrw != null ? p.highKrw : (p.high_krw != null ? p.high_krw : p.high));
-      var retail = posNum(p.retailKrw != null ? p.retailKrw : (p.retail_krw != null ? p.retail_krw : p.retail));
-      var src = String(p.priceSource || p.price_source || topSource || '').slice(0, 300);
+    var avg = firstPosNum(p, ['marketAvgKrw', 'market_avg_krw', 'avg_krw', 'avg', 'average', 'usedAvgKrw', 'resaleAvgKrw']);
+    var low = firstPosNum(p, ['lowKrw', 'low_krw', 'low']);
+    var high = firstPosNum(p, ['highKrw', 'high_krw', 'high']);
+    var retail = firstPosNum(p, ['retailKrw', 'retail_krw', 'retail', 'listPriceKrw']);
+    // v10.3: convenience store / cafe / shop NEW goods — posted store price and lowest online price
+    var store = firstPosNum(p, ['storePriceKrw', 'store_price_krw', 'storePrice', 'storeKrw', 'store', 'shelfPriceKrw', 'inStoreKrw', 'shopPriceKrw']);
+    var online = firstPosNum(p, ['onlineLowKrw', 'online_low_krw', 'onlineLow', 'onlineLowestKrw', 'onlineKrw', 'coupangLowKrw', 'onlineMinKrw']);
+    var src = String(p.priceSource || p.price_source || topSource || '').slice(0, 300);
+    var kindRaw = String(p.priceType || p.price_type || topKind || '').toLowerCase();
+    var kind = /new|retail|store|shelf|fresh|新品|新商品/.test(kindRaw) ? 'new' : 'resale';
+    if (kind !== 'new' && !avg && (store || online)) kind = 'new';   // new-goods fields without an explicit flag
+    if (kind === 'new') {
+      var main = store || online || retail || avg;
+      if (main) price = { kind: 'new', avg: main, low: null, high: null, retail: retail, store: store, online: online, source: src };
+    } else if (avg) {
       price = {
+        kind: 'resale',
         avg: avg,
         low: low || Math.round(avg * 0.85),
         high: high || Math.round(avg * 1.15),
         retail: retail,
+        store: null,
+        online: null,
         source: src
       };
     }
@@ -3218,7 +3336,7 @@ function hudMarkup(){
     '<div class="live-top" data-hud="top">' +
       '<span class="lt-name" data-hud="name"></span>' +
       '<span class="lt-price">' +
-        '<span class="lt-k">RESALE</span>' +
+        '<span class="lt-k" data-hud="priceLabel">' + t('hudResaleLabel') + '</span>' +
         '<span class="lt-v" data-hud="resale">—</span>' +
         '<span class="lt-disc" data-hud="disc" hidden></span>' +
       '</span>' +
@@ -3270,14 +3388,33 @@ function buildPinEls(container, pins){
 function hudModel(d){
   if (!d) {
     // waiting / scanning: no callout pins, just the slim bar
-    return { hasData: false, name: t('hudWaitingName'), resale: '—', disc: '', discTone: '', pins: [] };
+    return { hasData: false, name: t('hudWaitingName'), label: t('hudResaleLabel'), resale: '—', disc: '', discTone: '', pins: [] };
   }
-  var resale = (d.price && d.price.avg) ? fmtCompactKRW(d.price.avg) : '—';
-  var disc = '', discTone = '';
-  if (d.price && d.price.avg && d.price.retail) {
-    var pct = Math.round((d.price.avg - d.price.retail) / d.price.retail * 100);
-    disc = (pct > 0 ? '+' : '') + pct + '%';
-    discTone = pct <= 0 ? 'good' : 'warn';
+  var pr = d.price;
+  var label = t('hudResaleLabel');
+  var resale = '—', disc = '', discTone = '';
+  if (pr && pr.avg) {
+    if (pr.kind === 'new') {
+      // v10.3: new retail goods — 매장가 (store price) / 온라인 / 정가, full won under ₩100,000 (e.g. ₩6,200)
+      label = pr.store ? t('hudStoreLabel') : (pr.online ? t('hudOnlineLabel') : t('hudRetailLabel'));
+      resale = (pr.avg < 100000) ? fmtKRW(pr.avg) : fmtCompactKRW(pr.avg);
+      if (pr.store && pr.online) {
+        var opct = Math.round((pr.online - pr.store) / pr.store * 100);
+        disc = t('hudOnlineChip', { pct: (opct > 0 ? '+' : '') + opct + '%' });
+        discTone = opct <= 0 ? 'good' : 'warn';
+      } else if (pr.retail && pr.retail !== pr.avg) {
+        var rpct = Math.round((pr.avg - pr.retail) / pr.retail * 100);
+        disc = (rpct > 0 ? '+' : '') + rpct + '%';
+        discTone = rpct <= 0 ? 'good' : 'warn';
+      }
+    } else {
+      resale = fmtCompactKRW(pr.avg);
+      if (pr.retail) {
+        var pct = Math.round((pr.avg - pr.retail) / pr.retail * 100);
+        disc = (pct > 0 ? '+' : '') + pct + '%';
+        discTone = pct <= 0 ? 'good' : 'warn';
+      }
+    }
   }
   var pins = [];
   if (hasDynamicChecks(d)) {
@@ -3298,7 +3435,7 @@ function hudModel(d){
       pins.push({ key: key, label: t('pin_' + key), status: st, icon: HUD_PIN_ICON[st] || '?' });
     }
   }
-  return { hasData: true, name: d.name, resale: resale, disc: disc, discTone: discTone, pins: pins };
+  return { hasData: true, name: d.name, label: label, resale: resale, disc: disc, discTone: discTone, pins: pins };
 }
 
 function renderHud(){
@@ -3311,15 +3448,21 @@ function renderHud(){
   // live mode: after a match, once the item moves again (re-armed) the HUD goes back to searching
   var m = (liveSearching || lerr) ? hudModel(null) : hudModel(dBase);
   if (lerr) m.name = t('hudApiErrName');
+  if (busy && LIVE.active) m.name = t('hudScanBusy');   // v10.2: clear message while the AI call is running
   var alEl = live.querySelector('[data-hud="alert"]');
   if (alEl) {
     alEl.hidden = !lerr;
     alEl.textContent = lerr ? ('⚠ ' + lerr) : '';
   }
   var top = live.querySelector('[data-hud="top"]');
-  if (top) top.classList.toggle('is-waiting', !m.hasData);
+  if (top) {
+    top.classList.toggle('is-waiting', !m.hasData);
+    top.classList.toggle('is-busy', !!busy && LIVE.active);   // v10.2: hide RESALE '—' while scanning
+  }
   var nEl = live.querySelector('[data-hud="name"]');
   if (nEl) nEl.textContent = m.name;
+  var lbEl = live.querySelector('[data-hud="priceLabel"]');
+  if (lbEl) lbEl.textContent = m.label || t('hudResaleLabel');   // v10.3: RESALE → 매장가 / 온라인 / 정가 for new goods
   var reEl = live.querySelector('[data-hud="resale"]');
   if (reEl) reEl.textContent = m.resale;
   var dEl = live.querySelector('[data-hud="disc"]');
@@ -3374,12 +3517,13 @@ var LIVE = {
   cooldownUntil: 0,
   lastIqa: null,
   lastIqaAt: 0,
+  busySince: 0,
   err: null
 };
 var LIVE_TICK_MS = 250;
-var LIVE_STABLE_MS = 1200;
-var LIVE_STABLE_DIFF = 4.0;
-var LIVE_MOVE_DIFF = 5.0;
+var LIVE_STABLE_MS = 900;     // v10.2: 0.9s hold (was 1200ms)
+var LIVE_STABLE_DIFF = 12.0;  // v10.2: handheld phone frames read Δ 5–10 → accept up to 12 (was 4.0)
+var LIVE_MOVE_DIFF = 15.0;    // v10.2: above the stable band so handheld jitter no longer counts as a new item
 var LIVE_COOLDOWN_MS = 3000;
 var LIVE_W = 64, LIVE_H = 48;
 var liveDiffCanvas = null;
@@ -3491,7 +3635,10 @@ function liveTick(){
     LIVE.lastIqaAt = now;
   }
   var iqa = LIVE.lastIqa;
-  if (!iqa || iqa.status !== 'sharp') {
+  // v10.2: real handheld frames rarely score 'sharp' (dark / bright / lowres / missing IQA) — those no
+  // longer block the auto scan. Only a genuinely blurred frame or a near-total blackout holds it back.
+  var iqaHardBlock = !!iqa && (iqa.status === 'blurry' || (iqa.status === 'dark' && iqa.brightnessPct <= 8));
+  if (iqaHardBlock) {
     LIVE.iqaFail = true;
     setLiveLocked(false);
     updateLiveUI();
@@ -3552,7 +3699,11 @@ async function liveCaptureAndScan(auto){
 function liveStabInfo(){
   var now = nowMs();
   if (!LIVE.active) return { state: 'starting', text: '', pct: 0 };
-  if (state.busy) return { state: 'busy', text: t('liveStabBusy'), pct: 100 };
+  if (state.busy) {   // v10.2: fill the bar while the AI call runs (8% -> 95%, never claims 100% before the result)
+    var bel = Math.max(0, now - (LIVE.busySince || now));
+    var bpct = Math.min(95, Math.round(8 + 87 * (1 - Math.exp(-bel / 1400))));
+    return { state: 'busy', text: t('liveStabBusy'), pct: bpct };
+  }
   if (!currentKey()) return { state: 'nokey', text: t('liveStabNoKey'), pct: 100 };
   if (!LIVE.auto) return { state: 'off', text: t('liveStabOff'), pct: 0 };
   if (!LIVE.armed) return { state: 'cooldown', text: t('liveStabCooldown'), pct: 0 };
