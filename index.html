@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-wide data-version="v11.1">
+<html lang="en" data-wide data-version="v11.2">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -9,11 +9,11 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="K-Verify">
 <title>K-Verify · Korea Authenticity &amp; Price Scanner</title>
-<link rel="manifest" href="manifest.webmanifest?v=11.1">
-<link rel="icon" type="image/png" sizes="64x64" href="favicon.png?v=11.1">
-<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=11.1">
-<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=11.1">
-<meta name="app-version" content="v11.1">
+<link rel="manifest" href="manifest.webmanifest?v=11.2">
+<link rel="icon" type="image/png" sizes="64x64" href="favicon.png?v=11.2">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=11.2">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=11.2">
+<meta name="app-version" content="v11.2">
 <script>
 /* v8: apply the saved/system theme before first paint to avoid a flash */
 (function(){try{
@@ -832,10 +832,17 @@ html[data-theme="light"] .empty svg.loupe path:nth-of-type(2){stroke:#059669}
 .mp-loc[data-state="near"] .mp-dot{background:var(--emerald); box-shadow:0 0 6px rgba(var(--emeraldRgb),.6)}
 .mp-spots{margin-top:11px; padding-top:9px; border-top:1px dashed var(--line2)}
 .mp-spots-title{margin:0 0 4px; font-size:10.5px; font-weight:750; color:var(--muted)}
-.mp-spot{display:flex; align-items:center; justify-content:space-between; gap:8px; min-height:44px; padding:0 2px; border-bottom:1px solid var(--line);
-  color:var(--text); font-size:12.5px; font-weight:650; text-decoration:none; line-height:1.3}
+.mp-spot{display:flex; flex-direction:column; gap:6px; padding:9px 2px; border-bottom:1px solid var(--line);
+  color:var(--text); font-size:12.5px; font-weight:650; line-height:1.3}
 .mp-spot:last-child{border-bottom:0}
-.mp-spot:active{opacity:.75}
+.sp-name{display:block; min-width:0}
+.sp-acts{display:flex; flex-wrap:wrap; gap:6px; min-width:0}
+.sp-btn{display:inline-flex; align-items:center; justify-content:center; gap:4px; min-height:40px; padding:0 10px; border-radius:10px;
+  border:1px solid var(--line2); background:var(--card2); color:var(--text); font-size:11px; font-weight:750; text-decoration:none; line-height:1.2;
+  white-space:nowrap; max-width:100%}
+.sp-btn:active{transform:translateY(1px)}
+.sp-btn.gmap{border-color:rgba(var(--emeraldRgb),.42); color:var(--linkGmaps)}
+.sp-btn.nmap{border-color:rgba(var(--goldRgb),.42); color:var(--warnText)}
 .sp-arrow{flex:none; font-family:var(--mono); font-size:11px; color:var(--faint)}
 
 /* ---------- v10: multi mini focus-box tracking HUD (transparent canvas over camera / photo) ---------- */
@@ -1305,19 +1312,42 @@ html[data-theme="light"] .empty svg.loupe path:nth-of-type(2){stroke:#059669}
             </div>
             <p class="mp-loc" id="mapLoc" data-state="seoul"><span class="mp-dot" aria-hidden="true"></span><span id="mapLocText"></span></p>
             <div class="mp-spots">
-              <p class="mp-spots-title" data-i18n="mapSpotsTitle">Seoul shopping &amp; verification spots</p>
-              <a class="mp-spot" data-spot="myeongdong" href="https://www.google.com/maps/search/?api=1&amp;query=Myeongdong%20duty%20free%20shop%20Seoul" target="_blank" rel="noopener">
-                <span data-i18n="spot_myeongdong">Myeongdong duty-free · flagship stores</span><span class="sp-arrow" aria-hidden="true">↗</span>
-              </a>
-              <a class="mp-spot" data-spot="seongsu" href="https://www.google.com/maps/search/?api=1&amp;query=Seongsu-dong%20Seoul" target="_blank" rel="noopener">
-                <span data-i18n="spot_seongsu">Seongsu-dong concept stores · pop-ups</span><span class="sp-arrow" aria-hidden="true">↗</span>
-              </a>
-              <a class="mp-spot" data-spot="hannam" href="https://www.google.com/maps/search/?api=1&amp;query=Hannam-dong%20Seoul" target="_blank" rel="noopener">
-                <span data-i18n="spot_hannam">Hannam-dong luxury · vintage street</span><span class="sp-arrow" aria-hidden="true">↗</span>
-              </a>
-              <a class="mp-spot" data-spot="dongmyo" href="https://www.google.com/maps/search/?api=1&amp;query=Dongmyo%20Flea%20Market%20Seoul" target="_blank" rel="noopener">
-                <span data-i18n="spot_dongmyo">Dongmyo Flea Market</span><span class="sp-arrow" aria-hidden="true">↗</span>
-              </a>
+              <p class="mp-spots-title" data-i18n="mapSpotsTitle">Seoul shopping &amp; verification spots (5)</p>
+              <div class="mp-spot" data-spot="myeongdong">
+                <span class="sp-name" data-i18n="spot_myeongdong">Myeongdong duty-free · flagship stores</span>
+                <div class="sp-acts">
+                  <a class="sp-btn gmap" href="https://www.google.com/maps/search/?api=1&amp;query=Myeongdong%20duty%20free%20shop%20Seoul" target="_blank" rel="noopener noreferrer"><span data-i18n="spotGmap">Google Maps</span><span class="sp-arrow" aria-hidden="true">↗</span></a>
+                  <a class="sp-btn nmap" href="https://map.naver.com/v5/search/%EB%AA%85%EB%8F%99%20%EB%A9%B4%EC%84%B8%EC%A0%90" target="_blank" rel="noopener noreferrer"><span data-i18n="spotNaverDir">🗺️ Naver Map Directions</span></a>
+                </div>
+              </div>
+              <div class="mp-spot" data-spot="seongsu">
+                <span class="sp-name" data-i18n="spot_seongsu">Seongsu-dong concept stores · pop-ups</span>
+                <div class="sp-acts">
+                  <a class="sp-btn gmap" href="https://www.google.com/maps/search/?api=1&amp;query=Seongsu-dong%20Seoul" target="_blank" rel="noopener noreferrer"><span data-i18n="spotGmap">Google Maps</span><span class="sp-arrow" aria-hidden="true">↗</span></a>
+                  <a class="sp-btn nmap" href="https://map.naver.com/v5/search/%EC%84%B1%EC%88%98%EB%8F%99%20%ED%8E%B8%EC%A7%91%EC%83%B5" target="_blank" rel="noopener noreferrer"><span data-i18n="spotNaverDir">🗺️ Naver Map Directions</span></a>
+                </div>
+              </div>
+              <div class="mp-spot" data-spot="hannam">
+                <span class="sp-name" data-i18n="spot_hannam">Hannam-dong luxury · vintage street</span>
+                <div class="sp-acts">
+                  <a class="sp-btn gmap" href="https://www.google.com/maps/search/?api=1&amp;query=Hannam-dong%20Seoul" target="_blank" rel="noopener noreferrer"><span data-i18n="spotGmap">Google Maps</span><span class="sp-arrow" aria-hidden="true">↗</span></a>
+                  <a class="sp-btn nmap" href="https://map.naver.com/v5/search/%ED%95%9C%EB%82%A8%EB%8F%99%20%EB%AA%85%ED%92%88%EA%B1%B0%EB%A6%AC" target="_blank" rel="noopener noreferrer"><span data-i18n="spotNaverDir">🗺️ Naver Map Directions</span></a>
+                </div>
+              </div>
+              <div class="mp-spot" data-spot="dongmyo">
+                <span class="sp-name" data-i18n="spot_dongmyo">Dongmyo Flea Market</span>
+                <div class="sp-acts">
+                  <a class="sp-btn gmap" href="https://www.google.com/maps/search/?api=1&amp;query=Dongmyo%20Flea%20Market%20Seoul" target="_blank" rel="noopener noreferrer"><span data-i18n="spotGmap">Google Maps</span><span class="sp-arrow" aria-hidden="true">↗</span></a>
+                  <a class="sp-btn nmap" href="https://map.naver.com/v5/search/%EB%8F%99%EB%AC%98%20%EB%B2%BC%EB%A3%A9%EC%8B%9C%EC%9E%A5" target="_blank" rel="noopener noreferrer"><span data-i18n="spotNaverDir">🗺️ Naver Map Directions</span></a>
+                </div>
+              </div>
+              <div class="mp-spot" data-spot="ojangdong">
+                <span class="sp-name" data-i18n="spot_ojangdong">91 Plus · Ojang-dong grilled squid &amp; local cafe</span>
+                <div class="sp-acts">
+                  <a class="sp-btn gmap" href="https://www.google.com/maps/search/?api=1&amp;query=91%ED%94%8C%EB%9F%AC%EC%8A%A4%20%EC%84%9C%EC%9A%B8%20%EC%A4%91%EA%B5%AC%20%EC%9D%84%EC%A7%80%EB%A1%9C38%EA%B8%B8%2040" target="_blank" rel="noopener noreferrer"><span data-i18n="spotGmap">Google Maps</span><span class="sp-arrow" aria-hidden="true">↗</span></a>
+                  <a class="sp-btn nmap" href="https://map.naver.com/v5/search/%EC%84%9C%EC%9A%B8%20%EC%A4%91%EA%B5%AC%20%EC%9D%84%EC%A7%80%EB%A1%9C38%EA%B8%B8%2040" target="_blank" rel="noopener noreferrer"><span data-i18n="spotNaverDir">🗺️ Naver Map Directions</span></a>
+                </div>
+              </div>
             </div>
           </div>
         </div>
@@ -1326,7 +1356,7 @@ html[data-theme="light"] .empty svg.loupe path:nth-of-type(2){stroke:#059669}
     </section>
   </main>
 
-  <footer class="foot">K-VERIFY · KOREA AUTHENTICITY &amp; PRICE SCANNER · FX 2026-12-21 · v11.1</footer>
+  <footer class="foot">K-VERIFY · KOREA AUTHENTICITY &amp; PRICE SCANNER · FX 2026-12-21 · v11.2</footer>
 </div>
 
 <!-- ================= v11.0: SHOW TO STAFF — big Korean phrase card for foreign travelers ================= -->
@@ -1592,19 +1622,28 @@ var I18N = {
     mapItemLabel: "Searching for",
     mapGoogle: "Google Maps ↗",
     mapNaver: "Naver Map ↗",
+    spotGmap: "Google Maps",
+    spotNaverDir: "🗺️ Naver Map Directions",
     mapGenericQuery: "official brand store",
     mapLocNear: "Near your location · {lat}, {lng}",
     mapLocPending: "Checking your location…",
     mapLocSeoul: "Searching around Seoul (location off)",
-    mapSpotsTitle: "Seoul shopping & verification spots",
+    mapSpotsTitle: "Seoul shopping & verification spots (5)",
     spot_myeongdong: "Myeongdong duty-free · flagship stores",
     spot_seongsu: "Seongsu-dong concept stores · pop-ups",
     spot_hannam: "Hannam-dong luxury · vintage street",
     spot_dongmyo: "Dongmyo Flea Market",
+    spot_ojangdong: "91 Plus · Ojang-dong grilled squid & local cafe",
     spotQ_myeongdong: "Myeongdong duty free shop Seoul",
     spotQ_seongsu: "Seongsu-dong Seoul",
     spotQ_hannam: "Hannam-dong Seoul",
     spotQ_dongmyo: "Dongmyo Flea Market Seoul",
+    spotQ_ojangdong: "91플러스 서울 중구 을지로38길 40",
+    spotNQ_myeongdong: "명동 면세점",
+    spotNQ_seongsu: "성수동 편집샵",
+    spotNQ_hannam: "한남동 명품거리",
+    spotNQ_dongmyo: "동묘 벼룩시장",
+    spotNQ_ojangdong: "서울 중구 을지로38길 40",
     searchPh: "Search by product name — e.g. Starbucks Americano",
     searchAria: "Product name",
     searchBtn: "Search",
@@ -1804,19 +1843,28 @@ var I18N = {
     mapItemLabel: "검색 품목",
     mapGoogle: "Google 지도 ↗",
     mapNaver: "네이버 지도 ↗",
+    spotGmap: "구글 지도",
+    spotNaverDir: "🗺️ 네이버지도 길 찾기",
     mapGenericQuery: "정품 매장",
     mapLocNear: "내 위치 주변 · {lat}, {lng}",
     mapLocPending: "내 위치 확인 중…",
     mapLocSeoul: "서울 기준 검색 (위치 권한 꺼짐)",
-    mapSpotsTitle: "서울 쇼핑·검증 스팟 4곳",
+    mapSpotsTitle: "서울 쇼핑·검증 스팟 5곳",
     spot_myeongdong: "명동 면세점·플래그십",
     spot_seongsu: "성수동 편집샵·팝업",
     spot_hannam: "한남동 명품·빈티지 거리",
     spot_dongmyo: "동묘 벼룩시장",
+    spot_ojangdong: "91플러스 · 오장동 직화 오징어 & 로컬 카페",
     spotQ_myeongdong: "명동 면세점",
     spotQ_seongsu: "성수동 편집샵",
     spotQ_hannam: "한남동 명품거리",
     spotQ_dongmyo: "동묘 벼룩시장",
+    spotQ_ojangdong: "91플러스 서울 중구 을지로38길 40",
+    spotNQ_myeongdong: "명동 면세점",
+    spotNQ_seongsu: "성수동 편집샵",
+    spotNQ_hannam: "한남동 명품거리",
+    spotNQ_dongmyo: "동묘 벼룩시장",
+    spotNQ_ojangdong: "서울 중구 을지로38길 40",
     searchPh: "제품 이름으로 가격 검색 (예: 스타벅스 아메리카노)",
     searchAria: "제품 이름",
     searchBtn: "검색",
@@ -2016,19 +2064,28 @@ var I18N = {
     mapItemLabel: "検索する商品",
     mapGoogle: "Google マップ ↗",
     mapNaver: "Naver マップ ↗",
+    spotGmap: "Google マップ",
+    spotNaverDir: "🗺️ Naverマップ案内",
     mapGenericQuery: "正規販売店",
     mapLocNear: "現在地周辺 · {lat}, {lng}",
     mapLocPending: "位置情報を確認中…",
     mapLocSeoul: "ソウル基準で検索（位置情報オフ）",
-    mapSpotsTitle: "ソウルのショッピング・確認スポット4選",
+    mapSpotsTitle: "ソウルのショッピング・確認スポット5選",
     spot_myeongdong: "明洞 免税店・旗艦店",
     spot_seongsu: "聖水洞 セレクトショップ・ポップアップ",
     spot_hannam: "漢南洞 ラグジュアリー・ヴィンテージ通り",
     spot_dongmyo: "東廟 蚤の市",
+    spot_ojangdong: "91プラス · オジャンドン直火イカ＆ローカルカフェ",
     spotQ_myeongdong: "明洞 免税店 ソウル",
     spotQ_seongsu: "聖水洞 セレクトショップ ソウル",
     spotQ_hannam: "漢南洞 ラグジュアリー通り ソウル",
     spotQ_dongmyo: "東廟の蚤の市 ソウル",
+    spotQ_ojangdong: "91플러스 서울 중구 을지로38길 40",
+    spotNQ_myeongdong: "명동 면세점",
+    spotNQ_seongsu: "성수동 편집샵",
+    spotNQ_hannam: "한남동 명품거리",
+    spotNQ_dongmyo: "동묘 벼룩시장",
+    spotNQ_ojangdong: "서울 중구 을지로38길 40",
     searchPh: "商品名で価格検索（例：スターバックス アメリカーノ）",
     searchAria: "商品名",
     searchBtn: "検索",
@@ -2228,19 +2285,28 @@ var I18N = {
     mapItemLabel: "搜索商品",
     mapGoogle: "Google 地图 ↗",
     mapNaver: "Naver 地图 ↗",
+    spotGmap: "Google 地图",
+    spotNaverDir: "🗺️ Naver地图导航",
     mapGenericQuery: "官方门店",
     mapLocNear: "当前位置附近 · {lat}, {lng}",
     mapLocPending: "正在确认位置…",
     mapLocSeoul: "按首尔搜索（定位关闭）",
-    mapSpotsTitle: "首尔购物·验货 4 个地点",
+    mapSpotsTitle: "首尔购物·验货 5 个地点",
     spot_myeongdong: "明洞 免税店·旗舰店",
     spot_seongsu: "圣水洞 买手店·快闪店",
     spot_hannam: "汉南洞 奢侈品·复古街",
     spot_dongmyo: "东庙 跳蚤市场",
+    spot_ojangdong: "91 Plus · 五壮洞直火鱿鱼 & 本地咖啡厅",
     spotQ_myeongdong: "明洞 免税店 首尔",
     spotQ_seongsu: "圣水洞 买手店 首尔",
     spotQ_hannam: "汉南洞 奢侈品街 首尔",
     spotQ_dongmyo: "东庙 跳蚤市场 首尔",
+    spotQ_ojangdong: "91플러스 서울 중구 을지로38길 40",
+    spotNQ_myeongdong: "명동 면세점",
+    spotNQ_seongsu: "성수동 편집샵",
+    spotNQ_hannam: "한남동 명품거리",
+    spotNQ_dongmyo: "동묘 벼룩시장",
+    spotNQ_ojangdong: "서울 중구 을지로38길 40",
     searchPh: "按商品名查价（例：星巴克美式咖啡）",
     searchAria: "商品名称",
     searchBtn: "搜索",
@@ -4064,7 +4130,12 @@ function renderResult(keepAsk){
 }
 
 /* ======================= v5: nearby stores & spots ======================= */
-var MAP_SPOTS = ['myeongdong','seongsu','hannam','dongmyo'];
+var MAP_SPOTS = ['myeongdong','seongsu','hannam','dongmyo','ojangdong'];   // v11.2: + 91 Plus Ojang-dong local spot
+
+function naverSearchUrl(q){
+  // v11.2: Naver Map one-click search/directions link (v5 search path)
+  return 'https://map.naver.com/v5/search/' + encodeURIComponent(q);
+}
 
 function mapItemQuery(){
   var r = state.result;
@@ -4107,8 +4178,12 @@ function renderMapPanel(){
   $('mapNaver').href = u.n;
   for (var i = 0; i < MAP_SPOTS.length; i++) {
     var k = MAP_SPOTS[i];
-    var a = document.querySelector('.mp-spot[data-spot="' + k + '"]');
-    if (a) a.href = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(t('spotQ_' + k));
+    var row = document.querySelector('.mp-spot[data-spot="' + k + '"]');
+    if (!row) continue;
+    var ga = row.querySelector('.sp-btn.gmap');
+    var na = row.querySelector('.sp-btn.nmap');
+    if (ga) ga.href = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(t('spotQ_' + k));
+    if (na) na.href = naverSearchUrl(t('spotNQ_' + k) || t('spotQ_' + k));   // v11.2: 🗺️ Naver Map directions per spot
   }
   var locEl = $('mapLoc');
   var locTx = $('mapLocText');
