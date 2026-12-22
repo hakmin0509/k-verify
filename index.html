@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-wide data-version="v10.5">
+<html lang="en" data-wide data-version="v11.0">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -12,7 +12,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<meta name="app-version" content="v10.5">
+<meta name="app-version" content="v11.0">
 <script>
 /* v8: apply the saved/system theme before first paint to avoid a flash */
 (function(){try{
@@ -386,6 +386,107 @@ html[data-theme="light"] .shop-link.coupang{color:#B93D12; background:rgba(255,9
   .hist-toggle{padding:0 11px; font-size:12px}
   .hist-item{gap:7px}
 }
+
+/* ---------- v11.0: traveler info box (usage tip · allergen / diet chips) ---------- */
+.travel-box{margin-top:12px; padding:11px 12px; border-radius:14px; background:var(--deep); border:1px solid var(--line)}
+.travel-box[hidden]{display:none !important}
+.travel-head{margin:0; font-size:11.5px; font-weight:750; color:var(--muted)}
+.travel-tip{margin:6px 0 0; font-size:12.5px; line-height:1.55; color:var(--bodyText)}
+.travel-tip[hidden]{display:none !important}
+.travel-sub{margin:9px 0 5px; font-size:10.5px; font-weight:750; color:var(--faint); letter-spacing:.01em}
+.travel-sub[hidden]{display:none !important}
+.travel-chips{display:flex; flex-wrap:wrap; gap:6px}
+.travel-chip{display:inline-flex; align-items:center; gap:4px; max-width:100%; padding:4px 9px; border-radius:999px;
+  font-size:11.5px; font-weight:750; line-height:1.25; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+  border:1px solid rgba(var(--goldRgb),.5); background:var(--goldBg); color:var(--gold)}
+.travel-chip[data-tone="ok"]{border-color:rgba(var(--emeraldRgb),.5); background:var(--emeraldBg); color:var(--emeraldText)}
+html[data-theme="light"] .travel-chip{color:#92400E}
+html[data-theme="light"] .travel-chip[data-tone="ok"]{color:#047857}
+/* ---------- v11.0: traveler actions (show to staff · add to trip cart) ---------- */
+.tv-actions{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:8px; margin-top:12px}
+.tv-btn{display:flex; align-items:center; justify-content:center; min-width:0; min-height:46px; padding:0 8px; border-radius:13px;
+  border:1px solid var(--line2); background:var(--btnGrad); color:var(--text); font-size:12.5px; font-weight:800; line-height:1.2; font-family:inherit}
+.tv-btn > span{min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.tv-btn:active{transform:translateY(1px)}
+.tv-btn.staff{border-color:rgba(var(--goldRgb),.55); color:var(--gold); background:var(--goldBg)}
+.tv-btn.cart-btn[data-added="1"]{border-color:rgba(var(--emeraldRgb),.55); color:var(--emeraldText); background:var(--emeraldBg)}
+.tv-btn:disabled{opacity:.45}
+@media (max-width:360px){ .tv-btn{font-size:11.5px; padding:0 6px} }
+/* ---------- v11.0: trip spending & tax refund cart (kverify_trip_cart_v1) ---------- */
+.cart-sec{margin-top:10px}
+.cart-sec[hidden]{display:none !important}
+.cart-toggle{display:flex; align-items:center; justify-content:space-between; gap:10px; width:100%; min-height:44px; padding:0 13px;
+  border:1px solid var(--line2); border-radius:13px; background:var(--fill); color:var(--text);
+  font-size:12.5px; font-weight:750; letter-spacing:.005em; text-align:left; line-height:1.3; font-family:inherit;
+  transition:border-color .15s, background .15s, color .15s}
+.cart-toggle:hover{border-color:rgba(var(--emeraldRgb),.45)}
+.cart-toggle:active{transform:translateY(1px)}
+.cart-toggle[aria-expanded="true"]{border-color:rgba(var(--emeraldRgb),.5); background:var(--emeraldBg); color:var(--emeraldText)}
+.cart-toggle .ht-label{display:flex; align-items:center; gap:6px; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.cart-panel{margin-top:8px; padding:11px 12px; border:1px solid var(--line); border-radius:16px; background:var(--deep); animation:mapIn .18s ease-out}
+.cart-sub{margin:0 0 4px; font-size:10.5px; color:var(--muted); line-height:1.4}
+.cart-list{display:flex; flex-direction:column}
+.cart-item{display:flex; flex-direction:column; gap:5px; padding:9px 0; border-bottom:1px solid var(--line)}
+.cart-item:last-child{border-bottom:0}
+.cart-top{display:flex; align-items:center; gap:8px}
+.cart-bot{display:flex; align-items:center; gap:6px}
+.cart-main{flex:1; min-width:0}
+.cart-name{display:block; font-size:12.5px; font-weight:750; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.cart-unit{flex:1; min-width:0; font-family:var(--mono); font-size:10.5px; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.cart-qty{display:flex; align-items:center; gap:2px; flex:none}
+.cart-qbtn{width:36px; height:36px; border-radius:9px; border:1px solid var(--line2); background:var(--fill); color:var(--text); font-size:16px; font-weight:800; line-height:1; font-family:inherit}
+.cart-qbtn:active{transform:translateY(1px)}
+.cart-qn{min-width:20px; text-align:center; font-family:var(--mono); font-size:12.5px; font-weight:800}
+.cart-line{flex:none; min-width:60px; text-align:right; font-family:var(--mono); font-size:12px; font-weight:800; white-space:nowrap}
+.cart-del{flex:none; width:36px; height:36px; border-radius:9px; border:1px solid rgba(var(--redRgb),.4); background:var(--redBg); color:var(--red); font-size:13px; font-weight:800; font-family:inherit}
+.cart-del:active{transform:translateY(1px)}
+.cart-sum{margin-top:10px; padding-top:10px; border-top:1px dashed var(--line2)}
+.cart-total{display:flex; align-items:baseline; justify-content:space-between; gap:8px; flex-wrap:wrap}
+.cart-total-k{font-size:11.5px; font-weight:750; color:var(--muted)}
+.cart-total-v{font-family:var(--mono); font-size:19px; font-weight:800; color:var(--text); letter-spacing:-.01em}
+.cart-fx{margin:5px 0 0; font-family:var(--mono); font-size:10.5px; font-weight:650; color:var(--soft); line-height:1.45}
+.cart-tax{margin-top:9px; padding:8px 10px; border-radius:11px; background:var(--emeraldBg); border:1px solid rgba(var(--emeraldRgb),.35)}
+.cart-tax[data-state="off"]{background:var(--goldBg); border-color:rgba(var(--goldRgb),.4)}
+.cart-tax-k{display:block; font-size:10.5px; font-weight:750; color:var(--muted)}
+.cart-tax-v{display:block; margin-top:2px; font-family:var(--mono); font-size:14px; font-weight:800; color:var(--emeraldText); line-height:1.3}
+.cart-tax[data-state="off"] .cart-tax-v{font-family:var(--sans); font-size:12px; font-weight:650; color:var(--gold)}
+.cart-tax-fx{display:block; margin-top:2px; font-family:var(--mono); font-size:10px; font-weight:650; color:var(--soft); line-height:1.4}
+.cart-tax-fx[hidden]{display:none !important}
+.cart-tip{margin:6px 0 0; font-size:10px; color:var(--faint); line-height:1.45}
+.cart-foot{display:flex; justify-content:flex-end; margin-top:8px}
+.cart-clear{min-height:36px; padding:0 12px; border-radius:9px; border:1px solid rgba(var(--redRgb),.45); background:var(--redBg); color:var(--red); font-size:11.5px; font-weight:750; font-family:inherit}
+.cart-clear:active{transform:translateY(1px)}
+@media (max-width:380px){
+  .cart-toggle{padding:0 11px; font-size:12px}
+  .cart-qbtn{width:34px; height:34px}
+  .cart-del{width:34px; height:34px}
+  .cart-line{min-width:54px; font-size:11.5px}
+}
+/* ---------- v11.0: show-to-staff big Korean phrase card (full-screen modal) ---------- */
+.staff-modal{position:fixed; inset:0; z-index:90; display:flex; flex-direction:column; overflow:auto; -webkit-overflow-scrolling:touch;
+  background:var(--bodyBg); color:var(--text);
+  padding:calc(14px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom))}
+.staff-modal[hidden]{display:none !important}
+.staff-inner{flex:1; display:flex; flex-direction:column; width:100%; min-height:0; margin:0 auto}
+@media (min-width:600px){ .staff-inner{max-width:540px} }
+.staff-top{display:flex; align-items:flex-start; gap:10px}
+.staff-head{flex:1; min-width:0}
+.staff-kicker{font-family:var(--mono); font-size:10.5px; font-weight:800; letter-spacing:.06em; color:var(--gold)}
+.staff-prod{margin:3px 0 0; font-size:17px; font-weight:850; line-height:1.3; letter-spacing:-.01em; word-break:keep-all; overflow-wrap:anywhere}
+.staff-prod[hidden]{display:none !important}
+.staff-close{flex:none; min-height:44px; padding:0 14px; border-radius:12px; border:1px solid var(--line2); background:var(--btnGrad); color:var(--text); font-size:13px; font-weight:800; font-family:inherit}
+.staff-close:active{transform:translateY(1px)}
+.staff-tabs{display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:6px; margin-top:14px}
+.staff-tab{min-height:46px; padding:4px 4px; border-radius:11px; border:1px solid var(--line2); background:var(--fill); color:var(--soft);
+  font-size:10.5px; font-weight:750; line-height:1.25; font-family:inherit; word-break:keep-all}
+.staff-tab[aria-selected="true"]{border-color:rgba(var(--emeraldRgb),.65); background:var(--emeraldBg); color:var(--emeraldText)}
+.staff-stage{flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:22px 4px; min-height:46vh}
+.staff-ko{margin:0; font-size:clamp(30px, 9.5vw, 46px); font-weight:900; line-height:1.32; letter-spacing:-.02em; word-break:keep-all; color:var(--text)}
+.staff-tr{margin:16px 0 0; font-size:clamp(15px, 4.2vw, 19px); font-weight:650; line-height:1.45; color:var(--muted); word-break:keep-all}
+.staff-nav{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:8px}
+.staff-navbtn{min-height:48px; border-radius:13px; border:1px solid var(--line2); background:var(--btnGrad); color:var(--text); font-size:13px; font-weight:800; font-family:inherit}
+.staff-navbtn:active{transform:translateY(1px)}
+.staff-hint{margin:10px 0 0; text-align:center; font-size:11px; color:var(--faint); line-height:1.4}
 
 /* ---------- v7: settings bottom sheet / modal (AI vision API · model · live search) ---------- */
 body.modal-open{overflow:hidden}
@@ -981,6 +1082,34 @@ html[data-theme="light"] .empty svg.loupe path:nth-of-type(2){stroke:#059669}
           <div class="hist-list" id="histList"></div>
         </div>
       </div>
+
+      <!-- v11.0: trip spending & combined tax refund cart (localStorage kverify_trip_cart_v1) -->
+      <div class="cart-sec" id="cartSec" hidden>
+        <button type="button" class="cart-toggle" id="cartToggle" aria-expanded="false" aria-controls="cartPanel">
+          <span class="ht-label"><span id="cartToggleLabel"></span></span>
+          <span class="mt-chev" aria-hidden="true">▾</span>
+        </button>
+        <div class="cart-panel" id="cartPanel" hidden>
+          <p class="cart-sub" id="cartSub"></p>
+          <div class="cart-list" id="cartList"></div>
+          <div class="cart-sum">
+            <div class="cart-total">
+              <span class="cart-total-k" id="cartTotalK"></span>
+              <span class="cart-total-v" id="cartTotalKrw">₩0</span>
+            </div>
+            <p class="cart-fx" id="cartFx"></p>
+            <div class="cart-tax" id="cartTax" data-state="ok">
+              <span class="cart-tax-k" id="cartTaxK"></span>
+              <span class="cart-tax-v" id="cartTaxVal">—</span>
+              <span class="cart-tax-fx" id="cartTaxFx" hidden></span>
+            </div>
+            <p class="cart-tip" id="cartTaxTip"></p>
+            <div class="cart-foot">
+              <button type="button" class="cart-clear" id="cartClear">Clear cart</button>
+            </div>
+          </div>
+        </div>
+      </div>
     </section>
 
     <!-- ================= RESULT ================= -->
@@ -1076,6 +1205,14 @@ html[data-theme="light"] .empty svg.loupe path:nth-of-type(2){stroke:#059669}
 
         <p class="res-summary" id="resSummary"></p>
 
+        <!-- v11.0: traveler usage tip & allergen chips (shown only when the result has them) -->
+        <div class="travel-box" id="travelBox" hidden>
+          <p class="travel-head" id="travelHead">🧴 Usage · Ingredients / Cautions</p>
+          <p class="travel-tip" id="travelTip" hidden></p>
+          <p class="travel-sub" id="travelSub" hidden></p>
+          <div class="travel-chips" id="travelChips"></div>
+        </div>
+
         <div class="checks" id="checks"></div>
 
         <div class="price-box">
@@ -1125,6 +1262,12 @@ html[data-theme="light"] .empty svg.loupe path:nth-of-type(2){stroke:#059669}
             <span class="tax-fx" id="taxFx"></span>
           </div>
           <p class="tax-tip" id="taxTip"></p>
+        </div>
+
+        <!-- v11.0: traveler actions — big Korean staff card & trip spending cart -->
+        <div class="tv-actions">
+          <button type="button" class="tv-btn staff" id="staffShowBtn"><span id="staffShowBtnLabel">💬 Show to Staff</span></button>
+          <button type="button" class="tv-btn cart-btn" id="cartAddBtn" data-added="0"><span id="cartAddBtnLabel">🧳 Add to cart</span></button>
         </div>
 
         <p class="disc">
@@ -1182,7 +1325,30 @@ html[data-theme="light"] .empty svg.loupe path:nth-of-type(2){stroke:#059669}
     </section>
   </main>
 
-  <footer class="foot">K-VERIFY · KOREA AUTHENTICITY &amp; PRICE SCANNER · FX 2026-12-21 · v10.5</footer>
+  <footer class="foot">K-VERIFY · KOREA AUTHENTICITY &amp; PRICE SCANNER · FX 2026-12-21 · v11.0</footer>
+</div>
+
+<!-- ================= v11.0: SHOW TO STAFF — big Korean phrase card for foreign travelers ================= -->
+<div class="staff-modal" id="staffModal" hidden role="dialog" aria-modal="true" aria-labelledby="staffProd">
+  <div class="staff-inner">
+    <div class="staff-top">
+      <div class="staff-head">
+        <div class="staff-kicker" id="staffKicker">SHOW TO STAFF</div>
+        <h2 class="staff-prod" id="staffProd"></h2>
+      </div>
+      <button type="button" class="staff-close" id="staffClose">✕ <span data-i18n="staffCloseTxt">Close</span></button>
+    </div>
+    <div class="staff-tabs" role="tablist" aria-label="Phrases" id="staffTabs"></div>
+    <div class="staff-stage">
+      <p class="staff-ko" id="staffKo" lang="ko"></p>
+      <p class="staff-tr" id="staffTr"></p>
+    </div>
+    <div class="staff-nav">
+      <button type="button" class="staff-navbtn" id="staffPrev">‹</button>
+      <button type="button" class="staff-navbtn" id="staffNext">›</button>
+    </div>
+    <p class="staff-hint" id="staffHint" data-i18n="staffHint">Show this screen to the store staff.</p>
+  </div>
 </div>
 
 <!-- ================= v7: SETTINGS SHEET (AI vision API · model · live search) ================= -->
@@ -1468,7 +1634,27 @@ var I18N = {
     histClear: "Clear all",
     histKindNew: "NEW",
     histKindResale: "RESALE",
-    barcodeDetected: "🏷️ Barcode detected: {code}"
+    barcodeDetected: "🏷️ Barcode detected: {code}",
+    travelTitle: "🧴 How to use · Ingredients / Cautions",
+    travelAllergenLabel: "⚠ Allergens / diet notes",
+    staffBtn: "💬 Show to Staff",
+    staffKicker: "SHOW TO STAFF",
+    staffCloseTxt: "Close",
+    staffHint: "Show this screen to the store staff.",
+    staffPrev: "Prev",
+    staffNext: "Next",
+    cartToggleLabel: "🧳 My Trip Cart ({n} items · {total})",
+    cartSub: "Trip spending & combined tax refund estimate",
+    cartTotalK: "Total spent",
+    cartTaxK: "🧾 Combined tax refund estimate",
+    cartTaxUnder: "Add {diff} more to qualify for a tax refund (min ₩15,000)",
+    cartTaxTip: "Tax refund is per store purchase of ₩15,000+ · bring your passport · at tax-free shops",
+    cartClear: "Clear cart",
+    cartAdd: "🧳 Add to cart",
+    cartAdded: "✓ Added",
+    cartMinus: "Decrease quantity",
+    cartPlus: "Increase quantity",
+    cartRemove: "Remove item"
   },
   ko: {
     docTitle: "K-Verify · 한국 정품·시세 스캐너",
@@ -1660,7 +1846,27 @@ var I18N = {
     histClear: "전체 비우기",
     histKindNew: "새상품",
     histKindResale: "중고",
-    barcodeDetected: "🏷️ 바코드 인식: {code}"
+    barcodeDetected: "🏷️ 바코드 인식: {code}",
+    travelTitle: "🧴 사용법·성분 / 주의사항",
+    travelAllergenLabel: "⚠ 주의 성분 · 참고",
+    staffBtn: "💬 점원에게 보여주기",
+    staffKicker: "점원에게 보여주세요",
+    staffCloseTxt: "닫기",
+    staffHint: "이 화면을 점원에게 보여주세요.",
+    staffPrev: "이전",
+    staffNext: "다음",
+    cartToggleLabel: "🧳 내 여행 바구니 ({n}개 · 총 {total})",
+    cartSub: "여행 지출과 합산 택스 리펀드 예상액",
+    cartTotalK: "총 지출 금액",
+    cartTaxK: "🧾 합산 예상 택스 리펀드",
+    cartTaxUnder: "{diff} 더 사면 택스 리펀드 환급 가능 (₩15,000 이상 구매 기준)",
+    cartTaxTip: "택스 리펀드는 매장별 1회 ₩15,000 이상 구매 기준 · 여권 지참 · 사후면세점",
+    cartClear: "비우기",
+    cartAdd: "🧳 바구니 담기",
+    cartAdded: "✓ 담김",
+    cartMinus: "수량 줄이기",
+    cartPlus: "수량 늘리기",
+    cartRemove: "품목 삭제"
   },
   ja: {
     docTitle: "K-Verify · 韓国 正規品・相場スキャナー",
@@ -1852,7 +2058,27 @@ var I18N = {
     histClear: "すべて削除",
     histKindNew: "新商品",
     histKindResale: "中古",
-    barcodeDetected: "🏷️ バーコード認識: {code}"
+    barcodeDetected: "🏷️ バーコード認識: {code}",
+    travelTitle: "🧴 使い方・成分／注意事項",
+    travelAllergenLabel: "⚠ 注意成分・参考",
+    staffBtn: "💬 店員に見せる",
+    staffKicker: "店員に見せてください",
+    staffCloseTxt: "閉じる",
+    staffHint: "この画面を店員に見せてください。",
+    staffPrev: "前へ",
+    staffNext: "次へ",
+    cartToggleLabel: "🧳 旅行カート（{n}点 · 合計 {total}）",
+    cartSub: "旅行の出費と合算免税還付の目安",
+    cartTotalK: "合計支出",
+    cartTaxK: "🧾 合算免税還付の目安",
+    cartTaxUnder: "あと {diff} で免税還付の対象（₩15,000以上）",
+    cartTaxTip: "免税還付は店舗ごと1回 ₩15,000以上の購入が対象 · パスポート持参 · 免税店にて",
+    cartClear: "カートを空に",
+    cartAdd: "🧳 カートに入れる",
+    cartAdded: "✓ 追加済み",
+    cartMinus: "数量を減らす",
+    cartPlus: "数量を増やす",
+    cartRemove: "項目を削除"
   },
   zh: {
     docTitle: "K-Verify · 韩国正品·行情扫描器",
@@ -2044,7 +2270,27 @@ var I18N = {
     histClear: "全部清空",
     histKindNew: "新品",
     histKindResale: "二手",
-    barcodeDetected: "🏷️ 条码识别: {code}"
+    barcodeDetected: "🏷️ 条码识别: {code}",
+    travelTitle: "🧴 用法·成分 / 注意事项",
+    travelAllergenLabel: "⚠ 注意成分 · 参考",
+    staffBtn: "💬 给店员看",
+    staffKicker: "请给店员看",
+    staffCloseTxt: "关闭",
+    staffHint: "请把此画面给店员看。",
+    staffPrev: "上一个",
+    staffNext: "下一个",
+    cartToggleLabel: "🧳 我的旅行购物车（{n}件 · 合计 {total}）",
+    cartSub: "旅行支出与合计退税估算",
+    cartTotalK: "总支出",
+    cartTaxK: "🧾 合计预计退税",
+    cartTaxUnder: "再买 {diff} 即可办理退税（满 ₩15,000）",
+    cartTaxTip: "退税按单店单次消费满 ₩15,000 计算 · 需带护照 · 免税店适用",
+    cartClear: "清空",
+    cartAdd: "🧳 加入购物车",
+    cartAdded: "✓ 已加入",
+    cartMinus: "减少数量",
+    cartPlus: "增加数量",
+    cartRemove: "删除项目"
   }
 };
 
@@ -2054,7 +2300,7 @@ var GEMINI_MODEL = 'gemini-3.5-flash-lite';
 var OPENAI_MODEL = 'gpt-6.3-astra';
 var CK_ORDER = ['logo','stitch','engrave','hardware','tag'];
 var CK_EN = { logo:'Logo & Font', stitch:'Stitching & Edge', engrave:'Engraving & Serial', hardware:'Hardware & Zipper', tag:'Tag & Packaging' };
-var LS = { lang:'kverify_lang', provider:'kverify_provider', gemini:'kverify_gemini_key', openai:'kverify_openai_key', enhance:'kverify_enhance', liveAuto:'kverify_live_auto', search:'kverify_search', theme:'kverify_theme', history:'kverify_history_v1' };
+var LS = { lang:'kverify_lang', provider:'kverify_provider', gemini:'kverify_gemini_key', openai:'kverify_openai_key', enhance:'kverify_enhance', liveAuto:'kverify_live_auto', search:'kverify_search', theme:'kverify_theme', history:'kverify_history_v1', cart:'kverify_trip_cart_v1' };
 
 /* ======================= sample data ======================= */
 var SAMPLES = {
@@ -2250,17 +2496,25 @@ function genericData(lang){
 var TEXT_DEMOS = [
   { key: 'squid40', re: /빅숏다리|빅쫄다리|오징어\s*40|squid|イカ|鱿鱼/i, price: { kind: 'new', store: 2500, online: 2180, retail: 3000 },
     L: {
-      en: { name: "Big Squid Snack 40g", cat: "Convenience-store dried snack · new", summary: "A new dried-squid snack sold at convenience stores. Shelf price about ₩2,500; lowest online price about ₩2,180 (roughly 13% cheaper online).", source: "Built-in demo · CU/GS25 shelf price / Coupang low example" },
-      ko: { name: "빅숏다리 40g", cat: "편의점 건어물 간식 · 새상품", summary: "편의점에서 파는 새상품 오징어 건어물 간식입니다. 매장가 2,500원, 온라인 최저가 2,180원 수준으로 온라인가가 약 13% 낮습니다.", source: "내장 데모 · CU·GS25 매장가 / 쿠팡 최저가 예시" },
-      ja: { name: "ビッグイカスナック 40g", cat: "コンビニ乾物スナック・新商品", summary: "コンビニで売られている新商品のイカ乾物スナックです。店頭価格 約2,500ウォン、オンライン最安 約2,180ウォン（約13%安）。", source: "内蔵デモ · CU・GS25 店頭価格 / Coupang 最安例" },
-      zh: { name: "大鱿鱼条 40g", cat: "便利店海鲜干货零食 · 新品", summary: "便利店在售的新品鱿鱼干零食。门店价约 2,500 韩元，线上最低约 2,180 韩元（低约 13%）。", source: "内置演示 · CU/GS25 门店价 / Coupang 最低价示例" }
+      en: { name: "Big Squid Snack 40g", cat: "Convenience-store dried snack · new", summary: "A new dried-squid snack sold at convenience stores. Shelf price about ₩2,500; lowest online price about ₩2,180 (roughly 13% cheaper online).", source: "Built-in demo · CU/GS25 shelf price / Coupang low example",
+        usageTip: "Tear open and eat right away; reseal and keep cool if any is left. Pairs well with beer or a cold drink.", allergens: ["Squid (mollusk)", "Wheat", "Soy"] },
+      ko: { name: "빅숏다리 40g", cat: "편의점 건어물 간식 · 새상품", summary: "편의점에서 파는 새상품 오징어 건어물 간식입니다. 매장가 2,500원, 온라인 최저가 2,180원 수준으로 온라인가가 약 13% 낮습니다.", source: "내장 데모 · CU·GS25 매장가 / 쿠팡 최저가 예시",
+        usageTip: "개봉 후 바로 드시고, 남으면 밀봉해 서늘한 곳에 보관하세요. 맥주·음료와 잘 어울립니다.", allergens: ["오징어(연체류)", "밀", "대두"] },
+      ja: { name: "ビッグイカスナック 40g", cat: "コンビニ乾物スナック・新商品", summary: "コンビニで売られている新商品のイカ乾物スナックです。店頭価格 約2,500ウォン、オンライン最安 約2,180ウォン（約13%安）。", source: "内蔵デモ · CU・GS25 店頭価格 / Coupang 最安例",
+        usageTip: "開封後はすぐにお召し上がりください。残ったら密閉して涼しい場所へ。ビールや飲み物によく合います。", allergens: ["イカ（軟体類）", "小麦", "大豆"] },
+      zh: { name: "大鱿鱼条 40g", cat: "便利店海鲜干货零食 · 新品", summary: "便利店在售的新品鱿鱼干零食。门店价约 2,500 韩元，线上最低约 2,180 韩元（低约 13%）。", source: "内置演示 · CU/GS25 门店价 / Coupang 最低价示例",
+        usageTip: "开封后请尽快食用，剩余请密封置于阴凉处。配啤酒或冷饮更佳。", allergens: ["鱿鱼（软体类）", "小麦", "大豆"] }
     } },
   { key: 'starbucks', re: /스타벅스|starbucks|スターバックス|星巴克/i, price: { kind: 'new', store: 4500, online: 4200, retail: 4700 },
     L: {
-      en: { name: "Starbucks Americano (Tall)", cat: "Cafe drink · new", summary: "Americano (Tall) at a Starbucks store in Korea. Store menu price about ₩4,500; lowest online gift-card price about ₩4,200.", source: "Built-in demo · Starbucks menu / lowest e-gift price example" },
-      ko: { name: "스타벅스 아메리카노 (톨)", cat: "카페 음료 · 새상품", summary: "스타벅스 매장 메뉴판 기준 아메리카노 톨 사이즈입니다. 매장가 4,500원, 온라인 기프티콘 최저가 약 4,200원 수준입니다.", source: "내장 데모 · 스타벅스 매장 메뉴판 / 기프티콘 최저가 예시" },
-      ja: { name: "スターバックス アメリカーノ (Tall)", cat: "カフェ飲料・新商品", summary: "韓国スターバックスのアメリカーノ Tall です。店頭価格 約4,500ウォン、オンラインギフト券最安 約4,200ウォン。", source: "内蔵デモ · スターバックス メニュー / ギフト券最安例" },
-      zh: { name: "星巴克美式咖啡 (Tall)", cat: "咖啡店饮品 · 新品", summary: "韩国星巴克美式咖啡 Tall。门店价约 4,500 韩元，线上礼品券最低约 4,200 韩元。", source: "内置演示 · 星巴克菜单 / 礼品券最低价示例" }
+      en: { name: "Starbucks Americano (Tall)", cat: "Cafe drink · new", summary: "Americano (Tall) at a Starbucks store in Korea. Store menu price about ₩4,500; lowest online gift-card price about ₩4,200.", source: "Built-in demo · Starbucks menu / lowest e-gift price example",
+        usageTip: "Tall (355 ml) Americano — tell the staff 'Iced or Hot, Tall' when you order.", allergens: ["Caffeine"] },
+      ko: { name: "스타벅스 아메리카노 (톨)", cat: "카페 음료 · 새상품", summary: "스타벅스 매장 메뉴판 기준 아메리카노 톨 사이즈입니다. 매장가 4,500원, 온라인 기프티콘 최저가 약 4,200원 수준입니다.", source: "내장 데모 · 스타벅스 매장 메뉴판 / 기프티콘 최저가 예시",
+        usageTip: "톨(355ml) 사이즈 아메리카노입니다. 매장에서 '아이스/핫'과 '톨' 사이즈를 말하면 됩니다.", allergens: ["카페인"] },
+      ja: { name: "スターバックス アメリカーノ (Tall)", cat: "カフェ飲料・新商品", summary: "韓国スターバックスのアメリカーノ Tall です。店頭価格 約4,500ウォン、オンラインギフト券最安 約4,200ウォン。", source: "内蔵デモ · スターバックス メニュー / ギフト券最安例",
+        usageTip: "Tall（355ml）のアメリカーノです。注文時に「アイス/ホット、Tall」と伝えましょう。", allergens: ["カフェイン"] },
+      zh: { name: "星巴克美式咖啡 (Tall)", cat: "咖啡店饮品 · 新品", summary: "韩国星巴克美式咖啡 Tall。门店价约 4,500 韩元，线上礼品券最低约 4,200 韩元。", source: "内置演示 · 星巴克菜单 / 礼品券最低价示例",
+        usageTip: "Tall（355ml）美式咖啡——点单时说“冰/热，Tall”即可。", allergens: ["咖啡因"] }
     } },
   { key: 'lv', re: /루이비통|louis\s*vuitton|speedy|스피디|ルイ・?ヴィトン|路易威登/i, price: { kind: 'resale', avg: 1850000, low: 1500000, high: 2200000, retail: 2650000 },
     L: {
@@ -2287,7 +2541,8 @@ function textDemoData(key, lang){
   var price;
   if (p.kind === 'new') price = { kind: 'new', avg: p.store, low: null, high: null, retail: p.retail, store: p.store, online: p.online, source: l.source };
   else price = { kind: 'resale', avg: p.avg, low: p.low, high: p.high, retail: p.retail, store: null, online: null, source: l.source };
-  return { name: l.name, cat: l.cat, score: 50, verdict: 'check', summary: l.summary, checks: {}, price: price, lang: lang, grounding: [], textSearch: true, demo: true };
+  return { name: l.name, cat: l.cat, score: 50, verdict: 'check', summary: l.summary, checks: {}, price: price, lang: lang, grounding: [], textSearch: true, demo: true,
+    usageTip: l.usageTip || '', allergens: (l.allergens || []).slice() };   // v11.0: traveler usage tip / allergen chips
 }
 
 function currentData(){
@@ -2339,6 +2594,10 @@ function applyI18n(){
   renderShopLinks();     // v10.5
   renderHistory();       // v10.5
   renderBarcodePill();   // v10.5
+  if ($('staffShowBtnLabel')) $('staffShowBtnLabel').textContent = t('staffBtn');   // v11.0
+  renderCart();          // v11.0
+  updateCartButton();    // v11.0
+  if (!$('staffModal').hidden) renderStaffModal();   // v11.0
   renderHud();
   updateLiveUI();
   updateTrackBadges();   // v10
@@ -3144,6 +3403,312 @@ function updateLiveBarcodeBadge(){
   }
 }
 
+/* ======================= v11.0: traveler info box (usage tip · allergen / diet chips) ======================= */
+function travelAllergenList(d){
+  var out = [];
+  if (!d || !Array.isArray(d.allergens)) return out;
+  for (var i = 0; i < d.allergens.length; i++) {
+    var s = String(d.allergens[i] == null ? '' : d.allergens[i]).replace(/\s+/g, ' ').trim();
+    if (s && out.indexOf(s) < 0) out.push(s.slice(0, 40));
+  }
+  return out.slice(0, 10);
+}
+function isPositiveDietChip(txt){
+  return /^(halal|vegan|vegetarian|할랄|비건|채식|ハラール|ヴィーガン|ベジタリアン|清真|纯素|素食)/i.test(String(txt || '').trim());
+}
+function renderTravelBox(d){
+  var box = $('travelBox');
+  if (!box) return;
+  var tip = (d && d.usageTip) ? String(d.usageTip).replace(/\s+/g, ' ').trim().slice(0, 400) : '';
+  var list = travelAllergenList(d);
+  if (!tip && !list.length) { box.hidden = true; return; }
+  box.hidden = false;
+  $('travelHead').textContent = t('travelTitle');
+  var tipEl = $('travelTip');
+  if (tip) { tipEl.textContent = tip; tipEl.hidden = false; } else { tipEl.textContent = ''; tipEl.hidden = true; }
+  var sub = $('travelSub'), chips = $('travelChips');
+  chips.textContent = '';
+  if (list.length) {
+    sub.hidden = false;
+    sub.textContent = t('travelAllergenLabel');
+    for (var i = 0; i < list.length; i++) {
+      var chip = document.createElement('span');
+      var ok = isPositiveDietChip(list[i]);
+      chip.className = 'travel-chip';
+      chip.setAttribute('data-tone', ok ? 'ok' : 'warn');
+      chip.textContent = (ok ? '✓ ' : '⚠ ') + list[i];
+      chips.appendChild(chip);
+    }
+  } else {
+    sub.hidden = true;
+  }
+}
+
+/* ======================= v11.0: show-to-staff big Korean card (full-screen modal) ======================= */
+var STAFF_PHRASES = [
+  { ko: '이 제품 주세요.', en: "I'd like to buy this.", ja: 'これをください。', zh: '请给我这个。',
+    tab: { en: 'Buy this', ko: '이 제품', ja: 'これ', zh: '买这个' } },
+  { ko: '택스 리펀드(사후면세) 되나요?', en: 'Is tax refund (tax-free) available?', ja: '免税（タックスリファンド）はできますか？', zh: '可以办理退税（免税）吗？',
+    tab: { en: 'Tax refund', ko: '택스 리펀드', ja: '免税', zh: '退税' } },
+  { ko: '카드 결제 되나요?', en: 'Do you accept credit cards?', ja: 'カード払いはできますか？', zh: '可以刷卡吗？',
+    tab: { en: 'Card?', ko: '카드 결제', ja: 'カード', zh: '刷卡' } },
+  { ko: '원산지나 알레르기 성분이 있나요?', en: 'Does this contain allergens? What is the origin?', ja: '原産地やアレルギー成分はありますか？', zh: '有原产地或过敏成分吗？',
+    tab: { en: 'Origin · allergens', ko: '성분·알레르기', ja: '成分・アレルギー', zh: '成分过敏' } }
+];
+var staffIdx = 0;
+
+function staffTranslation(p){
+  if (state.lang === 'ko') return p.en;   // 한국어 선택 시에도 아래에 영어 참고 문장을 함께 보여 준다
+  return p[state.lang] || p.en;
+}
+function renderStaffModal(){
+  var m = $('staffModal');
+  if (!m || m.hidden) return;
+  var d = currentData();
+  var name = (d && d.name && d.name !== '—') ? String(d.name) : '';
+  $('staffProd').textContent = name;
+  $('staffProd').hidden = !name;
+  $('staffKicker').textContent = t('staffKicker');
+  var tabs = $('staffTabs');
+  tabs.textContent = '';
+  for (var i = 0; i < STAFF_PHRASES.length; i++) {
+    (function(idx){
+      var p = STAFF_PHRASES[idx];
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'staff-tab';
+      b.setAttribute('role', 'tab');
+      b.setAttribute('data-idx', String(idx));
+      b.setAttribute('aria-selected', idx === staffIdx ? 'true' : 'false');
+      b.textContent = (idx + 1) + '. ' + (p.tab[state.lang] || p.tab.en);
+      b.addEventListener('click', function(){ staffIdx = idx; renderStaffModal(); });
+      tabs.appendChild(b);
+    })(i);
+  }
+  var cur = STAFF_PHRASES[staffIdx] || STAFF_PHRASES[0];
+  $('staffKo').textContent = cur.ko;
+  $('staffTr').textContent = staffTranslation(cur);
+  $('staffPrev').textContent = '‹ ' + t('staffPrev');
+  $('staffNext').textContent = t('staffNext') + ' ›';
+  $('staffHint').textContent = t('staffHint');
+}
+function staffStep(delta){
+  var n = STAFF_PHRASES.length;
+  staffIdx = (staffIdx + delta + n) % n;
+  renderStaffModal();
+}
+function openStaffModal(){
+  if (!state.result) return;
+  var m = $('staffModal');
+  if (!m) return;
+  staffIdx = 0;
+  m.hidden = false;
+  document.body.classList.add('modal-open');
+  renderStaffModal();
+  setTimeout(function(){ try { $('staffClose').focus({ preventScroll: true }); } catch (e) {} }, 40);
+}
+function closeStaffModal(){
+  var m = $('staffModal');
+  if (!m || m.hidden) return;
+  m.hidden = true;
+  if ($('settingsModal').hidden) document.body.classList.remove('modal-open');
+}
+
+/* ======================= v11.0: trip spending · combined tax refund cart (localStorage kverify_trip_cart_v1) ======================= */
+var TRIP_CART_KEY = 'kverify_trip_cart_v1';
+var CART_MAX_QTY = 99;
+
+function loadCart(){
+  var raw = lsGet(TRIP_CART_KEY);
+  if (!raw) return [];
+  try {
+    var arr = JSON.parse(raw);
+    if (!Array.isArray(arr)) return [];
+    var out = [];
+    for (var i = 0; i < arr.length && out.length < 50; i++) {
+      var it = arr[i];
+      if (!it || typeof it !== 'object') continue;
+      var name = String(it.name == null ? '' : it.name).replace(/\s+/g, ' ').trim().slice(0, 80);
+      var price = Math.round(Number(it.price));
+      if (!name || !isFinite(price) || price <= 0) continue;
+      var qty = Math.round(Number(it.qty));
+      if (!isFinite(qty) || qty < 1) qty = 1;
+      out.push({ id: String(it.id || ('c' + i + '_' + price)), name: name, price: price,
+        kind: String(it.kind || ''), qty: Math.min(CART_MAX_QTY, qty), at: Number(it.at) || 0 });
+    }
+    return out;
+  } catch (e) { return []; }
+}
+function saveCart(list){
+  if (!list || !list.length) { lsSet(TRIP_CART_KEY, null); return; }
+  try { lsSet(TRIP_CART_KEY, JSON.stringify(list)); } catch (e) {}
+}
+function cartTotals(list){
+  var count = 0, total = 0;
+  for (var i = 0; i < list.length; i++) {
+    var q = Math.max(1, Math.round(Number(list[i].qty) || 1));
+    var p = Math.max(0, Math.round(Number(list[i].price) || 0));
+    count += q; total += q * p;
+  }
+  return { count: count, total: total };
+}
+function cartUnitPrice(d){
+  var p = d && d.price;
+  if (!p) return 0;
+  if (p.kind === 'new') {
+    var v = p.store || p.avg || p.online || p.retail || 0;
+    return v > 0 ? Math.round(v) : 0;
+  }
+  var a = p.avg || p.low || 0;
+  return a > 0 ? Math.round(a) : 0;
+}
+function cartItemName(d, r){
+  var n = (d && d.name && d.name !== '—') ? String(d.name).replace(/\s+/g, ' ').trim() : '';
+  if (!n && r && r.query) n = String(r.query).trim();
+  if (!n) n = t('genericName');
+  return n.slice(0, 80);
+}
+function currentCartEntry(){
+  var r = state.result;
+  if (!r) return null;
+  var d = currentData();
+  if (!d) return null;
+  var price = cartUnitPrice(d);
+  if (!price) return null;
+  return { name: cartItemName(d, r), price: price, kind: (d.price && d.price.kind) || '' };
+}
+function cartQtyOf(name, price){
+  var list = loadCart();
+  for (var i = 0; i < list.length; i++) if (list[i].name === name && list[i].price === price) return list[i].qty;
+  return 0;
+}
+function cartToggle(force){
+  var btn = $('cartToggle'), panel = $('cartPanel');
+  if (!btn || !panel) return;
+  var open = (typeof force === 'boolean') ? force : (btn.getAttribute('aria-expanded') !== 'true');
+  btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+  panel.hidden = !open;
+}
+function updateCartButton(){
+  var btn = $('cartAddBtn'), lab = $('cartAddBtnLabel');
+  if (!btn || !lab) return;
+  var e = currentCartEntry();
+  if (!e) { btn.disabled = true; btn.setAttribute('data-added', '0'); lab.textContent = t('cartAdd'); return; }
+  btn.disabled = false;
+  var q = cartQtyOf(e.name, e.price);
+  if (q > 0) {
+    btn.setAttribute('data-added', '1');
+    lab.textContent = t('cartAdded') + (q > 1 ? ' · ×' + q : '');
+  } else {
+    btn.setAttribute('data-added', '0');
+    lab.textContent = t('cartAdd');
+  }
+}
+function addCurrentToCart(){
+  var e = currentCartEntry();
+  if (!e) return;
+  var list = loadCart();
+  var found = null;
+  for (var i = 0; i < list.length; i++) if (list[i].name === e.name && list[i].price === e.price) { found = list[i]; break; }
+  if (found) found.qty = Math.min(CART_MAX_QTY, found.qty + 1);
+  else list.unshift({ id: 'c' + Date.now() + Math.random().toString(36).slice(2, 6), name: e.name, price: e.price, kind: e.kind, qty: 1, at: Date.now() });
+  saveCart(list);
+  renderCart();
+  updateCartButton();
+  if ($('cartPanel').hidden) cartToggle(true);   // first add opens the cart panel so the total is visible
+}
+function cartChangeQty(id, delta){
+  var list = loadCart();
+  for (var i = 0; i < list.length; i++) {
+    if (list[i].id !== id) continue;
+    var q = list[i].qty + delta;
+    if (q < 1) list.splice(i, 1);
+    else list[i].qty = Math.min(CART_MAX_QTY, q);
+    break;
+  }
+  saveCart(list); renderCart(); updateCartButton();
+}
+function cartRemoveItem(id){
+  saveCart(loadCart().filter(function(it){ return it.id !== id; }));
+  renderCart(); updateCartButton();
+}
+function clearCart(){
+  saveCart([]);
+  renderCart(); updateCartButton();
+}
+function renderCart(){
+  var sec = $('cartSec');
+  if (!sec) return;
+  var list = loadCart();
+  if (!list.length) {
+    sec.hidden = true;
+    cartToggle(false);
+    $('cartList').textContent = '';
+    return;
+  }
+  var sum = cartTotals(list);
+  sec.hidden = false;
+  $('cartToggleLabel').textContent = t('cartToggleLabel', { n: sum.count, total: fmtKRW(sum.total) });
+  $('cartSub').textContent = t('cartSub');
+  $('cartTotalK').textContent = t('cartTotalK');
+  $('cartTaxK').textContent = t('cartTaxK');
+  $('cartTaxTip').textContent = t('cartTaxTip');
+  $('cartClear').textContent = t('cartClear');
+  var box = $('cartList');
+  box.textContent = '';
+  for (var i = 0; i < list.length; i++) {
+    var it = list[i];
+    var row = document.createElement('div');
+    row.className = 'cart-item';
+    row.setAttribute('data-cart-id', it.id);
+    var topRow = document.createElement('div');
+    topRow.className = 'cart-top';
+    var nm = document.createElement('span');
+    nm.className = 'cart-name'; nm.textContent = it.name;
+    var del = document.createElement('button');
+    del.type = 'button'; del.className = 'cart-del';
+    del.setAttribute('aria-label', t('cartRemove')); del.textContent = '✕';
+    del.addEventListener('click', (function(id){ return function(){ cartRemoveItem(id); }; })(it.id));
+    topRow.appendChild(nm); topRow.appendChild(del);
+    var botRow = document.createElement('div');
+    botRow.className = 'cart-bot';
+    var un = document.createElement('span');
+    un.className = 'cart-unit'; un.textContent = fmtKRW(it.price);
+    var qty = document.createElement('div');
+    qty.className = 'cart-qty';
+    var minus = document.createElement('button');
+    minus.type = 'button'; minus.className = 'cart-qbtn cart-minus';
+    minus.setAttribute('aria-label', t('cartMinus')); minus.textContent = '−';
+    minus.addEventListener('click', (function(id){ return function(){ cartChangeQty(id, -1); }; })(it.id));
+    var qn = document.createElement('span');
+    qn.className = 'cart-qn'; qn.textContent = String(it.qty);
+    var plus = document.createElement('button');
+    plus.type = 'button'; plus.className = 'cart-qbtn cart-plus';
+    plus.setAttribute('aria-label', t('cartPlus')); plus.textContent = '+';
+    plus.addEventListener('click', (function(id){ return function(){ cartChangeQty(id, 1); }; })(it.id));
+    qty.appendChild(minus); qty.appendChild(qn); qty.appendChild(plus);
+    var line = document.createElement('span');
+    line.className = 'cart-line'; line.textContent = fmtKRW(it.price * it.qty);
+    botRow.appendChild(un); botRow.appendChild(qty); botRow.appendChild(line);
+    row.appendChild(topRow); row.appendChild(botRow);
+    box.appendChild(row);
+  }
+  $('cartTotalKrw').textContent = fmtKRW(sum.total);
+  $('cartFx').textContent = '$' + fmtNum(sum.total / FX.usd) + ' · ¥' + fmtNum(sum.total / FX.jpy) + ' · CN¥' + fmtNum(sum.total / FX.cny);
+  var taxEl = $('cartTax'), valEl = $('cartTaxVal'), fxEl = $('cartTaxFx');
+  if (sum.total >= TAX_MIN) {
+    var low = Math.round(sum.total * TAX_RATE_LOW), high = Math.round(sum.total * TAX_RATE_HIGH);
+    taxEl.setAttribute('data-state', 'ok');
+    valEl.textContent = t('taxRange', { low: fmtKRW(low), high: fmtKRW(high) });
+    fxEl.textContent = fmtFxPair('$', low, high, FX.usd) + ' · ' + fmtFxPair('¥', low, high, FX.jpy) + ' · ' + fmtFxPair('CN¥', low, high, FX.cny);
+    fxEl.hidden = false;
+  } else {
+    taxEl.setAttribute('data-state', 'off');
+    valEl.textContent = t('cartTaxUnder', { diff: fmtKRW(TAX_MIN - sum.total) });
+    fxEl.textContent = ''; fxEl.hidden = true;
+  }
+}
+
 /* ======================= v10.5: Naver Shopping · Coupang lowest-price compare links ======================= */
 function shopQuery(){
   var r = state.result;
@@ -3333,6 +3898,7 @@ function renderResult(keepAsk){
   $('resName').textContent = d.name;
   $('resCat').textContent = d.cat;
   $('resSummary').textContent = d.summary || (isText ? t('textSummaryFallback') : '');
+  renderTravelBox(d);   // v11.0: usage tip / allergens (hidden when the result has none)
   $('verdictBadge').textContent = t('verdict_' + d.verdict);
   $('vsub').textContent = t('vsub_' + d.verdict);
   if (r.type === 'live') $('srcTag').textContent = t('srcLive', { model: r.model });
@@ -3483,6 +4049,8 @@ function renderResult(keepAsk){
   if (!keepAsk) toggleMapPanel(false);
   renderMapPanel();
   renderShopLinks();   // v10.5: Naver Shopping · Coupang lowest-price compare links
+  updateCartButton();  // v11.0: 🧳 바구니 담기 / ✓ 담김
+  if (!$('staffModal').hidden) renderStaffModal();   // v11.0: keep the staff card in sync with the result
 
   if (!keepAsk) {
     $('askInput').value = '';
@@ -3752,7 +4320,7 @@ function parseJsonLoose(text){
 
 function buildPrompt(lang, useSearch, barcode){
   var langName = { en: 'English', ko: 'Korean (한국어)', ja: 'Japanese (日本語)', zh: 'Simplified Chinese (简体中文)' }[lang] || 'English';
-  var shape = '{"item_name":string,"category":string,"score":integer 0-100,"verdict":"good"|"check"|"risk","summary":string,"checks":[{"label":string,"status":"ok"|"warn"|"unknown","note":string}],"priceType":"resale"|"new","price":{"retailKrw":integer|null,"storePriceKrw":integer|null,"onlineLowKrw":integer|null,"marketAvgKrw":integer|null,"lowKrw":integer|null,"highKrw":integer|null,"priceSource":string}|null}';
+  var shape = '{"item_name":string,"category":string,"score":integer 0-100,"verdict":"good"|"check"|"risk","summary":string,"checks":[{"label":string,"status":"ok"|"warn"|"unknown","note":string}],"priceType":"resale"|"new","price":{"retailKrw":integer|null,"storePriceKrw":integer|null,"onlineLowKrw":integer|null,"marketAvgKrw":integer|null,"lowKrw":integer|null,"highKrw":integer|null,"priceSource":string}|null,"usageTip":string|null,"allergens":[string]}';
   var lines = [
     'You are K-Verify, an authenticity pre-check and Korea used-market price assistant for foreign shoppers in Korea.',
     'Look at the item photo and return ONLY a raw JSON object (no markdown, no code fence, no commentary) with this exact shape:',
@@ -3772,6 +4340,8 @@ function buildPrompt(lang, useSearch, barcode){
     lines.push('A barcode was already detected in this photo by the browser BarcodeDetector: ' + barcode + '. Use this barcode number to identify the exact product, brand and net weight/volume (e.g. 40g, 500ml) with 100% accuracy before pricing it. 이 바코드 번호(' + barcode + ')로 제품명·브랜드·용량(예: 40g, 500ml)을 정확히 식별한 뒤 한국 가격을 찾아라.');
   }
   lines.push('If barcode digits or QR content are visible anywhere in the photo, always read the barcode digits and use them to identify the exact product, brand and net weight/volume (e.g. 40g, 500ml). 바코드 숫자가 보이면 반드시 읽어 제품·용량 식별에 사용하라.');
+  lines.push('Traveler info (optional, in ' + langName + '): usageTip = 1-2 short sentences on how to use, eat, order or store this item (e.g. how to eat dried squid, how to order a cafe drink, how to apply a cosmetic, dosage for supplements). Set usageTip to null for luxury goods, watches, bags, sneakers and other non-consumables. allergens = array of short caution/diet chips that matter to a traveler: warning ingredients such as pork, beef, shellfish, nuts, dairy, gluten, alcohol, egg, soy, fish, caffeine (e.g. "Pork", "Shellfish", "Nuts", "Dairy", "Gluten", "Alcohol"), plus "Halal", "Vegan" or "Vegetarian" when relevant. Return [] for non-food, non-cosmetic items and whenever there are none. Only include allergens that are visible on the label or well known for this exact product — never invent them.');
+  lines.push('여행객 정보(선택): 식품·음료·메뉴판·화장품·영양제처럼 여행자가 바로 쓰는 물건이면 usageTip에 먹는 법/사용법/주문법을 1~2문장으로, allergens에 주의 성분(돼지고기·소고기·갑각류·견과류·유제품·글루텐·알코올·달걀·대두·생선·카페인 등)과 할랄·비건·채식 참고 칩을 배열로 넣어라. 명품 가방·시계·스니커즈 등 비소모품이면 usageTip은 null, allergens는 []로 한다. 라벨에 보이거나 해당 제품에 널리 알려진 것만 쓰고 추측으로 지어내지 마라.');
   lines.push('Write item_name, category, summary (max 2 sentences), every check label and note in ' + langName + '. Be concise and practical. Never invent serial numbers or certainty you cannot see.');
   lines.push('This is a first-pass reference check only, not a legally binding appraisal.');
   return lines.join('\n');
@@ -3786,6 +4356,8 @@ var AI_SCHEMA = {
     verdict: { type: 'STRING', enum: ['good', 'check', 'risk'] },
     summary: { type: 'STRING' },
     priceType: { type: 'STRING', enum: ['resale', 'new'] },
+    usageTip: { type: 'STRING', nullable: true },
+    allergens: { type: 'ARRAY', items: { type: 'STRING' }, nullable: true },
     checks: {
       type: 'ARRAY',
       items: {
@@ -3814,6 +4386,9 @@ var AI_SCHEMA = {
   },
   required: ['item_name', 'category', 'score', 'verdict', 'summary', 'checks', 'price']
 };
+
+// v11.0: the vision schema is also exposed as VISION_SCHEMA (alias of AI_SCHEMA)
+var VISION_SCHEMA = AI_SCHEMA;
 
 function posNum(v){
   if (v === null || v === undefined || v === '') return null;
@@ -3929,12 +4504,27 @@ function normalizeAI(o, lang){
       };
     }
   }
+  // v11.0: traveler info (optional) — usageTip (how to eat/use/order) · allergens (caution/diet chips)
+  var tn = (o.travelNote && typeof o.travelNote === 'object') ? o.travelNote : {};
+  var usageTip = String(o.usageTip || o.usage_tip || tn.usageTip || tn.usage_tip || '').replace(/\s+/g, ' ').trim().slice(0, 320);
+  var algRaw = o.allergens || o.allergen || tn.allergens || tn.allergen || [];
+  var dietRaw = o.diet || o.dietTags || tn.diet || tn.dietTags || [];
+  if (!Array.isArray(dietRaw)) dietRaw = [dietRaw];
+  if (typeof algRaw === 'string') algRaw = algRaw.split(/[,;，、\/|]/);
+  if (!Array.isArray(algRaw)) algRaw = [algRaw];
+  var allergens = [];
+  var algPool = algRaw.concat(dietRaw);
+  for (var ai = 0; ai < algPool.length && allergens.length < 8; ai++) {
+    var chip = String(algPool[ai] == null ? '' : algPool[ai]).replace(/\s+/g, ' ').trim().slice(0, 40);
+    if (chip && allergens.indexOf(chip) < 0) allergens.push(chip);
+  }
   return {
     name: String(o.item_name || o.name || '').slice(0, 80) || '—',
     cat: String(o.category || '').slice(0, 80) || '—',
     score: score, verdict: verdict,
     summary: String(o.summary || '').slice(0, 700),
-    checks: checks, price: price, lang: lang, grounding: []
+    checks: checks, price: price, lang: lang, grounding: [],
+    usageTip: usageTip, allergens: allergens
   };
 }
 
@@ -4058,7 +4648,7 @@ async function callVisionAPI(provider, key, dataUrl, lang, barcode){
 /* ======================= v10.4: text price lookup API (product name only, no photo) ======================= */
 function buildTextPrompt(query, lang, useSearch){
   var langName = { en: 'English', ko: 'Korean (한국어)', ja: 'Japanese (日本語)', zh: 'Simplified Chinese (简体中文)' }[lang] || 'English';
-  var shape = '{"item_name":string,"category":string,"summary":string,"priceType":"resale"|"new","price":{"retailKrw":integer|null,"storePriceKrw":integer|null,"onlineLowKrw":integer|null,"marketAvgKrw":integer|null,"lowKrw":integer|null,"highKrw":integer|null,"priceSource":string}|null}';
+  var shape = '{"item_name":string,"category":string,"summary":string,"priceType":"resale"|"new","price":{"retailKrw":integer|null,"storePriceKrw":integer|null,"onlineLowKrw":integer|null,"marketAvgKrw":integer|null,"lowKrw":integer|null,"highKrw":integer|null,"priceSource":string}|null,"usageTip":string|null,"allergens":[string]}';
   var lines = [
     'You are K-Verify, a Korea price lookup assistant for foreign shoppers in Korea.',
     'The user typed a product name instead of taking a photo. Do NOT do an authenticity check — find the current price in South Korea and return ONLY a raw JSON object (no markdown, no code fence, no commentary) with this exact shape:',
@@ -4074,6 +4664,8 @@ function buildTextPrompt(query, lang, useSearch){
     lines.push('커피·음료·과자·라면·식품·생활용품·화장품처럼 편의점·카페·일반 매장에서 파는 새상품(priceType "new")이면: 한국 매장 판매가(편의점 정가·카페 메뉴판 가격, storePriceKrw)와 쿠팡/네이버 쇼핑 온라인 최저가(onlineLowKrw)를 실제로 검색해 숫자(KRW)로 반환하라. 이런 새상품에는 중고 시세(marketAvgKrw)를 넣지 말 것. 반대로 명품·시계·가방·스니커즈 등 중고 거래 품목(priceType "resale")은 retailKrw와 marketAvgKrw/lowKrw/highKrw를 반환하라.');
     lines.push('If an exact retail price for a new item is not sold anymore, give the last known original retail price (retailKrw) or null. Return ONLY the JSON object as plain text — no markdown fences, no extra words.');
   }
+  lines.push('Traveler info (optional, in ' + langName + '): usageTip = 1-2 short sentences on how to use, eat, order or store this item (e.g. how to eat dried squid, how to order a cafe drink, how to apply a cosmetic, dosage for supplements). Set usageTip to null for luxury goods, watches, bags, sneakers and other non-consumables. allergens = array of short caution/diet chips that matter to a traveler: warning ingredients such as pork, beef, shellfish, nuts, dairy, gluten, alcohol, egg, soy, fish, caffeine (e.g. "Pork", "Shellfish", "Nuts", "Dairy", "Gluten", "Alcohol"), plus "Halal", "Vegan" or "Vegetarian" when relevant. Return [] for non-food, non-cosmetic items and whenever there are none. Only include allergens that are visible on the label or well known for this exact product — never invent them.');
+  lines.push('여행객 정보(선택): 식품·음료·메뉴판·화장품·영양제처럼 여행자가 바로 쓰는 물건이면 usageTip에 먹는 법/사용법/주문법을 1~2문장으로, allergens에 주의 성분(돼지고기·소고기·갑각류·견과류·유제품·글루텐·알코올·달걀·대두·생선·카페인 등)과 할랄·비건·채식 참고 칩을 배열로 넣어라. 명품 가방·시계·스니커즈 등 비소모품이면 usageTip은 null, allergens는 []로 한다. 라벨에 보이거나 해당 제품에 널리 알려진 것만 쓰고 추측으로 지어내지 마라.');
   lines.push('Write item_name, category, summary and priceSource in ' + langName + '. Be concise and practical. Never invent prices you cannot find — if unknown, return price null.');
   lines.push('This is a reference price lookup only, not a legally binding appraisal.');
   return lines.join('\n');
@@ -4086,6 +4678,8 @@ var TEXT_SCHEMA = {
     category: { type: 'STRING' },
     summary: { type: 'STRING' },
     priceType: { type: 'STRING', enum: ['resale', 'new'] },
+    usageTip: { type: 'STRING', nullable: true },
+    allergens: { type: 'ARRAY', items: { type: 'STRING' }, nullable: true },
     price: {
       type: 'OBJECT',
       properties: {
@@ -5345,6 +5939,19 @@ $('searchSwitch').addEventListener('click', toggleSearch);
 $('mapToggle').addEventListener('click', function(){ toggleMapPanel(); });
 $('histToggle').addEventListener('click', function(){ histToggle(); });   // v10.5
 $('histClear').addEventListener('click', clearHistory);                  // v10.5
+$('staffShowBtn').addEventListener('click', openStaffModal);             // v11.0: 💬 show-to-staff big Korean card
+$('staffClose').addEventListener('click', closeStaffModal);
+$('staffPrev').addEventListener('click', function(){ staffStep(-1); });
+$('staffNext').addEventListener('click', function(){ staffStep(1); });
+$('cartAddBtn').addEventListener('click', addCurrentToCart);             // v11.0: 🧳 trip cart
+$('cartToggle').addEventListener('click', function(){ cartToggle(); });
+$('cartClear').addEventListener('click', clearCart);
+document.addEventListener('keydown', function(e){                         // v11.0: staff card keys
+  if ($('staffModal').hidden) return;
+  if (e.key === 'Escape') closeStaffModal();
+  else if (e.key === 'ArrowLeft') staffStep(-1);
+  else if (e.key === 'ArrowRight') staffStep(1);
+});
 $('nameSearchForm').addEventListener('submit', function(e){ e.preventDefault(); runTextSearch(); });   // v10.4: Enter + 🔍 button
 document.querySelectorAll('.ed-chip').forEach(function(btn){
   btn.addEventListener('click', function(){ runTextSearch(btn.textContent); });   // v10.4: quick demo product by name
