@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-wide data-version="v10.3">
+<html lang="en" data-wide data-version="v10.4">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -12,7 +12,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<meta name="app-version" content="v10.3">
+<meta name="app-version" content="v10.4">
 <script>
 /* v8: apply the saved/system theme before first paint to avoid a flash */
 (function(){try{
@@ -294,6 +294,37 @@ html[data-theme="light"] .theme-btn .ic-moon{display:none}
 .sample-go{flex:none; font-family:var(--mono); font-size:9.5px; font-weight:800; letter-spacing:.07em; color:var(--muted);
   border:1px solid var(--line2); padding:5px 7px; border-radius:7px}
 .sample:hover .sample-go{color:var(--goldInk); background:var(--gold); border-color:var(--gold)}
+
+/* ---------- v10.4: product-name price search (slim one-line bar) ---------- */
+.name-search{display:flex; align-items:center; gap:7px; margin:0 0 10px; min-width:0}
+.name-search .ns-field{position:relative; flex:1; min-width:0; display:flex; align-items:center}
+.ns-ic{position:absolute; left:11px; font-size:13px; line-height:1; opacity:.75; pointer-events:none; color:var(--muted)}
+.ns-input{width:100%; min-width:0; height:44px; padding:0 10px 0 32px; border-radius:12px; border:1px solid var(--line2);
+  background:var(--inputBg); color:var(--text); font-size:13.5px; font-weight:600; outline:none;
+  -webkit-appearance:none; appearance:none; transition:border-color .15s, box-shadow .15s}
+.ns-input::-webkit-search-cancel-button{-webkit-appearance:none; appearance:none}
+.ns-input::placeholder{color:var(--faint); font-weight:500; opacity:1}
+.ns-input:focus{border-color:rgba(var(--emeraldRgb),.55); box-shadow:0 0 0 3px rgba(var(--emeraldRgb),.12)}
+.ns-btn{flex:none; height:44px; padding:0 13px; border:0; border-radius:12px; background:var(--accentGrad); color:var(--emeraldInk);
+  font-weight:800; font-size:12.5px; letter-spacing:.01em; display:inline-flex; align-items:center; gap:5px; white-space:nowrap;
+  box-shadow:0 8px 20px rgba(var(--emeraldRgb),.22), inset 0 1px 0 rgba(255,255,255,.3); transition:transform .08s}
+.ns-btn:active{transform:translateY(1px) scale(.99)}
+.ns-btn .ns-btn-ic{font-size:13px; line-height:1}
+@media (max-width:380px){ .ns-input{font-size:12.5px; padding-left:29px; padding-right:8px} .ns-btn{padding:0 10px; font-size:12px; gap:3px} }
+/* v10.4: quick demo products by name (inside the empty report state) */
+.empty-demo{display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:6px; margin-top:12px}
+.ed-title{font-size:11px; font-weight:700; color:var(--muted); margin-right:2px}
+.ed-chip{min-height:34px; padding:0 10px; border-radius:999px; border:1px solid var(--line2); background:var(--fill);
+  color:var(--soft); font-size:11.5px; font-weight:700; white-space:nowrap; transition:border-color .15s, color .15s, background .15s}
+.ed-chip:hover{border-color:rgba(var(--goldRgb),.55); color:var(--gold)}
+.ed-chip:active{transform:translateY(1px)}
+/* v10.4: text price-lookup result — no photo, so hide the authenticity score ring / verdict stamp / 5 checkpoints */
+.res-card.v-text, .res-card.v-text.v-good, .res-card.v-text.v-check, .res-card.v-text.v-risk{--vc:var(--gold); --vbg:var(--goldBg)}   /* text price lookup keeps the gold hallmark accent, never the red risk tone */
+.res-card.v-text .res-head{display:block}
+.res-card.v-text .score{display:none}
+.res-card.v-text .verdict, .res-card.v-text .vsub{display:none}
+.res-card.v-text .verdict-row{margin-top:8px}
+.res-card.v-text .checks{display:none}
 
 /* ---------- v7: settings bottom sheet / modal (AI vision API · model · live search) ---------- */
 body.modal-open{overflow:hidden}
@@ -763,6 +794,15 @@ html[data-theme="light"] .empty svg.loupe path:nth-of-type(2){stroke:#059669}
       <h2 data-i18n="stageTitle">Scan an item</h2>
       <p class="stage-sub" data-i18n="stageSub">AI checks 5 authenticity signals and compares the Korean used-market price.</p>
 
+      <!-- v10.4: product-name price lookup — slim one-line bar, never covers the viewfinder -->
+      <form class="name-search" id="nameSearchForm" role="search" autocomplete="off">
+        <span class="ns-field">
+          <span class="ns-ic" aria-hidden="true">🔍</span>
+          <input class="ns-input" id="nameSearchInput" type="search" enterkeyhint="search" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="120" data-i18n-ph="searchPh" data-i18n-aria="searchAria" aria-label="Product name" placeholder="Search by product name — e.g. Starbucks Americano">
+        </span>
+        <button type="submit" class="ns-btn" id="nameSearchBtn"><span class="ns-btn-ic" aria-hidden="true">🔍</span><span data-i18n="searchBtn">Search</span></button>
+      </form>
+
       <div class="viewfinder" id="viewfinder" data-mode="empty">
         <div class="vf-grid"></div>
         <div class="vf-empty" id="vfEmpty">
@@ -888,6 +928,13 @@ html[data-theme="light"] .empty svg.loupe path:nth-of-type(2){stroke:#059669}
           <span data-i18n="ck_engrave">Engraving &amp; Serial</span>
           <span data-i18n="ck_hardware">Hardware &amp; Zipper</span>
           <span data-i18n="ck_tag">Tag &amp; Packaging</span>
+        </div>
+        <!-- v10.4: quick demo products by name -->
+        <div class="empty-demo" id="emptyDemo">
+          <span class="ed-title" data-i18n="demoTryTitle">Quick demo by name</span>
+          <button type="button" class="ed-chip" data-demo="squid40" data-i18n="demoChip1">빅숏다리 40g</button>
+          <button type="button" class="ed-chip" data-demo="starbucks" data-i18n="demoChip2">스타벅스 아메리카노</button>
+          <button type="button" class="ed-chip" data-demo="lv" data-i18n="demoChip3">루이비통 스피디 25</button>
         </div>
       </div>
 
@@ -1049,7 +1096,7 @@ html[data-theme="light"] .empty svg.loupe path:nth-of-type(2){stroke:#059669}
     </section>
   </main>
 
-  <footer class="foot">K-VERIFY · KOREA AUTHENTICITY &amp; PRICE SCANNER · FX 2026-12-21 · v10.3</footer>
+  <footer class="foot">K-VERIFY · KOREA AUTHENTICITY &amp; PRICE SCANNER · FX 2026-12-21 · v10.4</footer>
 </div>
 
 <!-- ================= v7: SETTINGS SHEET (AI vision API · model · live search) ================= -->
@@ -1303,7 +1350,30 @@ var I18N = {
     spotQ_myeongdong: "Myeongdong duty free shop Seoul",
     spotQ_seongsu: "Seongsu-dong Seoul",
     spotQ_hannam: "Hannam-dong Seoul",
-    spotQ_dongmyo: "Dongmyo Flea Market Seoul"
+    spotQ_dongmyo: "Dongmyo Flea Market Seoul",
+    searchPh: "Search by product name — e.g. Starbucks Americano",
+    searchAria: "Product name",
+    searchBtn: "Search",
+    textEmptyQuery: "Type a product name first.",
+    textNeedKey: "Add your Gemini or OpenAI API key in ⚙️ Settings to look up live prices.",
+    textDemoNotice: "Built-in demo price — add an API key in ⚙️ Settings for live prices.",
+    textApiError: "Price lookup failed ({msg}). Try again, or check your key and search setting in ⚙️ Settings.",
+    textSummaryFallback: "Price looked up by product name in Korea.",
+    textScanEyebrow: "Price lookup",
+    textApiCalling: "Contacting {provider} for live prices…",
+    textScanS1: "Identifying the product & brand...",
+    textScanS1sub: "Matching the product name you typed",
+    textScanS2: "Searching Korean store & online prices...",
+    textScanS2sub: "Naver Shopping · Coupang · KREAM · convenience stores · cafes",
+    textScanS3: "Comparing resale prices & tax refund...",
+    textScanS3sub: "Used-market range, retail price and tax refund",
+    srcTextLive: "Live price lookup · {model}",
+    srcTextLiveSearch: "Live price lookup · {model} · Google Search",
+    srcTextDemo: "Built-in demo price",
+    demoTryTitle: "Quick demo by name",
+    demoChip1: "Big Squid Snack 40g",
+    demoChip2: "Starbucks Americano",
+    demoChip3: "Louis Vuitton Speedy 25"
   },
   ko: {
     docTitle: "K-Verify · 한국 정품·시세 스캐너",
@@ -1464,7 +1534,30 @@ var I18N = {
     spotQ_myeongdong: "명동 면세점",
     spotQ_seongsu: "성수동 편집샵",
     spotQ_hannam: "한남동 명품거리",
-    spotQ_dongmyo: "동묘 벼룩시장"
+    spotQ_dongmyo: "동묘 벼룩시장",
+    searchPh: "제품 이름으로 가격 검색 (예: 스타벅스 아메리카노)",
+    searchAria: "제품 이름",
+    searchBtn: "검색",
+    textEmptyQuery: "제품 이름을 먼저 입력하세요.",
+    textNeedKey: "실시간 가격을 조회하려면 ⚙️ 설정에서 Gemini 또는 OpenAI API 키를 등록하세요.",
+    textDemoNotice: "내장 데모 가격입니다 — ⚙️ 설정에서 API 키를 등록하면 실시간 가격을 조회합니다.",
+    textApiError: "가격 조회에 실패했습니다 ({msg}). 다시 시도하거나 ⚙️ 설정의 키·검색 설정을 확인하세요.",
+    textSummaryFallback: "제품 이름으로 조회한 한국 가격입니다.",
+    textScanEyebrow: "가격 조회",
+    textApiCalling: "{provider}에서 실시간 가격 조회 중…",
+    textScanS1: "제품·브랜드 확인 중...",
+    textScanS1sub: "입력한 제품 이름으로 품목을 찾습니다",
+    textScanS2: "한국 매장가·온라인 최저가 검색 중...",
+    textScanS2sub: "네이버 쇼핑·쿠팡·크림·편의점·카페 가격 검색",
+    textScanS3: "중고 시세·택스 리펀드 계산 중...",
+    textScanS3sub: "중고 시세 범위·정가·택스 리펀드 계산",
+    srcTextLive: "실시간 가격 조회 · {model}",
+    srcTextLiveSearch: "실시간 시세 검색 · {model} · Google Search",
+    srcTextDemo: "내장 데모 가격",
+    demoTryTitle: "이름으로 바로 체험",
+    demoChip1: "빅숏다리 40g",
+    demoChip2: "스타벅스 아메리카노",
+    demoChip3: "루이비통 스피디 25"
   },
   ja: {
     docTitle: "K-Verify · 韓国 正規品・相場スキャナー",
@@ -1625,7 +1718,30 @@ var I18N = {
     spotQ_myeongdong: "明洞 免税店 ソウル",
     spotQ_seongsu: "聖水洞 セレクトショップ ソウル",
     spotQ_hannam: "漢南洞 ラグジュアリー通り ソウル",
-    spotQ_dongmyo: "東廟の蚤の市 ソウル"
+    spotQ_dongmyo: "東廟の蚤の市 ソウル",
+    searchPh: "商品名で価格検索（例：スターバックス アメリカーノ）",
+    searchAria: "商品名",
+    searchBtn: "検索",
+    textEmptyQuery: "先に商品名を入力してください。",
+    textNeedKey: "リアルタイム価格を調べるには、⚙️ 設定で Gemini または OpenAI の API キーを登録してください。",
+    textDemoNotice: "内蔵デモ価格です — ⚙️ 設定で API キーを登録するとリアルタイム価格を取得します。",
+    textApiError: "価格の取得に失敗しました（{msg}）。再試行するか、⚙️ 設定のキー・検索設定を確認してください。",
+    textSummaryFallback: "商品名から調べた韓国価格です。",
+    textScanEyebrow: "価格検索",
+    textApiCalling: "{provider} でリアルタイム価格を取得中…",
+    textScanS1: "商品・ブランドを特定中...",
+    textScanS1sub: "入力した商品名から品目を探します",
+    textScanS2: "韓国の店頭価格・オンライン最安を検索中...",
+    textScanS2sub: "Naver ショッピング・Coupang・KREAM・コンビニ・カフェ価格を検索",
+    textScanS3: "中古相場・免税還付を計算中...",
+    textScanS3sub: "中古相場の範囲・定価・免税還付を計算",
+    srcTextLive: "リアルタイム価格検索 · {model}",
+    srcTextLiveSearch: "リアルタイム価格検索 · {model} · Google Search",
+    srcTextDemo: "内蔵デモ価格",
+    demoTryTitle: "商品名ですぐ体験",
+    demoChip1: "ビッグイカスナック 40g",
+    demoChip2: "スターバックス アメリカーノ",
+    demoChip3: "ルイ・ヴィトン スピーディ 25"
   },
   zh: {
     docTitle: "K-Verify · 韩国正品·行情扫描器",
@@ -1786,7 +1902,30 @@ var I18N = {
     spotQ_myeongdong: "明洞 免税店 首尔",
     spotQ_seongsu: "圣水洞 买手店 首尔",
     spotQ_hannam: "汉南洞 奢侈品街 首尔",
-    spotQ_dongmyo: "东庙 跳蚤市场 首尔"
+    spotQ_dongmyo: "东庙 跳蚤市场 首尔",
+    searchPh: "按商品名查价（例：星巴克美式咖啡）",
+    searchAria: "商品名称",
+    searchBtn: "搜索",
+    textEmptyQuery: "请先输入商品名称。",
+    textNeedKey: "要查询实时价格，请在 ⚙️ 设置中登记 Gemini 或 OpenAI API 密钥。",
+    textDemoNotice: "内置演示价格 — 在 ⚙️ 设置中登记 API 密钥后可查询实时价格。",
+    textApiError: "价格查询失败（{msg}）。请重试，或检查 ⚙️ 设置中的密钥与搜索设置。",
+    textSummaryFallback: "按商品名称查询的韩国价格。",
+    textScanEyebrow: "价格查询",
+    textApiCalling: "正在通过 {provider} 查询实时价格…",
+    textScanS1: "正在识别商品与品牌...",
+    textScanS1sub: "按您输入的商品名称查找品项",
+    textScanS2: "正在搜索韩国门店价与线上最低价...",
+    textScanS2sub: "Naver 购物 · Coupang · KREAM · 便利店 · 咖啡店价格",
+    textScanS3: "正在比较二手行情与计算退税...",
+    textScanS3sub: "二手行情区间、零售价与退税计算",
+    srcTextLive: "实时价格查询 · {model}",
+    srcTextLiveSearch: "实时行情搜索 · {model} · Google Search",
+    srcTextDemo: "内置演示价格",
+    demoTryTitle: "按名称快速体验",
+    demoChip1: "大鱿鱼条 40g",
+    demoChip2: "星巴克美式咖啡",
+    demoChip3: "路易威登 Speedy 25"
   }
 };
 
@@ -1963,7 +2102,8 @@ var state = {
   geoPending: false,
   geoAsked: false,
   geoDenied: false,
-  theme: 'dark'        // v8: 'dark' (밤) | 'light' (낮)
+  theme: 'dark',       // v8: 'dark' (밤) | 'light' (낮)
+  scanTextMode: false  // v10.4: product-name price lookup in progress (photo scan = false)
 };
 
 function t(key, vars){
@@ -1987,11 +2127,56 @@ function genericData(lang){
   return { name: t('genericName'), cat: t('genericCat'), score: 50, verdict: 'check', summary: t('genericSummary'), checks: checks, price: null };
 }
 
+/* ======================= v10.4: product-name text price lookup (built-in demo data) ======================= */
+var TEXT_DEMOS = [
+  { key: 'squid40', re: /빅숏다리|빅쫄다리|오징어\s*40|squid|イカ|鱿鱼/i, price: { kind: 'new', store: 2500, online: 2180, retail: 3000 },
+    L: {
+      en: { name: "Big Squid Snack 40g", cat: "Convenience-store dried snack · new", summary: "A new dried-squid snack sold at convenience stores. Shelf price about ₩2,500; lowest online price about ₩2,180 (roughly 13% cheaper online).", source: "Built-in demo · CU/GS25 shelf price / Coupang low example" },
+      ko: { name: "빅숏다리 40g", cat: "편의점 건어물 간식 · 새상품", summary: "편의점에서 파는 새상품 오징어 건어물 간식입니다. 매장가 2,500원, 온라인 최저가 2,180원 수준으로 온라인가가 약 13% 낮습니다.", source: "내장 데모 · CU·GS25 매장가 / 쿠팡 최저가 예시" },
+      ja: { name: "ビッグイカスナック 40g", cat: "コンビニ乾物スナック・新商品", summary: "コンビニで売られている新商品のイカ乾物スナックです。店頭価格 約2,500ウォン、オンライン最安 約2,180ウォン（約13%安）。", source: "内蔵デモ · CU・GS25 店頭価格 / Coupang 最安例" },
+      zh: { name: "大鱿鱼条 40g", cat: "便利店海鲜干货零食 · 新品", summary: "便利店在售的新品鱿鱼干零食。门店价约 2,500 韩元，线上最低约 2,180 韩元（低约 13%）。", source: "内置演示 · CU/GS25 门店价 / Coupang 最低价示例" }
+    } },
+  { key: 'starbucks', re: /스타벅스|starbucks|スターバックス|星巴克/i, price: { kind: 'new', store: 4500, online: 4200, retail: 4700 },
+    L: {
+      en: { name: "Starbucks Americano (Tall)", cat: "Cafe drink · new", summary: "Americano (Tall) at a Starbucks store in Korea. Store menu price about ₩4,500; lowest online gift-card price about ₩4,200.", source: "Built-in demo · Starbucks menu / lowest e-gift price example" },
+      ko: { name: "스타벅스 아메리카노 (톨)", cat: "카페 음료 · 새상품", summary: "스타벅스 매장 메뉴판 기준 아메리카노 톨 사이즈입니다. 매장가 4,500원, 온라인 기프티콘 최저가 약 4,200원 수준입니다.", source: "내장 데모 · 스타벅스 매장 메뉴판 / 기프티콘 최저가 예시" },
+      ja: { name: "スターバックス アメリカーノ (Tall)", cat: "カフェ飲料・新商品", summary: "韓国スターバックスのアメリカーノ Tall です。店頭価格 約4,500ウォン、オンラインギフト券最安 約4,200ウォン。", source: "内蔵デモ · スターバックス メニュー / ギフト券最安例" },
+      zh: { name: "星巴克美式咖啡 (Tall)", cat: "咖啡店饮品 · 新品", summary: "韩国星巴克美式咖啡 Tall。门店价约 4,500 韩元，线上礼品券最低约 4,200 韩元。", source: "内置演示 · 星巴克菜单 / 礼品券最低价示例" }
+    } },
+  { key: 'lv', re: /루이비통|louis\s*vuitton|speedy|스피디|ルイ・?ヴィトン|路易威登/i, price: { kind: 'resale', avg: 1850000, low: 1500000, high: 2200000, retail: 2650000 },
+    L: {
+      en: { name: "Louis Vuitton Speedy 25", cat: "Luxury bag · resale", summary: "Louis Vuitton Monogram Speedy Bandoulière 25. Korea pre-owned average about ₩1,850,000 (range ₩1,500,000–₩2,200,000); retail list price about ₩2,650,000.", source: "Built-in demo · Bunjang/KREAM resale / retail list example" },
+      ko: { name: "루이비통 스피디 25", cat: "명품 가방 · 중고 리셀", summary: "루이비통 모노그램 스피디 25 밴도리에르 기준입니다. 국내 중고 시세 평균 1,850,000원, 일반 거래 범위 1,500,000~2,200,000원, 정품 정가는 2,650,000원 수준입니다.", source: "내장 데모 · 번개장터·크림 중고 시세 / 공식 정가 예시" },
+      ja: { name: "ルイ・ヴィトン スピーディ 25", cat: "ラグジュアリーバッグ・中古", summary: "ルイ・ヴィトン モノグラム スピーディ バンドリエール 25。韓国中古相場 平均 約1,850,000ウォン（1,500,000〜2,200,000ウォン）、定価 約2,650,000ウォン。", source: "内蔵デモ · 中古相場 / 定価例" },
+      zh: { name: "路易威登 Speedy 25", cat: "奢侈品包 · 二手", summary: "路易威登 Monogram Speedy Bandoulière 25。韩国二手均价约 1,850,000 韩元（区间 1,500,000–2,200,000 韩元），官方定价约 2,650,000 韩元。", source: "内置演示 · 二手行情 / 定价示例" }
+    } }
+];
+
+function findTextDemo(query){
+  var q = String(query || '').trim();
+  if (!q) return null;
+  for (var i = 0; i < TEXT_DEMOS.length; i++) if (TEXT_DEMOS[i].re.test(q)) return TEXT_DEMOS[i];
+  return null;
+}
+
+function textDemoData(key, lang){
+  var demo = null;
+  for (var i = 0; i < TEXT_DEMOS.length; i++) if (TEXT_DEMOS[i].key === key) { demo = TEXT_DEMOS[i]; break; }
+  if (!demo) return null;
+  var l = demo.L[lang] || demo.L.en;
+  var p = demo.price;
+  var price;
+  if (p.kind === 'new') price = { kind: 'new', avg: p.store, low: null, high: null, retail: p.retail, store: p.store, online: p.online, source: l.source };
+  else price = { kind: 'resale', avg: p.avg, low: p.low, high: p.high, retail: p.retail, store: null, online: null, source: l.source };
+  return { name: l.name, cat: l.cat, score: 50, verdict: 'check', summary: l.summary, checks: {}, price: price, lang: lang, grounding: [], textSearch: true, demo: true };
+}
+
 function currentData(){
   var r = state.result;
   if (!r) return null;
   if (r.type === 'sample') return sampleData(r.key, state.lang);
   if (r.type === 'generic') return genericData(state.lang);
+  if (r.type === 'textdemo') return textDemoData(r.demoKey, state.lang);
   return r.data;
 }
 
@@ -2021,12 +2206,13 @@ function applyI18n(){
   updateEnhanceUI();
   // v7: scan progress — keep the live API waiting label while a call is in flight
   if (!$('scanCard').hidden && $('scanCard').classList.contains('api-wait')) {
-    $('scanStep').textContent = t('apiCalling', { provider: state.provider === 'gemini' ? 'Google Gemini' : 'OpenAI' });
+    $('scanStep').textContent = t(state.scanTextMode ? 'textApiCalling' : 'apiCalling', { provider: state.provider === 'gemini' ? 'Google Gemini' : 'OpenAI' });
   }
+  if (!$('scanCard').hidden) setScanStageTexts(state.scanTextMode);   // v10.4: photo vs text step labels stay in sync
   if (!$('vfScanPill').hidden) {
     var srows = $('scanSteps').children, act = 0;
     for (var sr = 0; sr < srows.length; sr++) if (srows[sr].getAttribute('data-state') === 'active') { act = sr; break; }
-    $('vspTxt').textContent = t('scanS' + (act + 1));
+    $('vspTxt').textContent = t((state.scanTextMode ? 'textScanS' : 'scanS') + (act + 1));
   }
   // v3: live fallback banner + HUD overlay
   if (!$('liveNotice').hidden) $('liveNoticeText').textContent = t('liveBlocked');
@@ -2437,8 +2623,20 @@ function setScanStage(active){
   if (active >= 3) { pill.hidden = true; return; }
   pill.hidden = false;
   $('vspNo').textContent = '0' + (active + 1);
-  $('vspTxt').textContent = t('scanS' + (active + 1));
+  $('vspTxt').textContent = t((state.scanTextMode ? 'textScanS' : 'scanS') + (active + 1));
   $('vspFrac').textContent = (active + 1) + '/3';
+}
+
+/* v10.4: swap the 3 analyzing-step labels between photo scan and text price lookup */
+function setScanStageTexts(textMode){
+  var rows = $('scanSteps').children;
+  for (var i = 0; i < rows.length; i++) {
+    var nm = rows[i].querySelector('.ss-name');
+    var sb = rows[i].querySelector('.ss-sub');
+    var k = (textMode ? 'textScanS' : 'scanS') + (i + 1);
+    if (nm) nm.textContent = t(k);
+    if (sb) sb.textContent = t(k + 'sub');
+  }
 }
 
 /* ======================= scan flow ======================= */
@@ -2463,6 +2661,8 @@ function selectSample(key){
 function runScan(){
   var sel = state.selection;
   if (!sel || state.busy) return;
+  state.scanTextMode = false;
+  setScanStageTexts(false);
   state.busy = true;
   LIVE.busySince = nowMs();   // v10.2: live progress bar fills while the AI call runs
   scanToken++;
@@ -2589,6 +2789,155 @@ function finishScan(token, failed, err){
   }
 }
 
+/* ======================= v10.4: product-name text price lookup flow ======================= */
+function pickTextProvider(){
+  if (state.keys[state.provider]) return { provider: state.provider, key: state.keys[state.provider] };
+  var other = state.provider === 'gemini' ? 'openai' : 'gemini';
+  if (state.keys[other]) return { provider: other, key: state.keys[other] };
+  return null;
+}
+
+function focusActiveKeyInput(){
+  setTimeout(function(){
+    var inp = $(state.provider === 'openai' ? 'keyOpenai' : 'keyGemini');
+    if (inp) { try { inp.focus(); } catch (e) {} }
+  }, 90);
+}
+
+function clearSelectionForText(){
+  photoToken++;
+  state.selection = null;
+  $('vfEmpty').hidden = false;
+  $('vfArt').hidden = true; $('vfArt').innerHTML = '';
+  $('vfImg').hidden = true; $('vfImg').removeAttribute('src');
+  $('viewfinder').setAttribute('data-mode', 'empty');
+  renderIQA(null);
+  updateEnhanceUI();
+  $('btnScan').disabled = true;
+  stopStillTrack();
+}
+
+function scrollResultIntoView(){
+  if (window.matchMedia && window.matchMedia('(max-width: 959px)').matches) {
+    setTimeout(function(){ try { $('resCard').scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch(e){} }, 80);
+  }
+}
+
+function runTextSearch(raw){
+  var query = String(raw == null ? $('nameSearchInput').value : raw).trim().replace(/\s+/g, ' ').slice(0, 120);
+  if (!query) { showNotice('textEmptyQuery'); try { $('nameSearchInput').focus(); } catch(e){} return; }
+  if (state.busy) return;
+  hideNotice(); hideLiveNotice();
+  $('nameSearchInput').value = query;
+  var pk = pickTextProvider();
+  if (!pk) {
+    var demo = findTextDemo(query);
+    if (demo) {
+      scanToken++;
+      clearSelectionForText();
+      state.busy = false;
+      state.scanTextMode = false;
+      setScanStageTexts(false);
+      $('stage').classList.remove('scanning');
+      state.result = { type: 'textdemo', demoKey: demo.key, query: query };
+      showNotice('textDemoNotice');
+      renderResult(false);
+      updateLiveUI();
+      scrollResultIntoView();
+      return;
+    }
+    showNotice('textNeedKey');   // v10.4: no API key → friendly ⚙️ settings invite
+    openSettings();
+    focusActiveKeyInput();
+    return;
+  }
+  var provider = pk.provider, key = pk.key;
+  var provName = provider === 'gemini' ? 'Google Gemini' : 'OpenAI';
+  var model = provider === 'gemini' ? GEMINI_MODEL : OPENAI_MODEL;
+  scanToken++; var token = scanToken;
+  clearSelectionForText();
+  state.busy = true;
+  state.scanTextMode = true;
+  LIVE.busySince = nowMs();
+  setView('scan');
+  $('stage').classList.add('scanning');
+  $('scanCard').classList.remove('api-wait');
+  $('btnScan').disabled = true;
+  $('btnScanLabel').textContent = t('btnScanning');
+  setScanStageTexts(true);
+  renderHud(); updateLiveUI();
+  $('scanPct').textContent = '0%';
+  $('scanFill').style.width = '0%';
+  $('scanStep').textContent = t('textScanEyebrow');
+  setScanStage(0);
+  if (window.matchMedia && window.matchMedia('(max-width: 959px)').matches) {
+    setTimeout(function(){
+      if (token !== scanToken) return;
+      try { $('scanCard').scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch(e){}
+    }, 60);
+  }
+  var apiRes = null, apiPending = true;
+  callTextPriceAPI(provider, key, query, state.lang).then(function(data){
+    apiRes = { ok: true, data: data, model: model };
+  }).catch(function(err){
+    apiRes = { ok: false, err: err, model: model };
+  });
+  var t0 = (window.performance && performance.now) ? performance.now() : Date.now();
+  function frame(now){
+    if (token !== scanToken) return;
+    var el = now - t0;
+    var stage = Math.min(2, Math.floor(el / SCAN_STAGE_MS));
+    setScanStage(stage);
+    var p = Math.min(1, el / SCAN_MS);
+    var pct = Math.round((1 - Math.pow(1 - p, 2)) * 96);
+    $('scanPct').textContent = pct + '%';
+    $('scanFill').style.width = pct + '%';
+    if (apiPending) {
+      if (el >= SCAN_STAGE_MS * 2) {
+        $('scanCard').classList.add('api-wait');
+        $('scanStep').textContent = t('textApiCalling', { provider: provName });
+      }
+      if (apiRes) { finishTextScan(token, apiRes, query, model); return; }
+      requestAnimationFrame(frame);
+      return;
+    }
+    if (el < SCAN_MS) { requestAnimationFrame(frame); return; }
+    finishTextScan(token, apiRes, query, model);
+  }
+  requestAnimationFrame(frame);
+}
+
+function finishTextScan(token, apiRes, query, model){
+  if (token !== scanToken) return;
+  state.busy = false;
+  state.scanTextMode = false;
+  setScanStageTexts(false);
+  setScanStage(3);
+  $('scanPct').textContent = '100%';
+  $('scanFill').style.width = '100%';
+  $('stage').classList.remove('scanning');
+  $('scanCard').classList.remove('api-wait');
+  $('btnScan').disabled = !state.selection;
+  $('btnScanLabel').textContent = t('btnScan');
+  if (apiRes && apiRes.ok) {
+    LIVE.err = null;
+    state.result = { type: 'text', data: apiRes.data, model: model, query: query };
+    hideNotice();
+    renderResult(false);
+    renderHud();
+    updateLiveUI();
+    scrollResultIntoView();
+  } else {
+    var err = apiRes && apiRes.err;
+    var emsg = (err && err.detail) ? String(err.detail).slice(0, 80) : ((err && err.message) ? String(err.message).slice(0, 80) : 'error');
+    showNotice('textApiError', { msg: emsg });
+    setView(state.result ? 'result' : 'empty');
+    if (state.result) renderResult(true);
+    renderHud();
+    updateLiveUI();
+  }
+}
+
 /* ======================= render ======================= */
 function animateNumber(el, to){
   var t0 = null, dur = 850;
@@ -2608,13 +2957,17 @@ function renderResult(keepAsk){
   if (!r) return;
   var d = currentData();
   var card = $('resCard');
-  card.className = 'res-card v-' + d.verdict;
+  var isText = (r.type === 'text' || r.type === 'textdemo');   // v10.4: product-name price lookup result
+  card.className = 'res-card v-' + d.verdict + (isText ? ' v-text' : '');
   $('resName').textContent = d.name;
   $('resCat').textContent = d.cat;
-  $('resSummary').textContent = d.summary;
+  $('resSummary').textContent = d.summary || (isText ? t('textSummaryFallback') : '');
   $('verdictBadge').textContent = t('verdict_' + d.verdict);
   $('vsub').textContent = t('vsub_' + d.verdict);
-  $('srcTag').textContent = (r.type === 'live') ? t('srcLive', { model: r.model }) : t('srcBuiltin');
+  if (r.type === 'live') $('srcTag').textContent = t('srcLive', { model: r.model });
+  else if (r.type === 'text') $('srcTag').textContent = t((r.data && r.data.searchUsed) ? 'srcTextLiveSearch' : 'srcTextLive', { model: r.model });
+  else if (r.type === 'textdemo') $('srcTag').textContent = t('srcTextDemo');
+  else $('srcTag').textContent = t('srcBuiltin');
   $('scoreCap').textContent = t('scoreCap');
 
   // score ring (animate 0 -> score)
@@ -3278,9 +3631,11 @@ async function callVisionAPI(provider, key, dataUrl, lang){
         gdata.searchUsed = trySearch;
         return gdata;
       } catch (e) {
-        if (e && e.__kverify) throw e;
         if (e && e.name === 'AbortError') throw apiErr('http', 'timeout');
-        throw apiErr('network', (e && e.message) ? e.message : 'fetch failed');
+        var kerr = (e && e.__kverify) ? e : apiErr('network', (e && e.message) ? e.message : 'fetch failed');
+        // v10.4: JSON parse failure in search mode also falls back to the responseSchema retry (was thrown immediately in v10.3)
+        if (trySearch && a < attempts.length - 1) { firstErr = kerr; continue; }
+        throw kerr;
       } finally {
         clearTimeout(timer);
       }
@@ -3315,6 +3670,146 @@ async function callVisionAPI(provider, key, dataUrl, lang){
     var ojson = await res2.json();
     var msg = (((ojson.choices || [])[0] || {}).message || {}).content || '';
     return normalizeAI(parseJsonLoose(msg), lang);
+  } catch (e) {
+    if (e && e.__kverify) throw e;
+    if (e && e.name === 'AbortError') throw apiErr('http', 'timeout');
+    throw apiErr('network', (e && e.message) ? e.message : 'fetch failed');
+  } finally {
+    clearTimeout(timer2);
+  }
+}
+
+/* ======================= v10.4: text price lookup API (product name only, no photo) ======================= */
+function buildTextPrompt(query, lang, useSearch){
+  var langName = { en: 'English', ko: 'Korean (한국어)', ja: 'Japanese (日本語)', zh: 'Simplified Chinese (简体中文)' }[lang] || 'English';
+  var shape = '{"item_name":string,"category":string,"summary":string,"priceType":"resale"|"new","price":{"retailKrw":integer|null,"storePriceKrw":integer|null,"onlineLowKrw":integer|null,"marketAvgKrw":integer|null,"lowKrw":integer|null,"highKrw":integer|null,"priceSource":string}|null}';
+  var lines = [
+    'You are K-Verify, a Korea price lookup assistant for foreign shoppers in Korea.',
+    'The user typed a product name instead of taking a photo. Do NOT do an authenticity check — find the current price in South Korea and return ONLY a raw JSON object (no markdown, no code fence, no commentary) with this exact shape:',
+    shape,
+    'Product name (user input): ' + query,
+    'item_name = the exact product name (brand + variant / size) you identify; category = short product category (e.g. convenience-store snack, cafe drink, luxury handbag, sneakers).',
+    'summary = 1-2 sentences about the price in Korea (store price vs lowest online price, or used-market average and range) — practical and concise.',
+    'priceType = "new" for ordinary NEW retail goods sold in stores — convenience store / cafe coffee, canned or bottled drinks, snacks, ramen, food, daily goods, cosmetics at regular retail — and "resale" for luxury goods, watches, bags, sneakers, collectibles and other items usually bought and sold second-hand.',
+    'price: for priceType "resale" → retailKrw = new retail (list) price and marketAvgKrw/lowKrw/highKrw = realistic second-hand private-sale price range of this exact item in South Korea in KRW (average, low, high). For priceType "new" → storePriceKrw = the posted in-store price in KRW (convenience store shelf price, cafe menu price — e.g. CU·GS25·7-Eleven, Starbucks·Mega Coffee), onlineLowKrw = the lowest current online price in Korea in KRW (Coupang, Naver Shopping, convenience-store delivery app), retailKrw = list price if different; do NOT put a second-hand resale price for new goods. priceSource = short summary of where the prices came from; set price to null if the product cannot be identified or priced.'
+  ];
+  if (useSearch) {
+    lines.push('Use Google Search to find live Korean prices. 한국 네이버 쇼핑·쿠팡·크림(KREAM)·번개장터·편의점(CU·GS25·세븐일레븐)·카페 공식/판매가를 실제로 검색해 신제품 정가(retailKrw)와 중고 평균가(marketAvgKrw), 출처 요약(priceSource)을 정확히 찾아 반영하라.');
+    lines.push('커피·음료·과자·라면·식품·생활용품·화장품처럼 편의점·카페·일반 매장에서 파는 새상품(priceType "new")이면: 한국 매장 판매가(편의점 정가·카페 메뉴판 가격, storePriceKrw)와 쿠팡/네이버 쇼핑 온라인 최저가(onlineLowKrw)를 실제로 검색해 숫자(KRW)로 반환하라. 이런 새상품에는 중고 시세(marketAvgKrw)를 넣지 말 것. 반대로 명품·시계·가방·스니커즈 등 중고 거래 품목(priceType "resale")은 retailKrw와 marketAvgKrw/lowKrw/highKrw를 반환하라.');
+    lines.push('If an exact retail price for a new item is not sold anymore, give the last known original retail price (retailKrw) or null. Return ONLY the JSON object as plain text — no markdown fences, no extra words.');
+  }
+  lines.push('Write item_name, category, summary and priceSource in ' + langName + '. Be concise and practical. Never invent prices you cannot find — if unknown, return price null.');
+  lines.push('This is a reference price lookup only, not a legally binding appraisal.');
+  return lines.join('\n');
+}
+
+var TEXT_SCHEMA = {
+  type: 'OBJECT',
+  properties: {
+    item_name: { type: 'STRING' },
+    category: { type: 'STRING' },
+    summary: { type: 'STRING' },
+    priceType: { type: 'STRING', enum: ['resale', 'new'] },
+    price: {
+      type: 'OBJECT',
+      properties: {
+        retailKrw: { type: 'INTEGER', nullable: true },
+        storePriceKrw: { type: 'INTEGER', nullable: true },
+        onlineLowKrw: { type: 'INTEGER', nullable: true },
+        marketAvgKrw: { type: 'INTEGER', nullable: true },
+        lowKrw: { type: 'INTEGER', nullable: true },
+        highKrw: { type: 'INTEGER', nullable: true },
+        priceSource: { type: 'STRING' }
+      },
+      required: ['priceSource']
+    }
+  },
+  required: ['item_name', 'category', 'summary', 'priceType', 'price']
+};
+
+async function callTextPriceAPI(provider, key, query, lang){
+  if (provider === 'gemini') {
+    var url = 'https://generativelanguage.googleapis.com/v1beta/models/' + GEMINI_MODEL + ':generateContent?key=' + encodeURIComponent(key);
+    // 🌐 1차 Google Search 그라운딩(스키마 없이 JSON 요청) → HTTP 오류·JSON 파싱 실패 시 responseSchema 일반 모드로 자동 폴백
+    var attempts = state.search ? [true, false] : [false];
+    var firstErr = null;
+    for (var a = 0; a < attempts.length; a++) {
+      var trySearch = attempts[a];
+      var ctrl = new AbortController();
+      var timer = setTimeout(function(){ ctrl.abort(); }, 45000);
+      try {
+        var payload = {
+          contents: [{ role: 'user', parts: [{ text: buildTextPrompt(query, lang, trySearch) }] }],
+          generationConfig: trySearch
+            ? { temperature: 0.2 }
+            : { temperature: 0.2, responseMimeType: 'application/json', responseSchema: TEXT_SCHEMA }
+        };
+        if (trySearch) payload.tools = [{ google_search: {} }];
+        var res = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          signal: ctrl.signal,
+          body: JSON.stringify(payload)
+        });
+        if (!res.ok) {
+          var gj = null; try { gj = await res.json(); } catch (e) {}
+          var gm = (gj && gj.error && gj.error.message) ? gj.error.message : ('HTTP ' + res.status);
+          var herr = apiErr('http', res.status + ' · ' + String(gm).slice(0, 70));
+          if (trySearch && a < attempts.length - 1) { firstErr = herr; continue; }
+          throw herr;
+        }
+        var gjson = await res.json();
+        var cand = (gjson.candidates || [])[0] || {};
+        var parts = (cand.content && cand.content.parts) || [];
+        var gtext = parts.map(function(x){ return x.text || ''; }).join('');
+        var gdata = normalizeAI(parseJsonLoose(gtext), lang);
+        if (!gdata.name || gdata.name === '—') gdata.name = query;
+        gdata.verdict = 'check';   // v10.4: text price lookup has no authenticity verdict — keep the gold hallmark accent
+        gdata.grounding = extractGrounding(gjson);
+        gdata.searchUsed = trySearch;
+        gdata.textSearch = true;
+        return gdata;
+      } catch (e) {
+        if (e && e.name === 'AbortError') throw apiErr('http', 'timeout');
+        var kerr = (e && e.__kverify) ? e : apiErr('network', (e && e.message) ? e.message : 'fetch failed');
+        if (trySearch && a < attempts.length - 1) { firstErr = kerr; continue; }   // v10.4: HTTP·parse·network failure on search → schema fallback
+        throw kerr;
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+    throw firstErr || apiErr('http', 'no response');
+  }
+  var ctrl2 = new AbortController();
+  var timer2 = setTimeout(function(){ ctrl2.abort(); }, 45000);
+  try {
+    var prompt = buildTextPrompt(query, lang, false);
+    var res2 = await fetch('https://api.openai.com/v1/chat/completions', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + key },
+      signal: ctrl2.signal,
+      body: JSON.stringify({
+        model: OPENAI_MODEL,
+        messages: [
+          { role: 'system', content: 'You are K-Verify, a Korea price lookup assistant. Reply with a single JSON object only.' },
+          { role: 'user', content: prompt }
+        ],
+        response_format: { type: 'json_object' }
+      })
+    });
+    if (!res2.ok) {
+      var oj = null; try { oj = await res2.json(); } catch (e) {}
+      var om = (oj && oj.error && oj.error.message) ? oj.error.message : ('HTTP ' + res2.status);
+      throw apiErr('http', res2.status + ' · ' + String(om).slice(0, 70));
+    }
+    var ojson = await res2.json();
+    var msg = (((ojson.choices || [])[0] || {}).message || {}).content || '';
+    var odata = normalizeAI(parseJsonLoose(msg), lang);
+    if (!odata.name || odata.name === '—') odata.name = query;
+    odata.verdict = 'check';
+    odata.searchUsed = false;
+    odata.textSearch = true;
+    return odata;
   } catch (e) {
     if (e && e.__kverify) throw e;
     if (e && e.name === 'AbortError') throw apiErr('http', 'timeout');
@@ -4447,6 +4942,10 @@ $('liveKeyPrompt').addEventListener('click', function(){
 });
 $('searchSwitch').addEventListener('click', toggleSearch);
 $('mapToggle').addEventListener('click', function(){ toggleMapPanel(); });
+$('nameSearchForm').addEventListener('submit', function(e){ e.preventDefault(); runTextSearch(); });   // v10.4: Enter + 🔍 button
+document.querySelectorAll('.ed-chip').forEach(function(btn){
+  btn.addEventListener('click', function(){ runTextSearch(btn.textContent); });   // v10.4: quick demo product by name
+});
 
 /* ======================= init ======================= */
 (function init(){
