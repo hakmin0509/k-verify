@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-wide data-version="v10.4">
+<html lang="en" data-wide data-version="v10.5">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -12,7 +12,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<meta name="app-version" content="v10.4">
+<meta name="app-version" content="v10.5">
 <script>
 /* v8: apply the saved/system theme before first paint to avoid a flash */
 (function(){try{
@@ -325,6 +325,67 @@ html[data-theme="light"] .theme-btn .ic-moon{display:none}
 .res-card.v-text .verdict, .res-card.v-text .vsub{display:none}
 .res-card.v-text .verdict-row{margin-top:8px}
 .res-card.v-text .checks{display:none}
+
+/* ---------- v10.5: Naver Shopping / Coupang compare links (2-col, 44px, 360px safe) ---------- */
+.shop-sec{margin-top:12px; padding-top:12px; border-top:1px dashed var(--line2)}
+.shop-links{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:8px}
+.shop-link{display:flex; align-items:center; justify-content:center; gap:5px; min-width:0; min-height:44px; padding:0 8px; border-radius:12px;
+  border:1px solid var(--line2); background:var(--card2); color:var(--text); font-size:12.5px; font-weight:750; text-decoration:none; text-align:center; line-height:1.2}
+.shop-link > span{min-width:0}
+.shop-link .sl-tx{overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.shop-link .sl-ic{flex:none; font-size:13px; line-height:1}
+.shop-link:active{transform:translateY(1px)}
+.shop-link.naver{border-color:rgba(3,199,90,.5); color:#03C75A; background:rgba(3,199,90,.08)}
+.shop-link.coupang{border-color:rgba(255,92,40,.52); color:#FF8A5C; background:rgba(255,92,40,.08)}
+html[data-theme="light"] .shop-link.naver{color:#067A3C; background:rgba(3,199,90,.07)}
+html[data-theme="light"] .shop-link.coupang{color:#B93D12; background:rgba(255,92,40,.07)}
+.shop-link.naver:hover{border-color:rgba(3,199,90,.85)}
+.shop-link.coupang:hover{border-color:rgba(255,92,40,.85)}
+/* ---------- v10.5: recent lookup history (slim collapsible list under the samples) ---------- */
+.hist-sec{margin-top:14px}
+.hist-toggle{display:flex; align-items:center; justify-content:space-between; gap:10px; width:100%; min-height:44px; padding:0 13px;
+  border:1px solid var(--line2); border-radius:13px; background:var(--fill); color:var(--text);
+  font-size:12.5px; font-weight:750; letter-spacing:.005em; text-align:left; line-height:1.3;
+  transition:border-color .15s, background .15s, color .15s}
+.hist-toggle:hover{border-color:rgba(var(--emeraldRgb),.45)}
+.hist-toggle:active{transform:translateY(1px)}
+.hist-toggle[aria-expanded="true"]{border-color:rgba(var(--emeraldRgb),.5); background:var(--emeraldBg); color:var(--emeraldText)}
+.hist-toggle .ht-label{display:flex; align-items:center; gap:6px; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.hist-count{flex:none; font-family:var(--mono); font-size:10px; font-weight:800; color:var(--muted); border:1px solid var(--line2); border-radius:999px; padding:1px 6px}
+.hist-panel{margin-top:8px; padding:10px 11px; border:1px solid var(--line); border-radius:16px; background:var(--deep); animation:mapIn .18s ease-out}
+.hist-head{display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:4px}
+.hist-sub{min-width:0; font-size:10.5px; color:var(--muted); line-height:1.4}
+.hist-clear{flex:none; min-height:32px; padding:0 10px; border-radius:9px; border:1px solid rgba(var(--redRgb),.45); background:var(--redBg); color:var(--red); font-size:11px; font-weight:750; white-space:nowrap}
+.hist-clear:active{transform:translateY(1px)}
+.hist-list{display:flex; flex-direction:column}
+.hist-item{display:flex; align-items:center; gap:9px; width:100%; min-height:48px; padding:7px 2px; border:0; border-bottom:1px solid var(--line); background:transparent; color:var(--text); text-align:left}
+.hist-item:last-child{border-bottom:0}
+.hist-item:active{opacity:.75}
+.hist-ic{flex:none; font-size:13px; width:18px; text-align:center}
+.hist-main{flex:1; min-width:0}
+.hist-name{display:block; font-size:12.5px; font-weight:750; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.hist-meta{display:flex; align-items:center; gap:5px; margin-top:2px; font-size:10.5px; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.hist-kind{flex:none; font-family:var(--mono); font-size:9px; font-weight:800; letter-spacing:.03em; border-radius:5px; padding:1px 5px; border:1px solid var(--line2); color:var(--muted)}
+.hist-kind[data-kind="new"]{color:var(--emeraldText); border-color:rgba(var(--emeraldRgb),.45); background:var(--emeraldBg)}
+.hist-kind[data-kind="resale"]{color:var(--gold); border-color:rgba(var(--goldRgb),.45); background:var(--goldBg)}
+.hist-price{flex:none; font-family:var(--mono); font-size:11.5px; font-weight:800; color:var(--text); white-space:nowrap}
+/* ---------- v10.5: barcode / QR badge (live HUD + photo bar) ---------- */
+.live-bc-badge{align-self:flex-start; display:inline-flex; align-items:center; gap:5px; max-width:100%; padding:5px 10px; border-radius:999px;
+  background:rgba(8,18,14,.82); border:1px solid rgba(var(--emeraldRgb),.62); color:#A7F3D0;
+  font-family:var(--mono); font-size:10.5px; font-weight:800; line-height:1.2;
+  white-space:nowrap; overflow:hidden; text-overflow:ellipsis; pointer-events:none;
+  box-shadow:0 4px 16px rgba(0,0,0,.35)}
+.live-bc-badge[hidden]{display:none !important}
+.barcode-pill{display:inline-flex; align-items:center; gap:4px; max-width:100%; margin-top:6px; padding:5px 10px; border-radius:999px;
+  background:var(--emeraldBg); border:1px solid rgba(var(--emeraldRgb),.45); color:var(--emeraldText);
+  font-family:var(--mono); font-size:10.5px; font-weight:800; line-height:1.2;
+  white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.barcode-pill[hidden]{display:none !important}
+@media (max-width:380px){
+  .shop-link{padding:0 6px; font-size:11.5px; gap:4px}
+  .hist-toggle{padding:0 11px; font-size:12px}
+  .hist-item{gap:7px}
+}
 
 /* ---------- v7: settings bottom sheet / modal (AI vision API · model · live search) ---------- */
 body.modal-open{overflow:hidden}
@@ -845,6 +906,8 @@ html[data-theme="light"] .empty svg.loupe path:nth-of-type(2){stroke:#059669}
         </button>
       </div>
 
+      <div class="barcode-pill" id="barcodePill" hidden></div>
+
       <div class="actions">
         <label class="btn btn-photo" for="fileInput" id="btnPhoto">
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -901,6 +964,21 @@ html[data-theme="light"] .empty svg.loupe path:nth-of-type(2){stroke:#059669}
             </span>
             <span class="sample-go" data-i18n="sampleGo">TRY</span>
           </button>
+        </div>
+      </div>
+
+      <!-- v10.5: recent lookup history (collapsible slim list under the samples) -->
+      <div class="hist-sec" id="histSec" hidden>
+        <button type="button" class="hist-toggle" id="histToggle" aria-expanded="false" aria-controls="histPanel">
+          <span class="ht-label"><span aria-hidden="true">🕒</span><span data-i18n="histTitle">Recent lookups</span><span class="hist-count" id="histCount">0</span></span>
+          <span class="mt-chev" aria-hidden="true">▾</span>
+        </button>
+        <div class="hist-panel" id="histPanel" hidden>
+          <div class="hist-head">
+            <span class="hist-sub" data-i18n="histSub">Tap an item to reopen its result card</span>
+            <button type="button" class="hist-clear" id="histClear" data-i18n="histClear">Clear all</button>
+          </div>
+          <div class="hist-list" id="histList"></div>
         </div>
       </div>
     </section>
@@ -1059,6 +1137,14 @@ html[data-theme="light"] .empty svg.loupe path:nth-of-type(2){stroke:#059669}
           <div class="grounding-list" id="groundingList"></div>
         </div>
 
+        <!-- v10.5: one-click Naver Shopping / Coupang lowest-price compare links (all result types) -->
+        <div class="shop-sec" id="shopSec" hidden>
+          <div class="shop-links">
+            <a class="shop-link naver" id="shopNaver" href="https://search.shopping.naver.com/search/all?query=Seoul" target="_blank" rel="noopener noreferrer"><span class="sl-ic" aria-hidden="true">🛍️</span><span class="sl-tx" data-i18n="shopNaver">Naver Shopping Low Price</span></a>
+            <a class="shop-link coupang" id="shopCoupang" href="https://www.coupang.com/np/search?q=Seoul" target="_blank" rel="noopener noreferrer"><span class="sl-ic" aria-hidden="true">📦</span><span class="sl-tx" data-i18n="shopCoupang">Coupang Search</span></a>
+          </div>
+        </div>
+
         <!-- v5: nearby official stores & shopping spots (collapsed by default) -->
         <div class="map-sec" id="mapSec" hidden>
           <button type="button" class="map-toggle" id="mapToggle" aria-expanded="false" aria-controls="mapPanel">
@@ -1096,7 +1182,7 @@ html[data-theme="light"] .empty svg.loupe path:nth-of-type(2){stroke:#059669}
     </section>
   </main>
 
-  <footer class="foot">K-VERIFY · KOREA AUTHENTICITY &amp; PRICE SCANNER · FX 2026-12-21 · v10.4</footer>
+  <footer class="foot">K-VERIFY · KOREA AUTHENTICITY &amp; PRICE SCANNER · FX 2026-12-21 · v10.5</footer>
 </div>
 
 <!-- ================= v7: SETTINGS SHEET (AI vision API · model · live search) ================= -->
@@ -1165,6 +1251,7 @@ html[data-theme="light"] .empty svg.loupe path:nth-of-type(2){stroke:#059669}
     <div class="hud-root live-hud" id="liveHud"></div>
     <div class="live-flash" id="liveFlash"></div>
     <div class="live-bottom">
+      <div class="live-bc-badge" id="liveBcBadge" hidden></div>
       <button type="button" class="live-key-btn" id="liveKeyPrompt" hidden></button>
       <div class="live-stab-row">
         <span class="live-stab-dot" id="liveStabDot" data-state="starting"></span>
@@ -1373,7 +1460,15 @@ var I18N = {
     demoTryTitle: "Quick demo by name",
     demoChip1: "Big Squid Snack 40g",
     demoChip2: "Starbucks Americano",
-    demoChip3: "Louis Vuitton Speedy 25"
+    demoChip3: "Louis Vuitton Speedy 25",
+    shopNaver: "Naver Low Price",
+    shopCoupang: "Coupang Search",
+    histTitle: "Recent lookups",
+    histSub: "Tap an item to reopen its result card",
+    histClear: "Clear all",
+    histKindNew: "NEW",
+    histKindResale: "RESALE",
+    barcodeDetected: "🏷️ Barcode detected: {code}"
   },
   ko: {
     docTitle: "K-Verify · 한국 정품·시세 스캐너",
@@ -1557,7 +1652,15 @@ var I18N = {
     demoTryTitle: "이름으로 바로 체험",
     demoChip1: "빅숏다리 40g",
     demoChip2: "스타벅스 아메리카노",
-    demoChip3: "루이비통 스피디 25"
+    demoChip3: "루이비통 스피디 25",
+    shopNaver: "네이버 쇼핑 최저가",
+    shopCoupang: "쿠팡 검색",
+    histTitle: "최근 조회 기록",
+    histSub: "항목을 누르면 결과 카드를 다시 엽니다",
+    histClear: "전체 비우기",
+    histKindNew: "새상품",
+    histKindResale: "중고",
+    barcodeDetected: "🏷️ 바코드 인식: {code}"
   },
   ja: {
     docTitle: "K-Verify · 韓国 正規品・相場スキャナー",
@@ -1741,7 +1844,15 @@ var I18N = {
     demoTryTitle: "商品名ですぐ体験",
     demoChip1: "ビッグイカスナック 40g",
     demoChip2: "スターバックス アメリカーノ",
-    demoChip3: "ルイ・ヴィトン スピーディ 25"
+    demoChip3: "ルイ・ヴィトン スピーディ 25",
+    shopNaver: "Naver 最安値",
+    shopCoupang: "Coupang 検索",
+    histTitle: "最近の閲覧履歴",
+    histSub: "項目をタップすると結果カードを再表示します",
+    histClear: "すべて削除",
+    histKindNew: "新商品",
+    histKindResale: "中古",
+    barcodeDetected: "🏷️ バーコード認識: {code}"
   },
   zh: {
     docTitle: "K-Verify · 韩国正品·行情扫描器",
@@ -1925,7 +2036,15 @@ var I18N = {
     demoTryTitle: "按名称快速体验",
     demoChip1: "大鱿鱼条 40g",
     demoChip2: "星巴克美式咖啡",
-    demoChip3: "路易威登 Speedy 25"
+    demoChip3: "路易威登 Speedy 25",
+    shopNaver: "Naver 最低价",
+    shopCoupang: "Coupang 搜索",
+    histTitle: "最近查询记录",
+    histSub: "点击项目即可重新打开结果卡片",
+    histClear: "全部清空",
+    histKindNew: "新品",
+    histKindResale: "二手",
+    barcodeDetected: "🏷️ 条码识别: {code}"
   }
 };
 
@@ -1935,7 +2054,7 @@ var GEMINI_MODEL = 'gemini-3.5-flash-lite';
 var OPENAI_MODEL = 'gpt-6.3-astra';
 var CK_ORDER = ['logo','stitch','engrave','hardware','tag'];
 var CK_EN = { logo:'Logo & Font', stitch:'Stitching & Edge', engrave:'Engraving & Serial', hardware:'Hardware & Zipper', tag:'Tag & Packaging' };
-var LS = { lang:'kverify_lang', provider:'kverify_provider', gemini:'kverify_gemini_key', openai:'kverify_openai_key', enhance:'kverify_enhance', liveAuto:'kverify_live_auto', search:'kverify_search', theme:'kverify_theme' };
+var LS = { lang:'kverify_lang', provider:'kverify_provider', gemini:'kverify_gemini_key', openai:'kverify_openai_key', enhance:'kverify_enhance', liveAuto:'kverify_live_auto', search:'kverify_search', theme:'kverify_theme', history:'kverify_history_v1' };
 
 /* ======================= sample data ======================= */
 var SAMPLES = {
@@ -2217,6 +2336,9 @@ function applyI18n(){
   // v3: live fallback banner + HUD overlay
   if (!$('liveNotice').hidden) $('liveNoticeText').textContent = t('liveBlocked');
   updateSearchUI();
+  renderShopLinks();     // v10.5
+  renderHistory();       // v10.5
+  renderBarcodePill();   // v10.5
   renderHud();
   updateLiveUI();
   updateTrackBadges();   // v10
@@ -2427,6 +2549,7 @@ function renderIQA(iqa){
   var sel = state.selection;
   var isPhoto = !!(sel && sel.kind === 'photo');
   bar.hidden = !isPhoto;
+  renderBarcodePill();   // v10.5
   if (!isPhoto) return;
   var wrap = $('qualityWrap');
   if (!iqa) {
@@ -2541,6 +2664,13 @@ async function processPhoto(sel){
     if (token !== photoToken || state.selection !== sel) return;
     sel.iqa = iqa;
     renderIQA(iqa);
+    // v10.5: browser BarcodeDetector first (EAN-13 / EAN-8 / UPC-A / QR) — silently skipped if unsupported
+    try {
+      var bc = await detectBarcode(img);
+      if (bc && bc.value) sel.barcode = bc;
+    } catch (e) {}
+    if (token !== photoToken || state.selection !== sel) return;
+    renderBarcodePill();
     if (state.enhance) {
       await new Promise(function(r){ setTimeout(r, 0); });
       if (token !== photoToken || state.selection !== sel) return;
@@ -2697,7 +2827,7 @@ function runScan(){
     apiPending = true;
     var model = state.provider === 'gemini' ? GEMINI_MODEL : OPENAI_MODEL;
     var sendUrl = (state.enhance && sel.enhancedDataUrl) ? sel.enhancedDataUrl : sel.dataUrl;
-    callVisionAPI(state.provider, key, sendUrl, state.lang).then(function(data){
+    callVisionAPI(state.provider, key, sendUrl, state.lang, (sel.barcode && sel.barcode.value) ? sel.barcode.value : null).then(function(data){
       apiRes = { ok: true, data: data, model: model };
     }).catch(function(err){
       apiRes = { ok: false, err: err };
@@ -2780,6 +2910,7 @@ function finishScan(token, failed, err){
     if (LIVE.active) LIVE.cooldownUntil = nowMs() + LIVE_COOLDOWN_MS;
   }
   renderResult(false);
+  if (!failed && state.result) recordHistory();   // v10.5: auto-save recent lookup
   renderHud();   // v10.1: update the live HUD (name · RESALE · pins) the moment the scan finishes
   updateLiveUI();
   if (!LIVE.active && window.matchMedia && window.matchMedia('(max-width: 959px)').matches) {
@@ -2842,6 +2973,7 @@ function runTextSearch(raw){
       state.result = { type: 'textdemo', demoKey: demo.key, query: query };
       showNotice('textDemoNotice');
       renderResult(false);
+      recordHistory();   // v10.5
       updateLiveUI();
       scrollResultIntoView();
       return;
@@ -2924,6 +3056,7 @@ function finishTextScan(token, apiRes, query, model){
     state.result = { type: 'text', data: apiRes.data, model: model, query: query };
     hideNotice();
     renderResult(false);
+    recordHistory();   // v10.5
     renderHud();
     updateLiveUI();
     scrollResultIntoView();
@@ -2936,6 +3069,244 @@ function finishTextScan(token, apiRes, query, model){
     renderHud();
     updateLiveUI();
   }
+}
+
+/* ======================= v10.5: BarcodeDetector (EAN-13 / EAN-8 / UPC-A / QR) ======================= */
+var BC_FORMATS = ['ean_13', 'ean_8', 'upc_a', 'qr_code'];
+var bcChecked = false, bcDetector = null;
+
+function bcSupported(){
+  return (typeof window !== 'undefined') && (typeof window.BarcodeDetector === 'function');
+}
+function getBarcodeDetector(){
+  if (bcChecked) return bcDetector;
+  bcChecked = true;
+  if (!bcSupported()) { bcDetector = null; return null; }
+  try {
+    bcDetector = new window.BarcodeDetector({ formats: BC_FORMATS });
+  } catch (e) {
+    try { bcDetector = new window.BarcodeDetector(); } catch (e2) { bcDetector = null; }
+  }
+  return bcDetector;
+}
+function normBarcode(raw){
+  var s = String(raw == null ? '' : raw).replace(/\s+/g, '').trim();
+  return s ? s.slice(0, 64) : '';
+}
+function detectBarcode(source){
+  return new Promise(function(resolve){
+    var det = null;
+    try { det = getBarcodeDetector(); } catch (e) { det = null; }
+    if (!det || !source) { resolve(null); return; }
+    var done = false, tm = 0;
+    function finish(v){ if (done) return; done = true; clearTimeout(tm); resolve(v); }
+    tm = setTimeout(function(){ finish(null); }, 1600);
+    try {
+      var p = det.detect(source);
+      if (p && typeof p.then === 'function') {
+        p.then(function(list){
+          if (list && list.length) {
+            for (var i = 0; i < list.length; i++) {
+              var raw = list[i] && (list[i].rawValue != null ? list[i].rawValue : list[i].value);
+              var v = normBarcode(raw);
+              if (v) { finish({ value: v, format: String((list[i] && list[i].format) || '') }); return; }
+            }
+          }
+          finish(null);
+        }).catch(function(){ finish(null); });
+      } else { finish(null); }
+    } catch (e) { finish(null); }
+  });
+}
+function renderBarcodePill(){
+  var pill = $('barcodePill');
+  if (!pill) return;
+  var sel = state.selection;
+  var bc = (sel && sel.kind === 'photo' && sel.barcode && sel.barcode.value) ? sel.barcode.value : '';
+  if (bc) {
+    pill.textContent = t('barcodeDetected', { code: bc });
+    pill.hidden = false;
+  } else {
+    pill.textContent = '';
+    pill.hidden = true;
+  }
+}
+function updateLiveBarcodeBadge(){
+  var el = $('liveBcBadge');
+  if (!el) return;
+  var now = nowMs();
+  var show = !!(LIVE.active && LIVE.barcode && LIVE.barcode.value && LIVE.bcShownAt && (now - LIVE.bcShownAt) < 2600);
+  if (show) {
+    el.textContent = t('barcodeDetected', { code: LIVE.barcode.value });
+    el.hidden = false;
+  } else if (!el.hidden) {
+    el.hidden = true;
+  }
+}
+
+/* ======================= v10.5: Naver Shopping · Coupang lowest-price compare links ======================= */
+function shopQuery(){
+  var r = state.result;
+  if (!r) return '';
+  if (r.type === 'textdemo' && r.query) return String(r.query).trim();
+  var d = currentData();
+  var q = (d && d.name) ? String(d.name).trim() : '';
+  if (q && q !== '—' && q !== t('genericName')) return q;
+  if (r.query) return String(r.query).trim();
+  return t('mapGenericQuery');
+}
+function shopUrls(){
+  var q = shopQuery();
+  return {
+    q: q,
+    naver: 'https://search.shopping.naver.com/search/all?query=' + encodeURIComponent(q),
+    coupang: 'https://www.coupang.com/np/search?q=' + encodeURIComponent(q)
+  };
+}
+function renderShopLinks(){
+  var sec = $('shopSec');
+  if (!sec) return;
+  if (!state.result) { sec.hidden = true; return; }
+  var u = shopUrls();
+  sec.hidden = false;
+  $('shopNaver').href = u.naver;
+  $('shopCoupang').href = u.coupang;
+}
+
+/* ======================= v10.5: recent lookups (localStorage kverify_history_v1, max 10) ======================= */
+var HIST_MAX = 10;
+
+function loadHistory(){
+  var raw = lsGet(LS.history);
+  if (!raw) return [];
+  try {
+    var arr = JSON.parse(raw);
+    if (!Array.isArray(arr)) return [];
+    return arr.filter(function(h){ return h && typeof h === 'object' && h.result; })
+      .sort(function(a, b){ return (b.at || 0) - (a.at || 0); })
+      .slice(0, HIST_MAX);
+  } catch (e) { return []; }
+}
+function saveHistoryList(list){
+  try { lsSet(LS.history, JSON.stringify(list.slice(0, HIST_MAX))); }
+  catch (e) { try { lsSet(LS.history, JSON.stringify(list.slice(0, 5))); } catch (e2) {} }
+}
+function historyPriceSummary(d){
+  var p = d && d.price;
+  if (!p) return '';
+  if (p.kind === 'new') {
+    var main = (p.store && p.store > 0) ? p.store : ((p.avg && p.avg > 0) ? p.avg : (p.online || p.retail || 0));
+    return main ? fmtKRW(main) : '';
+  }
+  if (p.avg && p.avg > 0) return fmtKRW(p.avg);
+  return '';
+}
+function historyKind(d){
+  var p = d && d.price;
+  if (!p) return '';
+  if (p.kind === 'new') return 'new';
+  if (p.kind === 'resale' || (p.avg && p.avg > 0)) return 'resale';
+  return '';
+}
+function recordHistory(){
+  var r = state.result;
+  if (!r) return;
+  var d = currentData();
+  if (!d) return;
+  var name = (d.name && d.name !== '—') ? String(d.name) : (r.query ? String(r.query) : t('genericName'));
+  var entry = {
+    id: 'h' + Date.now() + Math.random().toString(36).slice(2, 6),
+    name: name.slice(0, 80),
+    priceText: historyPriceSummary(d),
+    kind: historyKind(d),
+    type: r.type || '',
+    query: r.query || '',
+    at: Date.now(),
+    result: r
+  };
+  try { JSON.stringify(entry); } catch (e) { return; }
+  var list = loadHistory().filter(function(h){
+    return !(h.name === entry.name && h.kind === entry.kind && h.type === entry.type);
+  });
+  list.unshift(entry);
+  saveHistoryList(list.slice(0, HIST_MAX));
+  renderHistory();
+}
+function fmtHistTime(at){
+  var d = new Date(at), n = new Date();
+  function p2(v){ return (v < 10 ? '0' : '') + v; }
+  var hm = p2(d.getHours()) + ':' + p2(d.getMinutes());
+  if (d.getFullYear() === n.getFullYear() && d.getMonth() === n.getMonth() && d.getDate() === n.getDate()) return hm;
+  return (d.getMonth() + 1) + '/' + d.getDate() + ' ' + hm;
+}
+function histToggle(force){
+  var btn = $('histToggle'), panel = $('histPanel');
+  if (!btn || !panel) return;
+  var open = (typeof force === 'boolean') ? force : (btn.getAttribute('aria-expanded') !== 'true');
+  btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+  panel.hidden = !open;
+}
+function openHistoryItem(id){
+  var list = loadHistory();
+  var h = null;
+  for (var i = 0; i < list.length; i++) if (list[i].id === id) { h = list[i]; break; }
+  if (!h || !h.result) return;
+  if (h.result.type === 'sample' && !SAMPLES[h.result.key]) return;
+  if (h.result.type === 'textdemo' && !textDemoData(h.result.demoKey, 'en')) return;
+  hideNotice(); hideLiveNotice();
+  state.selection = null;
+  state.result = h.result;
+  renderResult(false);
+  renderBarcodePill();
+  scrollResultIntoView();
+}
+function renderHistory(){
+  var sec = $('histSec');
+  if (!sec) return;
+  var list = loadHistory();
+  $('histCount').textContent = String(list.length);
+  if (!list.length) {
+    sec.hidden = true;
+    histToggle(false);
+    $('histList').textContent = '';
+    return;
+  }
+  sec.hidden = false;
+  var box = $('histList');
+  box.textContent = '';
+  for (var i = 0; i < list.length; i++) {
+    var h = list[i];
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'hist-item';
+    btn.setAttribute('data-hist-id', h.id);
+    btn.setAttribute('data-type', h.type || '');
+    if (h.kind) btn.setAttribute('data-kind', h.kind);
+    var ic = document.createElement('span'); ic.className = 'hist-ic'; ic.setAttribute('aria-hidden', 'true');
+    ic.textContent = (h.type === 'text' || h.type === 'textdemo') ? '🔍' : '📷';
+    var main = document.createElement('span'); main.className = 'hist-main';
+    var nm = document.createElement('span'); nm.className = 'hist-name'; nm.textContent = h.name;
+    var meta = document.createElement('span'); meta.className = 'hist-meta';
+    if (h.kind) {
+      var kd = document.createElement('span'); kd.className = 'hist-kind'; kd.setAttribute('data-kind', h.kind);
+      kd.textContent = t(h.kind === 'new' ? 'histKindNew' : 'histKindResale');
+      meta.appendChild(kd);
+    }
+    var tm = document.createElement('span'); tm.className = 'hist-time'; tm.textContent = fmtHistTime(h.at);
+    meta.appendChild(tm);
+    main.appendChild(nm); main.appendChild(meta);
+    var pr = document.createElement('span'); pr.className = 'hist-price'; pr.textContent = h.priceText || '—';
+    btn.appendChild(ic); btn.appendChild(main); btn.appendChild(pr);
+    btn.addEventListener('click', makeHistClick(h.id));
+    box.appendChild(btn);
+  }
+}
+function makeHistClick(id){
+  return function(){ openHistoryItem(id); };
+}
+function clearHistory(){
+  lsSet(LS.history, null);
+  renderHistory();
 }
 
 /* ======================= render ======================= */
@@ -3111,6 +3482,7 @@ function renderResult(keepAsk){
   // v5: nearby stores & spots — collapsed on every new result, stays as-is on language switch
   if (!keepAsk) toggleMapPanel(false);
   renderMapPanel();
+  renderShopLinks();   // v10.5: Naver Shopping · Coupang lowest-price compare links
 
   if (!keepAsk) {
     $('askInput').value = '';
@@ -3378,7 +3750,7 @@ function parseJsonLoose(text){
   throw apiErr('parse', 'invalid JSON');
 }
 
-function buildPrompt(lang, useSearch){
+function buildPrompt(lang, useSearch, barcode){
   var langName = { en: 'English', ko: 'Korean (한국어)', ja: 'Japanese (日本語)', zh: 'Simplified Chinese (简体中文)' }[lang] || 'English';
   var shape = '{"item_name":string,"category":string,"score":integer 0-100,"verdict":"good"|"check"|"risk","summary":string,"checks":[{"label":string,"status":"ok"|"warn"|"unknown","note":string}],"priceType":"resale"|"new","price":{"retailKrw":integer|null,"storePriceKrw":integer|null,"onlineLowKrw":integer|null,"marketAvgKrw":integer|null,"lowKrw":integer|null,"highKrw":integer|null,"priceSource":string}|null}';
   var lines = [
@@ -3396,6 +3768,10 @@ function buildPrompt(lang, useSearch){
     lines.push('커피·음료·과자·라면·식품·생활용품·화장품처럼 편의점·카페·일반 매장에서 파는 새상품(priceType "new")이면: 한국 매장 판매가(편의점 정가·카페 메뉴판 가격, storePriceKrw)와 쿠팡/네이버 쇼핑 온라인 최저가(onlineLowKrw)를 실제로 검색해 숫자(KRW)로 반환하라. 이런 새상품에는 중고 시세(marketAvgKrw)를 넣지 말 것. 반대로 명품·시계·가방·스니커즈 등 중고 거래 품목(priceType "resale")은 retailKrw와 marketAvgKrw/lowKrw/highKrw를 반환하라.');
     lines.push('If an exact retail price for a new item is not sold anymore, give the last known original retail price (retailKrw) or null. Return ONLY the JSON object as plain text — no markdown fences, no extra words.');
   }
+  if (barcode) {
+    lines.push('A barcode was already detected in this photo by the browser BarcodeDetector: ' + barcode + '. Use this barcode number to identify the exact product, brand and net weight/volume (e.g. 40g, 500ml) with 100% accuracy before pricing it. 이 바코드 번호(' + barcode + ')로 제품명·브랜드·용량(예: 40g, 500ml)을 정확히 식별한 뒤 한국 가격을 찾아라.');
+  }
+  lines.push('If barcode digits or QR content are visible anywhere in the photo, always read the barcode digits and use them to identify the exact product, brand and net weight/volume (e.g. 40g, 500ml). 바코드 숫자가 보이면 반드시 읽어 제품·용량 식별에 사용하라.');
   lines.push('Write item_name, category, summary (max 2 sentences), every check label and note in ' + langName + '. Be concise and practical. Never invent serial numbers or certainty you cannot see.');
   lines.push('This is a first-pass reference check only, not a legally binding appraisal.');
   return lines.join('\n');
@@ -3582,7 +3958,7 @@ function extractGrounding(gjson){
   return out;
 }
 
-async function callVisionAPI(provider, key, dataUrl, lang){
+async function callVisionAPI(provider, key, dataUrl, lang, barcode){
   var b64 = await toJpegBase64(dataUrl);
   if (provider === 'gemini') {
     var url = 'https://generativelanguage.googleapis.com/v1beta/models/' + GEMINI_MODEL + ':generateContent?key=' + encodeURIComponent(key);
@@ -3600,7 +3976,7 @@ async function callVisionAPI(provider, key, dataUrl, lang){
           contents: [{
             role: 'user',
             parts: [
-              { text: buildPrompt(lang, trySearch) },
+              { text: buildPrompt(lang, trySearch, barcode) },
               { inlineData: { mimeType: 'image/jpeg', data: b64 } }
             ]
           }],
@@ -3645,7 +4021,7 @@ async function callVisionAPI(provider, key, dataUrl, lang){
   var ctrl2 = new AbortController();
   var timer2 = setTimeout(function(){ ctrl2.abort(); }, 45000);
   try {
-    var prompt = buildPrompt(lang, false);
+    var prompt = buildPrompt(lang, false, barcode);
     var res2 = await fetch('https://api.openai.com/v1/chat/completions', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + key },
@@ -4013,7 +4389,11 @@ var LIVE = {
   lastIqa: null,
   lastIqaAt: 0,
   busySince: 0,
-  err: null
+  err: null,
+  barcode: null,     // v10.5: last barcode detected while framing {value, format}
+  bcCode: '',        // v10.5: last code shown on the HUD badge
+  bcShownAt: 0,
+  bcAt: 0
 };
 var LIVE_TICK_MS = 250;
 var LIVE_STABLE_MS = 900;     // v10.2: 0.9s hold (was 1200ms)
@@ -4096,6 +4476,7 @@ function liveTick(){
     LIVE.armed = true;
     LIVE.moved = false;
     LIVE.err = null;   // v10.1: new search round → clear the previous API error
+    LIVE.barcode = null; LIVE.bcCode = '';   // v10.5: new item → forget the previous barcode
     renderHud();
   }
 
@@ -4128,6 +4509,22 @@ function liveTick(){
     var snap = grabLiveCanvas(1280);
     LIVE.lastIqa = snap ? analyzeImage(snap) : null;
     LIVE.lastIqaAt = now;
+  }
+  // v10.5: while the frame is steady, read a barcode with the browser BarcodeDetector → HUD badge + prompt
+  if (now - LIVE.bcAt >= 900 && !state.busy) {
+    LIVE.bcAt = now;
+    var bcSnap = grabLiveCanvas(960);
+    if (bcSnap) {
+      detectBarcode(bcSnap).then(function(res){
+        if (!LIVE.active) return;
+        LIVE.barcode = (res && res.value) ? res : null;
+        if (res && res.value && res.value !== LIVE.bcCode) {
+          LIVE.bcCode = res.value;
+          LIVE.bcShownAt = nowMs();
+        }
+        updateLiveBarcodeBadge();
+      });
+    }
   }
   var iqa = LIVE.lastIqa;
   // v10.2: real handheld frames rarely score 'sharp' (dark / bright / lowres / missing IQA) — those no
@@ -4176,7 +4573,7 @@ async function liveCaptureAndScan(auto){
   flashLive();
   photoToken++;
   state.result = null;
-  var sel = { kind: 'photo', dataUrl: dataUrl, name: 'live-scan.jpg', enhancedDataUrl: null, iqa: null, fromLive: true };
+  var sel = { kind: 'photo', dataUrl: dataUrl, name: 'live-scan.jpg', enhancedDataUrl: null, iqa: null, fromLive: true, barcode: LIVE.barcode || null };
   state.selection = sel;
   showPhotoPreview(dataUrl);
   renderIQA(null);
@@ -4224,6 +4621,7 @@ function updateLiveUI(){
   $('liveAuto').setAttribute('aria-checked', LIVE.auto ? 'true' : 'false');
   $('liveShoot').disabled = !!state.busy;
   updateLiveKeyPrompt();   // v10.1
+  updateLiveBarcodeBadge();   // v10.5
 }
 
 function toggleLiveAuto(){
@@ -4265,6 +4663,7 @@ async function startLive(){
     LIVE.lastIqa = null;
     LIVE.lastIqaAt = 0;
     LIVE.err = null;   // v10.1
+    LIVE.barcode = null; LIVE.bcCode = ''; LIVE.bcShownAt = 0; LIVE.bcAt = 0;   // v10.5
     LIVE.auto = lsGet(LS.liveAuto) !== '0';
     clearInterval(LIVE.timer);
     LIVE.timer = setInterval(liveTick, LIVE_TICK_MS);
@@ -4292,6 +4691,8 @@ function stopLive(){
   LIVE.locked = false;
   LIVE.iqaFail = false;
   LIVE.err = null;   // v10.1
+  LIVE.barcode = null; LIVE.bcCode = ''; LIVE.bcShownAt = 0; LIVE.bcAt = 0;   // v10.5
+  updateLiveBarcodeBadge();
   stopLiveTrack();                          // v10
   var v = $('liveVideo');
   if (v) {
@@ -4942,6 +5343,8 @@ $('liveKeyPrompt').addEventListener('click', function(){
 });
 $('searchSwitch').addEventListener('click', toggleSearch);
 $('mapToggle').addEventListener('click', function(){ toggleMapPanel(); });
+$('histToggle').addEventListener('click', function(){ histToggle(); });   // v10.5
+$('histClear').addEventListener('click', clearHistory);                  // v10.5
 $('nameSearchForm').addEventListener('submit', function(e){ e.preventDefault(); runTextSearch(); });   // v10.4: Enter + 🔍 button
 document.querySelectorAll('.ed-chip').forEach(function(btn){
   btn.addEventListener('click', function(){ runTextSearch(btn.textContent); });   // v10.4: quick demo product by name
