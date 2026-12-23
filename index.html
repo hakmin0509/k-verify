@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-wide data-version="v11.3">
+<html lang="en" data-wide data-version="v12.0">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -9,11 +9,11 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="K-Verify">
 <title>K-Verify · Korea Authenticity &amp; Price Scanner</title>
-<link rel="manifest" href="manifest.webmanifest?v=11.3">
-<link rel="icon" type="image/png" sizes="64x64" href="favicon.png?v=11.3">
-<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=11.3">
-<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=11.3">
-<meta name="app-version" content="v11.3">
+<link rel="manifest" href="manifest.webmanifest?v=12.0">
+<link rel="icon" type="image/png" sizes="64x64" href="favicon.png?v=12.0">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=12.0">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=12.0">
+<meta name="app-version" content="v12.0">
 <script>
 /* v8: apply the saved/system theme before first paint to avoid a flash */
 (function(){try{
@@ -909,6 +909,162 @@ html[data-theme="light"] .empty svg.loupe path:nth-of-type(2){stroke:#059669}
   .live-shoot{padding:0 6px; font-size:12px}
   .live-close{padding:0 8px; font-size:11.5px}
 }
+
+/* ---------- v12.0: calm premium redesign — Buy in Korea vs Home? + trip cart refund ---------- */
+.cmp-sec{margin-top:12px}
+.cmp-sec[hidden]{display:none !important}
+.cmp-toggle{display:flex; align-items:center; justify-content:space-between; gap:12px; width:100%; min-height:58px; padding:11px 14px;
+  border:1px solid var(--line); border-radius:16px; background:var(--cardGrad); color:var(--text); text-align:left; font-family:inherit;
+  transition:border-color .18s ease}
+.cmp-toggle:hover{border-color:rgba(var(--emeraldRgb),.4)}
+.cmp-toggle[aria-expanded="true"]{border-color:rgba(var(--emeraldRgb),.42)}
+.cmp-toggle-txt{display:flex; flex-direction:column; gap:3px; min-width:0}
+.cmp-toggle-t{font-size:14px; font-weight:750; letter-spacing:-.01em; line-height:1.3}
+.cmp-toggle-s{font-size:11.5px; font-weight:500; color:var(--muted); line-height:1.4}
+.cmp-toggle .mt-chev{font-size:11px; color:var(--faint); transition:transform .18s}
+.cmp-toggle[aria-expanded="true"] .mt-chev{transform:rotate(180deg); color:var(--muted)}
+.cmp-panel{margin-top:8px; padding:20px 16px 16px; border:1px solid var(--line); border-radius:16px; background:var(--cardGrad);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.03); animation:mapIn .2s ease-out}
+.cmp-verdict{padding-bottom:16px; border-bottom:1px solid var(--line)}
+.cmp-v-kicker{font-size:11px; font-weight:700; letter-spacing:.05em; text-transform:uppercase; color:var(--muted)}
+.cmp-v-main{margin-top:6px; font-family:var(--sans); font-size:clamp(25px, 7.2vw, 30px); font-weight:800; letter-spacing:-.035em; line-height:1.15;
+  color:var(--text); font-variant-numeric:tabular-nums; overflow-wrap:anywhere}
+.cmp-verdict[data-winner="korea"] .cmp-v-main{color:var(--emeraldText)}
+.cmp-verdict[data-winner="home"] .cmp-v-main{color:var(--gold)}
+.cmp-v-sub{margin-top:6px; font-size:13px; font-weight:500; color:var(--soft); line-height:1.45}
+.cmp-field{margin-top:14px}
+.cmp-lab{display:block; font-size:12px; font-weight:650; color:var(--muted); margin-bottom:6px; letter-spacing:0}
+.cmp-in-row{display:flex; align-items:center; gap:8px; min-height:54px; padding:0 14px;
+  background:var(--inputBg); border:1px solid var(--line2); border-radius:14px;
+  transition:border-color .15s ease, box-shadow .15s ease}
+.cmp-in-row:focus-within{border-color:rgba(var(--emeraldRgb),.55); box-shadow:0 0 0 3px rgba(var(--emeraldRgb),.09)}
+.cmp-pre{flex:none; font-family:var(--mono); font-size:19px; font-weight:700; color:var(--muted)}
+.cmp-input{flex:1; min-width:0; width:100%; background:transparent; border:0; outline:0; padding:12px 0;
+  color:var(--text); font-family:var(--mono); font-size:24px; font-weight:800; letter-spacing:-.02em; font-variant-numeric:tabular-nums}
+.cmp-input::-webkit-outer-spin-button, .cmp-input::-webkit-inner-spin-button{-webkit-appearance:none; margin:0}
+.cmp-input[type="number"]{-moz-appearance:textfield; appearance:textfield}
+.cmp-in-row.sm{min-height:46px; padding:0 11px; gap:5px; border-radius:12px}
+.cmp-in-row.sm .cmp-input{font-size:16px; font-weight:750; padding:9px 0}
+.cmp-in-row.sm .cmp-pre{font-size:13px}
+.cmp-suf{flex:none; font-family:var(--mono); font-size:12px; font-weight:650; color:var(--faint)}
+.cmp-cur-row{display:flex; gap:6px; margin-bottom:8px}
+.cmp-cur{flex:1; min-width:0; min-height:36px; padding:0 4px; border-radius:999px; border:1px solid var(--line);
+  background:transparent; color:var(--muted); font-family:var(--mono); font-size:11.5px; font-weight:750; letter-spacing:.02em;
+  transition:border-color .15s, background .15s, color .15s}
+.cmp-cur.on{border-color:rgba(var(--emeraldRgb),.45); background:var(--emeraldBg); color:var(--emeraldText)}
+.cmp-break{margin-top:16px; padding-top:14px; border-top:1px solid var(--line); display:flex; flex-direction:column; gap:9px}
+.cmp-brow{display:flex; align-items:baseline; justify-content:space-between; gap:12px; font-size:13px; line-height:1.4}
+.cmp-bk{color:var(--muted); font-weight:550}
+.cmp-bv{flex:none; font-family:var(--mono); font-size:13px; font-weight:650; color:var(--text); white-space:nowrap; font-variant-numeric:tabular-nums}
+.cmp-brow.cmp-minus .cmp-bv{color:var(--emeraldText)}
+.cmp-brow[data-tone="korea"] .cmp-bv{color:var(--emeraldText)}
+.cmp-brow[data-tone="home"] .cmp-bv{color:var(--gold)}
+.cmp-brow.cmp-dim .cmp-bv{color:var(--faint)}
+.cmp-brow.cmp-total{padding-top:9px; border-top:1px solid var(--line)}
+.cmp-brow.cmp-total .cmp-bk{color:var(--text); font-weight:700}
+.cmp-brow.cmp-total .cmp-bv{font-size:15px; font-weight:800}
+.cmp-breakdown{margin:2px 0 0; font-size:11px; color:var(--faint); line-height:1.5; text-align:right}
+.cmp-tags{display:flex; flex-wrap:wrap; gap:6px; margin-top:12px}
+.cmp-tag{display:inline-flex; align-items:center; padding:4px 9px; border-radius:8px; border:1px solid var(--line); font-size:11px; font-weight:650; line-height:1.3; color:var(--soft); background:var(--fill)}
+.cmp-tag.ok{background:var(--emeraldBg); border-color:rgba(var(--emeraldRgb),.3); color:var(--emeraldText)}
+.cmp-tag.warn{background:var(--goldBg); border-color:rgba(var(--goldRgb),.32); color:var(--gold)}
+.cmp-tag.off{background:var(--redBg); border-color:rgba(var(--redRgb),.3); color:var(--red)}
+.cmp-tag.info{background:var(--fill); border-color:var(--line); color:var(--muted)}
+.cmp-cliff{margin:10px 0 0; padding:10px 12px; border-radius:12px; background:var(--fill); border:1px solid var(--line); font-size:11.5px; color:var(--soft); line-height:1.5}
+.cmp-carry{margin-top:10px; display:flex; flex-direction:column; gap:4px}
+.cmp-carry:empty{display:none}
+.cmp-carry-line{margin:0; font-size:11.5px; color:var(--muted); line-height:1.5; font-family:var(--mono); font-weight:550}
+.cmp-carry-warn{margin:0; font-size:11.5px; color:var(--gold); line-height:1.5}
+details.cmp-more{margin-top:4px; border-top:1px solid var(--line)}
+details.cmp-more > summary{display:flex; align-items:center; justify-content:space-between; gap:10px; min-height:46px; padding:11px 0;
+  cursor:pointer; list-style:none; font-size:12.5px; font-weight:650; color:var(--soft); line-height:1.4}
+details.cmp-more > summary::-webkit-details-marker{display:none}
+details.cmp-more > summary::after{content:"+"; flex:none; font-family:var(--mono); font-size:15px; font-weight:500; color:var(--faint)}
+details.cmp-more[open] > summary::after{content:"−"}
+.cmp-more-body{padding:2px 0 14px}
+.cmp-grid2{display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:10px}
+.cmp-mini{display:block; min-width:0}
+.cmp-mini .cmp-lab{font-size:11.5px; font-weight:600; margin-bottom:5px}
+.cmp-fxnote, .cmp-disclaim{margin:8px 0 0; font-size:11px; color:var(--faint); line-height:1.55}
+.cmp-chips{display:flex; flex-wrap:wrap; gap:6px}
+.cmp-chip{min-height:36px; padding:0 12px; border-radius:999px; border:1px solid var(--line2); background:var(--fill);
+  color:var(--soft); font-family:inherit; font-size:11.5px; font-weight:650; line-height:1.2; text-align:left}
+.cmp-chip.on{border-color:rgba(var(--emeraldRgb),.5); background:var(--emeraldBg); color:var(--emeraldText)}
+.cmp-tbl-wrap{margin-top:2px; max-height:236px; overflow:auto; -webkit-overflow-scrolling:touch;
+  border:1px solid var(--line); border-radius:12px; background:var(--inputBg)}
+.cmp-tbl{width:100%; border-collapse:collapse; font-family:var(--mono); font-size:11px; font-variant-numeric:tabular-nums}
+.cmp-tbl th, .cmp-tbl td{padding:6px 10px; text-align:right; border-bottom:1px solid var(--line); white-space:nowrap}
+.cmp-tbl th:first-child, .cmp-tbl td:first-child{text-align:left}
+.cmp-tbl th{position:sticky; top:0; z-index:1; background:var(--inputBg); color:var(--muted); font-weight:700; font-size:10px; letter-spacing:.03em}
+.cmp-tbl td{color:var(--soft)}
+.cmp-tbl tr:last-child td{border-bottom:0}
+.cmp-tbl tr.hit td{background:var(--emeraldBg); color:var(--emeraldText); font-weight:800}
+.cmp-tbl tr[hidden]{display:none}
+.cmp-rules{list-style:none; margin:10px 0 0; padding:0; display:flex; flex-direction:column; gap:5px; font-size:11px; color:var(--faint); line-height:1.55}
+.cmp-links-head{margin-top:14px; padding-top:13px; border-top:1px solid var(--line); font-size:11px; font-weight:700; letter-spacing:.05em; text-transform:uppercase; color:var(--muted)}
+.cmp-links{display:flex; flex-wrap:wrap; gap:6px; margin-top:9px}
+.cmp-links a{padding:6px 9px; border-radius:9px; border:1px solid var(--line); color:var(--soft); font-size:11.5px; font-weight:600; text-decoration:none; line-height:1.3}
+.cmp-links a:hover{border-color:rgba(var(--emeraldRgb),.4); color:var(--text)}
+.cmp-open{display:flex; align-items:center; justify-content:space-between; gap:10px; width:100%; min-height:46px; margin-top:8px; padding:0 14px;
+  border:1px solid var(--line2); border-radius:14px; background:var(--btnGrad); color:var(--text); font-family:inherit; font-size:12.5px; font-weight:700; text-align:left}
+.cmp-open:hover{border-color:rgba(var(--emeraldRgb),.42)}
+.cmp-open-arr{flex:none; font-family:var(--mono); font-size:13px; color:var(--faint)}
+
+/* trip cart — v12 calm redesign */
+.cart-toggle{min-height:54px; padding:10px 14px; border-radius:16px; border:1px solid var(--line); background:var(--cardGrad)}
+.cart-toggle[aria-expanded="true"]{border-color:rgba(var(--emeraldRgb),.42); background:var(--cardGrad); color:var(--text)}
+.cart-toggle .ht-label{font-size:13px; font-weight:700}
+.cart-panel{padding:16px; border-radius:16px; border:1px solid var(--line); background:var(--cardGrad)}
+.cart-sub{margin:0 0 2px; font-size:11.5px; color:var(--muted)}
+.cart-item{padding:12px 0; gap:6px; border-bottom:1px solid var(--line)}
+.cart-name{font-size:13.5px; font-weight:700; letter-spacing:-.005em}
+.cart-bot{gap:8px}
+.cart-unit{font-size:11px; color:var(--faint)}
+.cart-qbtn{width:34px; height:34px; border-radius:10px; border-color:var(--line); background:transparent; font-size:15px; color:var(--soft)}
+.cart-qn{font-size:12.5px; color:var(--text)}
+.cart-line{font-size:13px; font-weight:750; color:var(--text)}
+.cart-del{width:34px; height:34px; border-radius:10px; border:1px solid transparent; background:transparent; color:var(--faint); font-size:12px}
+.cart-del:hover{color:var(--red); background:var(--redBg)}
+.cart-item-tax{font-size:11px; font-weight:550; color:var(--muted); line-height:1.45}
+.cart-item-tax[data-state="ok"]{color:var(--emeraldText)}
+.cart-item-tax[data-state="airport"], .cart-item-tax[data-state="off"]{color:var(--gold)}
+.cart-sum{margin-top:2px; padding-top:16px; border-top:1px solid var(--line)}
+.cart-hero{display:flex; flex-direction:column; gap:2px}
+.cart-hero-k{font-size:12px; font-weight:650; color:var(--muted)}
+.cart-hero-v{margin-top:3px; font-family:var(--sans); font-size:30px; font-weight:800; letter-spacing:-.035em; line-height:1.15; color:var(--emeraldText); font-variant-numeric:tabular-nums}
+.cart-hero[data-state="off"] .cart-hero-v{font-family:var(--sans); font-size:18px; font-weight:750; letter-spacing:-.01em; line-height:1.35; color:var(--gold); font-variant-numeric:normal}
+.cart-hero-sub{margin-top:4px; font-size:12.5px; color:var(--soft); line-height:1.45}
+.cart-cap{margin-top:16px}
+.cart-cap-top{display:flex; align-items:baseline; justify-content:space-between; gap:10px; font-size:11.5px; font-weight:600; color:var(--muted)}
+.cart-cap-val{flex:none; font-family:var(--mono); font-size:11px; font-weight:650; color:var(--soft); white-space:nowrap}
+.cart-bar{height:5px; margin-top:8px; border-radius:99px; background:var(--track); overflow:hidden}
+.cart-bar > i{display:block; height:100%; width:0%; border-radius:99px; background:linear-gradient(90deg, var(--emerald2), var(--emerald)); transition:width .3s ease}
+.cart-cap.over .cart-bar > i{background:var(--gold)}
+.cart-cap-note{display:block; margin-top:7px; font-size:11px; color:var(--faint); line-height:1.4}
+.cart-warn{margin:12px 0 0; padding:9px 11px; border-radius:11px; background:var(--goldBg); border:1px solid rgba(var(--goldRgb),.28);
+  font-size:11.5px; font-weight:600; color:var(--gold); line-height:1.5}
+.cart-total{margin-top:16px; padding-top:13px; border-top:1px solid var(--line); display:flex; align-items:baseline; justify-content:space-between; gap:10px}
+.cart-total-k{font-size:12px; font-weight:600; color:var(--muted)}
+.cart-total-v{font-family:var(--mono); font-size:16px; font-weight:750; color:var(--text); letter-spacing:-.01em}
+.cart-fx{margin:5px 0 0; font-family:var(--mono); font-size:11px; font-weight:550; color:var(--faint)}
+.cart-tip{margin:12px 0 0; font-size:10.5px; color:var(--faint); line-height:1.55}
+.cart-foot{display:flex; align-items:center; justify-content:space-between; gap:8px; margin-top:14px}
+.cart-clear{min-height:38px; padding:0 4px; border:0; border-radius:0; background:none; color:var(--faint); font-size:12px; font-weight:650}
+.cart-clear:hover{color:var(--red)}
+.cart-cmp{min-height:40px; padding:0 15px; border-radius:999px; border:1px solid rgba(var(--emeraldRgb),.4); background:var(--emeraldBg);
+  color:var(--emeraldText); font-family:inherit; font-size:12px; font-weight:750}
+.cart-cmp:active{transform:translateY(1px)}
+.tax-mode{display:inline-block; margin-top:6px; padding:3px 8px; border-radius:7px; font-size:10.5px; font-weight:700; line-height:1.35;
+  background:var(--emeraldBg); color:var(--emeraldText); border:1px solid rgba(var(--emeraldRgb),.28)}
+.tax-mode[data-state="warn"]{background:var(--goldBg); color:var(--gold); border-color:rgba(var(--goldRgb),.3)}
+.tax-mode[hidden]{display:none !important}
+@media (max-width:380px){
+  .cmp-panel{padding:18px 13px 14px}
+  .cmp-grid2{gap:8px}
+  .cart-hero-v{font-size:27px}
+  .cart-qbtn{width:32px; height:32px}
+  .cart-del{width:32px; height:32px}
+}
 </style>
 </head>
 <body>
@@ -1101,23 +1257,129 @@ html[data-theme="light"] .empty svg.loupe path:nth-of-type(2){stroke:#059669}
           <p class="cart-sub" id="cartSub"></p>
           <div class="cart-list" id="cartList"></div>
           <div class="cart-sum">
+            <div class="cart-hero" id="cartHero" data-state="ok">
+              <span class="cart-hero-k" id="cartRefundK"></span>
+              <span class="cart-hero-v" id="cartRefundV">₩0</span>
+              <span class="cart-hero-sub" id="cartRefundSub"></span>
+            </div>
+            <div class="cart-cap" id="cartCap">
+              <div class="cart-cap-top"><span id="cartCapK"></span><span class="cart-cap-val" id="cartCapV"></span></div>
+              <div class="cart-bar"><i id="cartBarFill"></i></div>
+              <span class="cart-cap-note" id="cartCapNote"></span>
+            </div>
+            <p class="cart-warn" id="cartWarn" hidden></p>
             <div class="cart-total">
               <span class="cart-total-k" id="cartTotalK"></span>
               <span class="cart-total-v" id="cartTotalKrw">₩0</span>
             </div>
             <p class="cart-fx" id="cartFx"></p>
-            <div class="cart-tax" id="cartTax" data-state="ok">
-              <span class="cart-tax-k" id="cartTaxK"></span>
-              <span class="cart-tax-v" id="cartTaxVal">—</span>
-              <span class="cart-tax-fx" id="cartTaxFx" hidden></span>
-            </div>
             <p class="cart-tip" id="cartTaxTip"></p>
             <div class="cart-foot">
               <button type="button" class="cart-clear" id="cartClear">Clear cart</button>
+              <button type="button" class="cart-cmp" id="cartCmpBtn"></button>
             </div>
           </div>
         </div>
       </div>
+
+      <!-- v12.0: Buy in Korea vs Home? — offline price-gap calculator (price-gap.js + tax-refund.js) -->
+      <section class="cmp-sec" id="cmpSec">
+        <button type="button" class="cmp-toggle" id="cmpToggle" aria-expanded="false" aria-controls="cmpPanel">
+          <span class="cmp-toggle-txt">
+            <span class="cmp-toggle-t" data-i18n="cmpTitle">Buy in Korea vs Home?</span>
+            <span class="cmp-toggle-s" data-i18n="cmpSub">2026 official tax refund + shipping &amp; duty · offline, no key</span>
+          </span>
+          <span class="mt-chev" aria-hidden="true">▾</span>
+        </button>
+        <div class="cmp-panel" id="cmpPanel" hidden>
+          <div class="cmp-verdict" id="cmpVerdict" data-winner="tie" aria-live="polite">
+            <div class="cmp-v-kicker" id="cmpVKicker">After official tax refund</div>
+            <div class="cmp-v-main" id="cmpVMain">—</div>
+            <div class="cmp-v-sub" id="cmpVSub"></div>
+          </div>
+
+          <div class="cmp-field">
+            <label class="cmp-lab" for="cmpStore" data-i18n="cmpStoreLab">Korea shelf price (one receipt)</label>
+            <label class="cmp-in-row" for="cmpStore">
+              <span class="cmp-pre">₩</span>
+              <input id="cmpStore" class="cmp-input" type="number" inputmode="numeric" min="0" step="100" value="23000" autocomplete="off">
+            </label>
+          </div>
+
+          <div class="cmp-field">
+            <span class="cmp-lab" data-i18n="cmpHomeLab">Home online price (same item)</span>
+            <div class="cmp-cur-row" id="cmpCurRow" role="radiogroup" aria-label="Currency"></div>
+            <label class="cmp-in-row" for="cmpHome">
+              <span class="cmp-pre" id="cmpCurSym">$</span>
+              <input id="cmpHome" class="cmp-input" type="number" inputmode="decimal" min="0" step="0.01" value="22" autocomplete="off">
+            </label>
+          </div>
+
+          <div class="cmp-break">
+            <div class="cmp-brow"><span class="cmp-bk" data-i18n="cmpRowStore">Korea shelf price</span><span class="cmp-bv" id="cmpRowStoreV">—</span></div>
+            <div class="cmp-brow cmp-minus"><span class="cmp-bk" data-i18n="cmpRowRefund">Tax refund (est.)</span><span class="cmp-bv" id="cmpRowRefundV">—</span></div>
+            <div class="cmp-brow cmp-total"><span class="cmp-bk" data-i18n="cmpRowNet">Korea net price</span><span class="cmp-bv" id="cmpRowNetV">—</span></div>
+            <div class="cmp-brow cmp-dim"><span class="cmp-bk" data-i18n="cmpRowHome">Home online total</span><span class="cmp-bv" id="cmpRowHomeV">—</span></div>
+            <div class="cmp-brow" id="cmpRowDiff"><span class="cmp-bk" data-i18n="cmpRowDiff">Difference</span><span class="cmp-bv" id="cmpRowDiffV">—</span></div>
+            <p class="cmp-breakdown" id="cmpBreakdown" hidden></p>
+          </div>
+
+          <div class="cmp-tags" id="cmpTags"></div>
+          <p class="cmp-cliff" id="cmpCliff" hidden></p>
+          <div class="cmp-carry" id="cmpCarry"></div>
+
+          <details class="cmp-more" id="cmpMore">
+            <summary data-i18n="cmpMoreSummary">Shipping, duty, FX &amp; volume</summary>
+            <div class="cmp-more-body">
+              <div class="cmp-grid2">
+                <label class="cmp-mini"><span class="cmp-lab" data-i18n="cmpShipLab">Intl. shipping</span>
+                  <span class="cmp-in-row sm"><span class="cmp-pre" id="cmpCurSym2">$</span><input id="cmpShip" class="cmp-input" type="number" inputmode="decimal" min="0" step="0.01" value="0" autocomplete="off"></span>
+                </label>
+                <label class="cmp-mini"><span class="cmp-lab" data-i18n="cmpDutyLab">Duty / VAT (%)</span>
+                  <span class="cmp-in-row sm"><input id="cmpDuty" class="cmp-input" type="number" inputmode="decimal" min="0" step="0.5" value="0" autocomplete="off"><span class="cmp-suf">%</span></span>
+                </label>
+                <label class="cmp-mini"><span class="cmp-lab" data-i18n="cmpFxLab">FX (₩ per 1 unit)</span>
+                  <span class="cmp-in-row sm"><span class="cmp-pre">₩</span><input id="cmpFx" class="cmp-input" type="number" inputmode="decimal" min="0" step="0.01" value="1337.60" autocomplete="off"></span>
+                </label>
+                <label class="cmp-mini"><span class="cmp-lab" data-i18n="cmpVolLab">Volume (ml)</span>
+                  <span class="cmp-in-row sm"><input id="cmpVol" class="cmp-input" type="number" inputmode="numeric" min="0" step="1" value="100" autocomplete="off"><span class="cmp-suf">ml</span></span>
+                </label>
+              </div>
+              <p class="cmp-disclaim" id="cmpFxNote"></p>
+            </div>
+          </details>
+
+          <details class="cmp-more" id="cmpSkus">
+            <summary data-i18n="cmpSkusSummary">K-beauty benchmark prices (web snapshot)</summary>
+            <div class="cmp-more-body">
+              <div class="cmp-chips" id="cmpSkuChips"></div>
+              <p class="cmp-disclaim" id="cmpSkuMeta"></p>
+            </div>
+          </details>
+
+          <details class="cmp-more" id="cmpTable">
+            <summary data-i18n="cmpTableSummary">2026 official refund table (80 brackets)</summary>
+            <div class="cmp-tbl-wrap">
+              <table class="cmp-tbl">
+                <thead><tr><th data-i18n="cmpTh1">Receipt total (₩)</th><th data-i18n="cmpTh2">Refund (₩)</th><th data-i18n="cmpTh3">Rate</th></tr></thead>
+                <tbody id="cmpTblBody"></tbody>
+              </table>
+            </div>
+            <ul class="cmp-rules">
+              <li data-i18n="cmpRules1"></li>
+              <li data-i18n="cmpRules2"></li>
+              <li data-i18n="cmpRules3"></li>
+              <li data-i18n="cmpRules4"></li>
+              <li data-i18n="cmpRules5"></li>
+            </ul>
+          </details>
+
+          <div class="cmp-links-head"><span data-i18n="cmpLinksTitle">Check live prices</span></div>
+          <div class="cmp-links" id="cmpLinks"></div>
+          <p class="cmp-disclaim" data-i18n="cmpLinksMeta">Opens each site’s search in a new tab — no prices are fetched.</p>
+          <p class="cmp-disclaim" id="cmpFoot"></p>
+        </div>
+      </section>
     </section>
 
     <!-- ================= RESULT ================= -->
@@ -1262,13 +1524,14 @@ html[data-theme="light"] .empty svg.loupe path:nth-of-type(2){stroke:#059669}
         <!-- v6: Korea tax refund estimate (auto-calculated from asking price / retail / resale) -->
         <div class="tax-box" id="taxBox" data-state="idle">
           <div class="tax-top">
-            <span class="tax-title" data-i18n="taxTitle">🧾 Tax Refund Estimate</span>
+            <span class="tax-title" data-i18n="taxTitle">Tax refund (est.)</span>
             <span class="tax-basis" id="taxBasis"></span>
           </div>
           <div class="tax-line">
             <span class="tax-val" id="taxVal">—</span>
             <span class="tax-fx" id="taxFx"></span>
           </div>
+          <span class="tax-mode" id="taxMode" hidden></span>
           <p class="tax-tip" id="taxTip"></p>
         </div>
 
@@ -1277,6 +1540,12 @@ html[data-theme="light"] .empty svg.loupe path:nth-of-type(2){stroke:#059669}
           <button type="button" class="tv-btn staff" id="staffShowBtn"><span id="staffShowBtnLabel">💬 Show to Staff</span></button>
           <button type="button" class="tv-btn cart-btn" id="cartAddBtn" data-added="0"><span id="cartAddBtnLabel">🧳 Add to cart</span></button>
         </div>
+
+        <!-- v12.0: open the Korea vs Home price compare prefilled with this item -->
+        <button type="button" class="cmp-open" id="cmpOpenBtn">
+          <span data-i18n="cmpOpenBtn">Buy in Korea vs Home?</span>
+          <span class="cmp-open-arr" aria-hidden="true">↗</span>
+        </button>
 
         <p class="disc">
           <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>
@@ -1356,7 +1625,7 @@ html[data-theme="light"] .empty svg.loupe path:nth-of-type(2){stroke:#059669}
     </section>
   </main>
 
-  <footer class="foot">K-VERIFY · KOREA AUTHENTICITY &amp; PRICE SCANNER · FX 2026-12-21 · v11.3</footer>
+  <footer class="foot">K-VERIFY · KOREA AUTHENTICITY &amp; PRICE SCANNER · FX 2026-12-23 · v12.0</footer>
 </div>
 
 <!-- ================= v11.0: SHOW TO STAFF — big Korean phrase card for foreign travelers ================= -->
@@ -1468,6 +1737,9 @@ html[data-theme="light"] .empty svg.loupe path:nth-of-type(2){stroke:#059669}
   </div>
 </div>
 
+<script src="tax-refund.js?v=12.0"></script>
+<script src="price-gap.js?v=12.0"></script>
+<script src="data/curated.js?v=12.0"></script>
 <script>
 (function(){
 'use strict';
@@ -1541,13 +1813,13 @@ var I18N = {
     det_fair: "{gap} vs. Korea average · est. gain +{gain}",
     det_neg: "{gap} vs. Korea average · negotiate down to {fair} for a fair price",
     det_over: "{gap} vs. Korea average · est. overpay −{loss}",
-    taxTitle: "🧾 Tax Refund Estimate",
+    taxTitle: "Tax refund (est.)",
     taxBasisAsk: "Basis: asking price {amt}",
     taxBasisRetail: "Basis: retail price {amt}",
     taxBasisResale: "Basis: used-market avg {amt}",
     taxRange: "≈ {low} – {high}",
     taxUnder: "Under ₩15,000 (not eligible for tax refund · add {diff} to qualify)",
-    taxTip: "Show your passport for instant or airport refund at tax-free shops · excluded for private secondhand deals",
+    taxTip: "Estimated with the 2026 GTF 80-bracket table — operators differ; your slip is final.",
     taxIdle: "Enter an asking price to estimate your tax refund.",
     disclaimer: "This is a first-pass AI check for reference only — not a legally binding authenticity appraisal.",
     noticeFallback: "External AI calls are blocked inside the Pickle mini-app for security. The standalone HTML / GitHub Pages build can call the API live — for now the built-in checklist was used.",
@@ -1683,8 +1955,8 @@ var I18N = {
     staffHint: "Show this screen to the store staff.",
     staffPrev: "Prev",
     staffNext: "Next",
-    cartToggleLabel: "🧳 My Trip Cart ({n} items · {total})",
-    cartSub: "Trip spending & combined tax refund estimate",
+    cartToggleLabel: "My Trip Cart ({n} items · {total})",
+    cartSub: "Spent, tax refund and instant-refund cap",
     cartTotalK: "Total spent",
     cartTaxK: "🧾 Combined tax refund estimate",
     cartTaxUnder: "Add {diff} more to qualify for a tax refund (min ₩15,000)",
@@ -1694,7 +1966,80 @@ var I18N = {
     cartAdded: "✓ Added",
     cartMinus: "Decrease quantity",
     cartPlus: "Increase quantity",
-    cartRemove: "Remove item"
+    cartRemove: "Remove item",
+    cmpTitle: "Buy in Korea vs Home?",
+    cmpSub: "2026 official tax refund + shipping & duty · offline, no key",
+    cmpVerdictKicker: "After official tax refund",
+    cmpVerdictKorea: "Korea is {gap} cheaper",
+    cmpVerdictHome: "Home online is {gap} cheaper",
+    cmpVerdictTie: "Almost the same ({gap})",
+    cmpSubKorea: "{pct}% cheaper than the home online total",
+    cmpSubHome: "Home total incl. shipping & duty · {pct}% cheaper",
+    cmpSubTie: "Depends on FX and shipping",
+    cmpNoStore: "Enter the Korea shelf price",
+    cmpNoHome: "Add the home online price to compare",
+    cmpStoreLab: "Korea shelf price (one receipt)",
+    cmpHomeLab: "Home online price (same item)",
+    cmpRowStore: "Korea shelf price",
+    cmpRowRefund: "Tax refund (est.)",
+    cmpRowNet: "Korea net price",
+    cmpRowHome: "Home online total",
+    cmpRowDiff: "Difference",
+    cmpBreakdown: "Item {goods} + shipping {ship} + duty {duty}",
+    cmpTagImmediate: "Instant refund at the till",
+    cmpTagAirport: "Airport or city refund counter",
+    cmpTagAirportOnly: "Airport refund only",
+    cmpTagDowntown: "City refund counter",
+    cmpTagUnder: "Under ₩15,000 — {diff} short",
+    cmpCliff: "Next bracket: {need} more → refund {cur} → {next} (+{delta})",
+    cmpFormula: "₩6,000,000+: 90% of VAT (price ÷ 11), rounded down to ₩100 → {refund}",
+    cmpCarryLine: "Saving {savings} · {vol}ml · {per100}",
+    cmpCarryLineNoVol: "Saving {savings} · volume not entered",
+    cmpCarryLow: "Saving under US$5 — the weight and volume may not be worth it.",
+    cmpCarryLiquid: "Over 100ml — carry-on limit (100ml per container). Check in a bag.",
+    cmpCarryHeavy: "Over 300ml — heavy and bulky. Check your baggage allowance.",
+    cmpCarryAirport: "Not instant — allow time for the airport customs check and refund queue.",
+    cmpMoreSummary: "Shipping, duty, FX & volume",
+    cmpShipLab: "Intl. shipping",
+    cmpDutyLab: "Duty / VAT (%)",
+    cmpFxLab: "FX (₩ per 1 unit)",
+    cmpVolLab: "Volume (ml)",
+    cmpFxNote: "FX baseline 2026-12-23 (KOFTC): US$1 = ₩1,337.60 · ¥100 = ₩827.62 · €1 = ₩1,431.37 · CN¥1 = ₩199.41. Editable.",
+    cmpSkusSummary: "K-beauty benchmark prices (web snapshot)",
+    cmpSkuMeta: "Online listing snapshot 2026-12-23 — not measured in-store. Sale periods and gift sets vary; compare by ₩/ml.",
+    cmpSkuPick: "Custom",
+    cmpTableSummary: "2026 official refund table (80 brackets)",
+    cmpTh1: "Receipt total (₩)",
+    cmpTh2: "Refund (₩)",
+    cmpTh3: "Rate",
+    cmpRules1: "Minimum ₩15,000 per receipt (VAT incl.) · goods exported unused within 3 months · bring your passport",
+    cmpRules2: "Instant refund under ₩1,000,000 per transaction (exactly ₩1,000,000 does not qualify) · trip cap ₩5,000,000",
+    cmpRules3: "City refund up to ₩6,000,000 per receipt · airport/port refund has no upper limit · customs check at departure",
+    cmpRules4: "Refund amounts from the Global Tax Free 80-bracket table fetched 2026-12-23 · ₩6,000,000+ = 90% of VAT (price ÷ 11), rounded down to ₩100",
+    cmpRules5: "Operators differ slightly (Global Blue, Easy Tax Refund, CubeRefund, …) — your receipt/slip is final",
+    cmpLinksTitle: "Check live prices",
+    cmpLinksMeta: "Opens each site’s search in a new tab — no prices are fetched.",
+    cmpFoot: "Estimates only — not tax or legal advice. Actual refunds depend on the shop, operator and customs. · Data 2026-12-23",
+    cmpOpenBtn: "Buy in Korea vs Home?",
+    cartHeroK: "Estimated tax refund",
+    cartNetSub: "Net after refund {net} · {n} eligible receipt(s)",
+    cartShortHero: "{diff} more to qualify (min ₩15,000)",
+    cartShortSub: "Tax refund starts at ₩15,000 per receipt",
+    cartCapK: "Instant refund used",
+    cartCapLeft: "{left} left for instant refunds",
+    cartCapOver: "Cap reached — this receipt needs the airport or city refund counter",
+    cartWarnAirport: "{n} receipt(s) need the airport or city refund counter (₩1,000,000+ or over the instant cap)",
+    cartItemRefundInstant: "Refund −{refund} · net {net} · instant",
+    cartItemRefundAirport: "Refund −{refund} · net {net} · airport/city counter",
+    cartItemUnder: "{diff} short of ₩15,000 — no refund on this receipt",
+    cartTip: "Estimated with the 2026 Global Tax Free 80-bracket table. Operators and receipts may differ — your slip is final.",
+    cartCmpBtn: "Compare with home price",
+    taxNet: "Net {net} · {pct} of price",
+    taxModeImmediate: "Instant refund at the till",
+    taxModeAirport: "Airport or city refund counter",
+    taxModeAirportOnly: "Airport refund only",
+    taxModeTripCap: "Trip cap reached — airport/city refund",
+    taxModeDowntown: "City refund counter"
   },
   ko: {
     docTitle: "K-Verify · 한국 정품·시세 스캐너",
@@ -1762,13 +2107,13 @@ var I18N = {
     det_fair: "한국 평균 대비 {gap} · 예상 이득 +{gain}",
     det_neg: "한국 평균 대비 {gap} · {fair}까지 협상하면 적정가",
     det_over: "한국 평균 대비 {gap} · 예상 손실 −{loss}",
-    taxTitle: "🧾 택스 리펀드 예상 환급액",
+    taxTitle: "택스 리펀드 (예상)",
     taxBasisAsk: "기준: 제시가 {amt}",
     taxBasisRetail: "기준: 신제품 정가 {amt}",
     taxBasisResale: "기준: 중고 시세 {amt}",
     taxRange: "약 {low} – {high}",
     taxUnder: "₩15,000 미만 (택스 리펀드 대상 아님 · {diff} 더 구매 시 가능)",
-    taxTip: "여권 지참 시 사후면세 가맹점 즉시·공항 환급 가능 · 개인 간 중고거래는 제외",
+    taxTip: "2026 GTF 공식 80구간표 기준 추정 — 운영사마다 다를 수 있고 환급전표가 최종입니다.",
     taxIdle: "판매자 제시가를 입력하면 예상 환급액을 계산합니다.",
     disclaimer: "1차 참고용 AI 체크이며, 법적 효력이 있는 정품 감정서가 아닙니다.",
     noticeFallback: "피클 미니앱 내에서는 보안상 외부 AI 호출이 제한될 수 있습니다. 단독 HTML 또는 GitHub Pages에서 열면 실시간 호출이 가능하며, 지금은 내장 체크리스트 분석으로 전환했습니다.",
@@ -1904,8 +2249,8 @@ var I18N = {
     staffHint: "이 화면을 점원에게 보여주세요.",
     staffPrev: "이전",
     staffNext: "다음",
-    cartToggleLabel: "🧳 내 여행 바구니 ({n}개 · 총 {total})",
-    cartSub: "여행 지출과 합산 택스 리펀드 예상액",
+    cartToggleLabel: "내 여행 바구니 ({n}개 · 총 {total})",
+    cartSub: "지출·택스 리펀드·즉시환급 한도",
     cartTotalK: "총 지출 금액",
     cartTaxK: "🧾 합산 예상 택스 리펀드",
     cartTaxUnder: "{diff} 더 사면 택스 리펀드 환급 가능 (₩15,000 이상 구매 기준)",
@@ -1915,7 +2260,80 @@ var I18N = {
     cartAdded: "✓ 담김",
     cartMinus: "수량 줄이기",
     cartPlus: "수량 늘리기",
-    cartRemove: "품목 삭제"
+    cartRemove: "품목 삭제",
+    cmpTitle: "한국 매장 vs 본국 온라인, 뭐가 쌀까?",
+    cmpSub: "2026 공식 세금환급 + 배송·관세 · 오프라인 계산",
+    cmpVerdictKicker: "공식 환급 후 실수령가 기준",
+    cmpVerdictKorea: "한국이 {gap} 저렴",
+    cmpVerdictHome: "본국 온라인이 {gap} 저렴",
+    cmpVerdictTie: "차이 거의 없음 ({gap})",
+    cmpSubKorea: "{pct}% 이득",
+    cmpSubHome: "배송·관세 포함 총액 · {pct}% 더 저렴",
+    cmpSubTie: "환율·배송비에 따라 달라질 수 있어요",
+    cmpNoStore: "한국 매장가를 입력하세요",
+    cmpNoHome: "본국 온라인 가격을 입력하면 비교돼요",
+    cmpStoreLab: "한국 매장가 (영수증 1장)",
+    cmpHomeLab: "본국 온라인 가격 (같은 제품)",
+    cmpRowStore: "한국 매장가",
+    cmpRowRefund: "세금환급 (예상)",
+    cmpRowNet: "환급 후 실수령가",
+    cmpRowHome: "본국 온라인 총액",
+    cmpRowDiff: "차이",
+    cmpBreakdown: "상품 {goods} + 배송 {ship} + 관세 {duty}",
+    cmpTagImmediate: "즉시환급 가능 (매장에서 차감)",
+    cmpTagAirport: "공항·시내 환급 창구",
+    cmpTagAirportOnly: "공항 환급만 가능",
+    cmpTagDowntown: "시내 환급 창구",
+    cmpTagUnder: "₩15,000 미만 — {diff} 부족",
+    cmpCliff: "다음 구간: {need} 더 쓰면 환급 {cur} → {next} (+{delta})",
+    cmpFormula: "₩6,000,000 이상: 부가세(가격÷11)의 90%, 백원 미만 절사 → {refund}",
+    cmpCarryLine: "절약 {savings} · {vol}ml · {per100}",
+    cmpCarryLineNoVol: "절약 {savings} · 용량 미입력",
+    cmpCarryLow: "절약액이 US$5 미만 — 무게·부피 대비 이득이 작을 수 있어요.",
+    cmpCarryLiquid: "100ml 초과 — 기내 반입 제한(용기당 100ml). 위탁수하물로 보내세요.",
+    cmpCarryHeavy: "300ml 초과 — 무겁고 부피가 커요. 수하물 한도를 확인하세요.",
+    cmpCarryAirport: "즉시환급 불가 — 공항 세관 확인·환급 줄을 고려하세요.",
+    cmpMoreSummary: "배송·관세·환율·용량 설정",
+    cmpShipLab: "해외 배송비",
+    cmpDutyLab: "관세·부가세 (%)",
+    cmpFxLab: "환율 (₩ / 1 단위)",
+    cmpVolLab: "용량 (ml)",
+    cmpFxNote: "환율 기준 2026-12-23 (서울외국환중개): US$1 = ₩1,337.60 · ¥100 = ₩827.62 · €1 = ₩1,431.37 · CN¥1 = ₩199.41. 직접 수정할 수 있어요.",
+    cmpSkusSummary: "K-뷰티 기준가 (웹 스냅샷)",
+    cmpSkuMeta: "2026-12-23 온라인 리스팅 스냅샷 — 매장 실측 아님. 세일·증정 구성은 달라질 수 있어요. ₩/ml 기준으로 비교하세요.",
+    cmpSkuPick: "직접 입력",
+    cmpTableSummary: "2026 공식 환급 구간표 (80구간)",
+    cmpTh1: "영수증 합계 (₩)",
+    cmpTh2: "환급액 (₩)",
+    cmpTh3: "환급률",
+    cmpRules1: "최소 구매 1회 영수증 ₩15,000 이상 (부가세 포함) · 구매일로부터 3개월 내 미사용 반출 · 여권 지참",
+    cmpRules2: "즉시환급은 1회 거래 ₩1,000,000 미만(정확히 100만원은 불가) · 입국 후 즉시환급 누계 ₩5,000,000 이하",
+    cmpRules3: "시내 환급 1회 ₩6,000,000 이하 · 공항·항만 환급은 금액 상한 없음 · 모두 출국 시 세관 확인",
+    cmpRules4: "환급액은 2026-12-23 조회한 Global Tax Free 공식 80구간표 · ₩6,000,000 이상은 부가세(가격÷11)의 90%를 백원 단위 절사",
+    cmpRules5: "운영사마다 표가 조금씩 다릅니다(Global Blue·Easy Tax Refund·CubeRefund 등) — 영수증·환급전표가 최종",
+    cmpLinksTitle: "실시간 가격 확인",
+    cmpLinksMeta: "새 창에서 각 사이트의 검색 결과만 엽니다. 가격을 가져오지 않아요.",
+    cmpFoot: "참고용 추정이며 세무·법적 자문이 아닙니다. 실제 환급액은 판매처·환급사·세관 확인에 따릅니다. · 기준일 2026-12-23",
+    cmpOpenBtn: "한국 vs 본국, 뭐가 쌀까?",
+    cartHeroK: "예상 택스 리펀드",
+    cartNetSub: "환급 후 실수령가 {net} · 대상 영수증 {n}장",
+    cartShortHero: "{diff} 더 사면 환급 가능 (최소 ₩15,000)",
+    cartShortSub: "택스 리펀드는 영수증 1장 ₩15,000부터예요",
+    cartCapK: "즉시환급 누계",
+    cartCapLeft: "즉시환급 여유 {left}",
+    cartCapOver: "한도 도달 — 이 영수증은 공항·시내 환급 창구로",
+    cartWarnAirport: "영수증 {n}장은 즉시환급 대상이 아니에요 (₩1,000,000 이상 또는 누계 한도 초과) — 공항·시내 환급 창구에서 받으세요",
+    cartItemRefundInstant: "환급 −{refund} · 실수령 {net} · 즉시환급",
+    cartItemRefundAirport: "환급 −{refund} · 실수령 {net} · 공항·시내 환급",
+    cartItemUnder: "₩15,000 미만 — {diff} 부족해 환급 대상이 아니에요",
+    cartTip: "2026 Global Tax Free 공식 80구간표 기준 추정이에요. 환급 운영사·영수증에 따라 다를 수 있고 환급전표가 최종입니다.",
+    cartCmpBtn: "본국 가격과 비교",
+    taxNet: "환급 후 실수령가 {net} · {pct}",
+    taxModeImmediate: "즉시환급 가능 (매장에서 차감)",
+    taxModeAirport: "공항·시내 환급 창구",
+    taxModeAirportOnly: "공항 환급만 가능",
+    taxModeTripCap: "누계 한도 도달 — 공항·시내 환급",
+    taxModeDowntown: "시내 환급 창구"
   },
   ja: {
     docTitle: "K-Verify · 韓国 正規品・相場スキャナー",
@@ -1983,13 +2401,13 @@ var I18N = {
     det_fair: "韓国平均比 {gap} · 予想利益 +{gain}",
     det_neg: "韓国平均比 {gap} · {fair}まで交渉すれば適正価格",
     det_over: "韓国平均比 {gap} · 予想損 −{loss}",
-    taxTitle: "🧾 免税還付 予想額",
+    taxTitle: "免税還付（予想）",
     taxBasisAsk: "基準: 提示価格 {amt}",
     taxBasisRetail: "基準: 新品定価 {amt}",
     taxBasisResale: "基準: 中古相場 {amt}",
     taxRange: "約 {low} – {high}",
     taxUnder: "₩15,000未満（免税還付の対象外 · あと{diff}で対象）",
-    taxTip: "パスポート提示で免税加盟店の即時・空港還付が可能 · 個人間の中古取引は対象外",
+    taxTip: "2026 GTF 公式80区分表による目安 — 事業者により異なり、還付票が最終です。",
     taxIdle: "提示価格を入力すると還付予想額を計算します。",
     disclaimer: "一次参考用のAIチェックであり、法的効力のある正規品鑑定書ではありません。",
     noticeFallback: "Pickleミニアプリ内ではセキュリティ上、外部AIの呼び出しが制限される場合があります。単体HTMLまたはGitHub Pagesではリアルタイムに呼び出し可能です。今回は内蔵チェックリストで分析しました。",
@@ -2125,8 +2543,8 @@ var I18N = {
     staffHint: "この画面を店員に見せてください。",
     staffPrev: "前へ",
     staffNext: "次へ",
-    cartToggleLabel: "🧳 旅行カート（{n}点 · 合計 {total}）",
-    cartSub: "旅行の出費と合算免税還付の目安",
+    cartToggleLabel: "旅行カート（{n}点 · 合計 {total}）",
+    cartSub: "支出・免税還付・即時還付上限",
     cartTotalK: "合計支出",
     cartTaxK: "🧾 合算免税還付の目安",
     cartTaxUnder: "あと {diff} で免税還付の対象（₩15,000以上）",
@@ -2136,7 +2554,80 @@ var I18N = {
     cartAdded: "✓ 追加済み",
     cartMinus: "数量を減らす",
     cartPlus: "数量を増やす",
-    cartRemove: "項目を削除"
+    cartRemove: "項目を削除",
+    cmpTitle: "韓国店頭 vs 本国オンライン、どっちが安い？",
+    cmpSub: "2026年公式免税還付＋送料・関税 · オフライン計算",
+    cmpVerdictKicker: "公式還付後の実質価格",
+    cmpVerdictKorea: "韓国が{gap}安い",
+    cmpVerdictHome: "本国オンラインが{gap}安い",
+    cmpVerdictTie: "ほぼ同じ（{gap}）",
+    cmpSubKorea: "{pct}%お得",
+    cmpSubHome: "送料・関税込み総額 · {pct}%安い",
+    cmpSubTie: "為替・送料で変わります",
+    cmpNoStore: "韓国の店頭価格を入力",
+    cmpNoHome: "本国オンライン価格を入力すると比較できます",
+    cmpStoreLab: "韓国店頭価格（レシート1枚）",
+    cmpHomeLab: "本国オンライン価格（同じ商品）",
+    cmpRowStore: "韓国店頭価格",
+    cmpRowRefund: "免税還付（予想）",
+    cmpRowNet: "還付後の実質価格",
+    cmpRowHome: "本国オンライン総額",
+    cmpRowDiff: "差額",
+    cmpBreakdown: "商品 {goods} + 送料 {ship} + 関税 {duty}",
+    cmpTagImmediate: "即時還付可（店頭で控除）",
+    cmpTagAirport: "空港・市内還付カウンター",
+    cmpTagAirportOnly: "空港還付のみ",
+    cmpTagDowntown: "市内還付カウンター",
+    cmpTagUnder: "₩15,000未満 — あと{diff}",
+    cmpCliff: "次の区分: あと{need}で還付 {cur} → {next}（+{delta}）",
+    cmpFormula: "₩6,000,000以上: VAT（価格÷11）の90%、₩100未満切り捨て → {refund}",
+    cmpCarryLine: "節約 {savings} · {vol}ml · {per100}",
+    cmpCarryLineNoVol: "節約 {savings} · 容量未入力",
+    cmpCarryLow: "節約がUS$5未満 — 重さ・かさへの効果は小さいかもしれません。",
+    cmpCarryLiquid: "100ml超 — 機内持ち込み制限（1容器100ml）。預け荷物を確認。",
+    cmpCarryHeavy: "300ml超 — 重くてかさばります。荷物の重量制限を確認。",
+    cmpCarryAirport: "即時還付不可 — 空港の税関確認・還付列を考慮。",
+    cmpMoreSummary: "送料・関税・為替・容量",
+    cmpShipLab: "国際送料",
+    cmpDutyLab: "関税・VAT (%)",
+    cmpFxLab: "為替（₩ / 1単位）",
+    cmpVolLab: "容量（ml）",
+    cmpFxNote: "為替基準 2026-12-23（ソウル外国為替仲介）: US$1 = ₩1,337.60 · ¥100 = ₩827.62 · €1 = ₩1,431.37 · CN¥1 = ₩199.41。編集可。",
+    cmpSkusSummary: "Kビューティー基準価格（Webスナップショット）",
+    cmpSkuMeta: "2026-12-23 オンライン掲載のスナップショット — 店頭実測ではありません。セール・ギフト構成は変わるため ₩/ml で比較。",
+    cmpSkuPick: "直接入力",
+    cmpTableSummary: "2026年公式還付表（80区分）",
+    cmpTh1: "レシート合計（₩）",
+    cmpTh2: "還付額（₩）",
+    cmpTh3: "還付率",
+    cmpRules1: "最低購入 1枚 ₩15,000以上（VAT込）· 3か月以内に未使用で持ち出し · パスポート持参",
+    cmpRules2: "即時還付は1回 ₩1,000,000未満（ちょうど100万ウォンは対象外）· 同旅行の即時還付累計 ₩5,000,000以下",
+    cmpRules3: "市内還付は1回 ₩6,000,000以下 · 空港・港還付は上限なし · 出国時に税関確認",
+    cmpRules4: "還付額は2026-12-23取得の Global Tax Free 公式80区分表 · ₩6,000,000以上はVAT（価格÷11）の90%、₩100単位切り捨て",
+    cmpRules5: "事業者により表が少し異なります（Global Blue・Easy Tax Refund・CubeRefund等）— レシート・還付票が最終",
+    cmpLinksTitle: "最新価格を確認",
+    cmpLinksMeta: "各サイトの検索結果を新しいタブで開くだけです。価格は取得しません。",
+    cmpFoot: "参考のための推計で、税務・法的助言ではありません。実際の還付は店舗・事業者・税関により異なります。· 基準日 2026-12-23",
+    cmpOpenBtn: "韓国 vs 本国、どっちが安い？",
+    cartHeroK: "免税還付の目安",
+    cartNetSub: "還付後の実質 {net} · 対象レシート {n}枚",
+    cartShortHero: "あと{diff}で対象（最低₩15,000）",
+    cartShortSub: "免税還付は1枚₩15,000から",
+    cartCapK: "即時還付の累計",
+    cartCapLeft: "即時還付の残り {left}",
+    cartCapOver: "上限到達 — このレシートは空港・市内還付へ",
+    cartWarnAirport: "レシート{n}枚は即時還付の対象外です（₩1,000,000以上または累計上限超）— 空港・市内還付カウンターで",
+    cartItemRefundInstant: "還付 −{refund} · 実質 {net} · 即時",
+    cartItemRefundAirport: "還付 −{refund} · 実質 {net} · 空港・市内",
+    cartItemUnder: "₩15,000未満 — あと{diff}で還付対象",
+    cartTip: "2026 Global Tax Free 公式80区分表による目安です。事業者・レシートにより異なる場合があり、還付票が最終です。",
+    cartCmpBtn: "本国価格と比較",
+    taxNet: "還付後 {net} · {pct}",
+    taxModeImmediate: "即時還付可（店頭控除）",
+    taxModeAirport: "空港・市内還付カウンター",
+    taxModeAirportOnly: "空港還付のみ",
+    taxModeTripCap: "累計上限到達 — 空港・市内還付",
+    taxModeDowntown: "市内還付カウンター"
   },
   zh: {
     docTitle: "K-Verify · 韩国正品·行情扫描器",
@@ -2204,13 +2695,13 @@ var I18N = {
     det_fair: "较韩国均价 {gap} · 预计收益 +{gain}",
     det_neg: "较韩国均价 {gap} · 议价至 {fair} 即为合理价",
     det_over: "较韩国均价 {gap} · 预计多付 −{loss}",
-    taxTitle: "🧾 退税预计金额",
+    taxTitle: "退税（预计）",
     taxBasisAsk: "基准: 卖家报价 {amt}",
     taxBasisRetail: "基准: 新品零售价 {amt}",
     taxBasisResale: "基准: 二手行情 {amt}",
     taxRange: "约 {low} – {high}",
     taxUnder: "低于 ₩15,000（不符合退税条件 · 再消费 {diff} 即可）",
-    taxTip: "出示护照可在免税商店即时或机场退税 · 个人二手交易不适用",
+    taxTip: "按 2026 GTF 官方80档表估算 — 各退税公司略有差异，以退税单为准。",
     taxIdle: "输入卖家报价即可估算退税金额。",
     disclaimer: "本结果仅为初步参考用 AI 检查，并非具有法律效力的正品鉴定书。",
     noticeFallback: "在 Pickle 小程序内，出于安全考虑外部 AI 调用可能受限。在独立 HTML 或 GitHub Pages 中可实时调用；本次已改用内置检查清单分析。",
@@ -2346,8 +2837,8 @@ var I18N = {
     staffHint: "请把此画面给店员看。",
     staffPrev: "上一个",
     staffNext: "下一个",
-    cartToggleLabel: "🧳 我的旅行购物车（{n}件 · 合计 {total}）",
-    cartSub: "旅行支出与合计退税估算",
+    cartToggleLabel: "我的旅行购物车（{n}件 · 合计 {total}）",
+    cartSub: "支出·退税·即时退税上限",
     cartTotalK: "总支出",
     cartTaxK: "🧾 合计预计退税",
     cartTaxUnder: "再买 {diff} 即可办理退税（满 ₩15,000）",
@@ -2357,12 +2848,85 @@ var I18N = {
     cartAdded: "✓ 已加入",
     cartMinus: "减少数量",
     cartPlus: "增加数量",
-    cartRemove: "删除项目"
+    cartRemove: "删除项目",
+    cmpTitle: "韩国门店 vs 本国网购，哪个便宜？",
+    cmpSub: "2026年官方退税＋运费·关税 · 离线计算",
+    cmpVerdictKicker: "官方退税后实付价",
+    cmpVerdictKorea: "韩国便宜 {gap}",
+    cmpVerdictHome: "本国网购便宜 {gap}",
+    cmpVerdictTie: "几乎相同（{gap}）",
+    cmpSubKorea: "省 {pct}%",
+    cmpSubHome: "含运费·关税总价 · 便宜 {pct}%",
+    cmpSubTie: "会随汇率·运费变化",
+    cmpNoStore: "请输入韩国门店价",
+    cmpNoHome: "输入本国网购价即可比较",
+    cmpStoreLab: "韩国门店价（单张小票）",
+    cmpHomeLab: "本国网购价（同一商品）",
+    cmpRowStore: "韩国门店价",
+    cmpRowRefund: "退税（预计）",
+    cmpRowNet: "退税后实付价",
+    cmpRowHome: "本国网购总价",
+    cmpRowDiff: "差额",
+    cmpBreakdown: "商品 {goods} + 运费 {ship} + 关税 {duty}",
+    cmpTagImmediate: "可即时退税（店头扣减）",
+    cmpTagAirport: "机场·市内退税柜台",
+    cmpTagAirportOnly: "仅限机场退税",
+    cmpTagDowntown: "市内退税柜台",
+    cmpTagUnder: "不足 ₩15,000 — 还差 {diff}",
+    cmpCliff: "下一档：再买 {need} → 退税 {cur} → {next}（+{delta}）",
+    cmpFormula: "₩6,000,000以上：增值税（价格÷11）的90%，舍去到₩100 → {refund}",
+    cmpCarryLine: "省 {savings} · {vol}ml · {per100}",
+    cmpCarryLineNoVol: "省 {savings} · 未填容量",
+    cmpCarryLow: "节省不到US$5 — 重量和体积可能不划算。",
+    cmpCarryLiquid: "超过100ml — 随身携带限制（每容器100ml）。请托运。",
+    cmpCarryHeavy: "超过300ml — 重且占地方。请确认行李额度。",
+    cmpCarryAirport: "不可即时退税 — 预留机场海关确认和退税排队时间。",
+    cmpMoreSummary: "运费·关税·汇率·容量",
+    cmpShipLab: "国际运费",
+    cmpDutyLab: "关税·增值税 (%)",
+    cmpFxLab: "汇率（₩ / 1单位）",
+    cmpVolLab: "容量（ml）",
+    cmpFxNote: "汇率基准 2026-12-23（首尔外汇中介）：US$1 = ₩1,337.60 · ¥100 = ₩827.62 · €1 = ₩1,431.37 · CN¥1 = ₩199.41。可自行修改。",
+    cmpSkusSummary: "K-美妆参考价（网页快照）",
+    cmpSkuMeta: "2026-12-23 在线挂牌快照 — 非门店实测。促销与赠品配置可能不同，请按 ₩/ml 比较。",
+    cmpSkuPick: "自定义",
+    cmpTableSummary: "2026年官方退税表（80档）",
+    cmpTh1: "小票合计（₩）",
+    cmpTh2: "退税额（₩）",
+    cmpTh3: "退税率",
+    cmpRules1: "最低消费 单张小票 ₩15,000 以上（含增值税）· 3个月内未使用带出境 · 携带护照",
+    cmpRules2: "即时退税 单笔 ₩1,000,000 以下（正好100万不可）· 本次行程即时退税累计 ₩5,000,000 以下",
+    cmpRules3: "市内退税 单张 ₩6,000,000 以下 · 机场·港口退税无上限 · 出境时海关确认",
+    cmpRules4: "退税额来自 2026-12-23 查询的 Global Tax Free 官方80档表 · ₩6,000,000以上为增值税（价格÷11）的90%，舍去到₩100",
+    cmpRules5: "各退税公司表格略有差异（Global Blue、Easy Tax Refund、CubeRefund 等）— 以发票/退税单为准",
+    cmpLinksTitle: "查看实时价格",
+    cmpLinksMeta: "仅在新标签页打开各网站搜索结果，不抓取价格。",
+    cmpFoot: "仅供参考估算，不构成税务或法律建议。实际退税额以商家、退税公司和海关为准。· 数据基准日 2026-12-23",
+    cmpOpenBtn: "韩国 vs 本国，哪个便宜？",
+    cartHeroK: "预计退税",
+    cartNetSub: "退税后实付 {net} · 可退小票 {n}张",
+    cartShortHero: "再买 {diff} 即可退税（最低 ₩15,000）",
+    cartShortSub: "单张小票满 ₩15,000 起退",
+    cartCapK: "即时退税累计",
+    cartCapLeft: "即时退税剩余 {left}",
+    cartCapOver: "已达上限 — 这张小票需机场·市内退税",
+    cartWarnAirport: "有 {n} 张小票不可即时退税（₩1,000,000 以上或超出累计上限）— 请到机场·市内退税柜台办理",
+    cartItemRefundInstant: "退税 −{refund} · 实付 {net} · 即时",
+    cartItemRefundAirport: "退税 −{refund} · 实付 {net} · 机场·市内",
+    cartItemUnder: "不足 ₩15,000 — 还差 {diff}，不可退税",
+    cartTip: "按 2026 Global Tax Free 官方80档表估算。各退税公司和收据可能不同，以退税单为准。",
+    cartCmpBtn: "与本国价格比较",
+    taxNet: "退税后实付 {net} · {pct}",
+    taxModeImmediate: "可即时退税（店头扣减）",
+    taxModeAirport: "机场·市内退税柜台",
+    taxModeAirportOnly: "仅限机场退税",
+    taxModeTripCap: "累计上限已达 — 机场·市内退税",
+    taxModeDowntown: "市内退税柜台"
   }
 };
 
 /* ======================= constants ======================= */
-var FX = { usd: 1340, jpy: 8.28, cny: 200 };
+var FX = { usd: 1337.60, jpy: 8.2762, cny: 199.41, eur: 1431.37 };   // v12.0: 2026-12-23 KOFTC base rates
 var GEMINI_MODEL = 'gemini-3.5-flash-lite';
 var OPENAI_MODEL = 'gpt-6.3-astra';
 var CK_ORDER = ['logo','stitch','engrave','hardware','tag'];
@@ -2664,6 +3228,7 @@ function applyI18n(){
   if ($('staffShowBtnLabel')) $('staffShowBtnLabel').textContent = t('staffBtn');   // v11.0
   renderCart();          // v11.0
   updateCartButton();    // v11.0
+  renderCompare();       // v12.0
   if (!$('staffModal').hidden) renderStaffModal();   // v11.0
   renderHud();
   updateLiveUI();
@@ -3714,17 +4279,17 @@ function renderCart(){
     return;
   }
   var sum = cartTotals(list);
+  var rt = cartRefundTotals(list);   // v12.0: exact 80-bracket refund per receipt
   sec.hidden = false;
   $('cartToggleLabel').textContent = t('cartToggleLabel', { n: sum.count, total: fmtKRW(sum.total) });
   $('cartSub').textContent = t('cartSub');
-  $('cartTotalK').textContent = t('cartTotalK');
-  $('cartTaxK').textContent = t('cartTaxK');
-  $('cartTaxTip').textContent = t('cartTaxTip');
   $('cartClear').textContent = t('cartClear');
+  $('cartCmpBtn').textContent = t('cartCmpBtn');
   var box = $('cartList');
   box.textContent = '';
   for (var i = 0; i < list.length; i++) {
     var it = list[i];
+    var rd = rt.rows[i];
     var row = document.createElement('div');
     row.className = 'cart-item';
     row.setAttribute('data-cart-id', it.id);
@@ -3755,25 +4320,430 @@ function renderCart(){
     plus.addEventListener('click', (function(id){ return function(){ cartChangeQty(id, 1); }; })(it.id));
     qty.appendChild(minus); qty.appendChild(qn); qty.appendChild(plus);
     var line = document.createElement('span');
-    line.className = 'cart-line'; line.textContent = fmtKRW(it.price * it.qty);
+    line.className = 'cart-line'; line.textContent = fmtKRW(rd.amount);
     botRow.appendChild(un); botRow.appendChild(qty); botRow.appendChild(line);
     row.appendChild(topRow); row.appendChild(botRow);
+    if (rd.r) {
+      var taxLine = document.createElement('div');
+      taxLine.className = 'cart-item-tax';
+      if (rd.r.eligible) {
+        taxLine.setAttribute('data-state', rd.r.modes.immediate ? 'ok' : 'airport');
+        taxLine.textContent = t(rd.r.modes.immediate ? 'cartItemRefundInstant' : 'cartItemRefundAirport', {
+          refund: fmtKRW(rd.r.refund), net: fmtKRW(rd.r.netPrice)
+        });
+      } else {
+        taxLine.setAttribute('data-state', 'off');
+        taxLine.textContent = t('cartItemUnder', { diff: fmtKRW(rd.r.shortfall) });
+      }
+      row.appendChild(taxLine);
+    }
     box.appendChild(row);
   }
+
+  // hero: one primary refund number per card
+  var hero = $('cartHero'), kEl = $('cartRefundK'), valEl = $('cartRefundV'), subEl = $('cartRefundSub');
+  kEl.textContent = t('cartHeroK');
+  if (rt.refund > 0) {
+    hero.setAttribute('data-state', 'ok');
+    valEl.textContent = '−' + fmtKRW(rt.refund);
+    subEl.textContent = t('cartNetSub', { net: fmtKRW(rt.net), n: rt.eligible });
+  } else {
+    hero.setAttribute('data-state', 'off');
+    valEl.textContent = (rt.shortfall != null) ? t('cartShortHero', { diff: fmtKRW(rt.shortfall) }) : fmtKRW(rt.total);
+    subEl.textContent = t('cartShortSub');
+  }
+
+  // immediate-refund trip cap (₩5,000,000) progress
+  var cap = kvTax() ? kvTax().RULES.IMMEDIATE_TRIP_CAP : 5000000;
+  $('cartCapK').textContent = t('cartCapK');
+  $('cartCapV').textContent = fmtKRW(rt.used) + ' / ' + fmtKRW(cap);
+  var pct = Math.max(0, Math.min(100, Math.round(rt.used / cap * 100)));
+  $('cartBarFill').style.width = pct + '%';
+  var over = rt.used >= cap;
+  $('cartCap').classList.toggle('over', over);
+  $('cartCapNote').textContent = over ? t('cartCapOver') : t('cartCapLeft', { left: fmtKRW(Math.max(0, cap - rt.used)) });
+
+  var warnEl = $('cartWarn');
+  if (rt.airport > 0) { warnEl.hidden = false; warnEl.textContent = t('cartWarnAirport', { n: rt.airport }); }
+  else warnEl.hidden = true;
+
+  $('cartTotalK').textContent = t('cartTotalK');
   $('cartTotalKrw').textContent = fmtKRW(sum.total);
   $('cartFx').textContent = '$' + fmtNum(sum.total / FX.usd) + ' · ¥' + fmtNum(sum.total / FX.jpy) + ' · CN¥' + fmtNum(sum.total / FX.cny);
-  var taxEl = $('cartTax'), valEl = $('cartTaxVal'), fxEl = $('cartTaxFx');
-  if (sum.total >= TAX_MIN) {
-    var low = Math.round(sum.total * TAX_RATE_LOW), high = Math.round(sum.total * TAX_RATE_HIGH);
-    taxEl.setAttribute('data-state', 'ok');
-    valEl.textContent = t('taxRange', { low: fmtKRW(low), high: fmtKRW(high) });
-    fxEl.textContent = fmtFxPair('$', low, high, FX.usd) + ' · ' + fmtFxPair('¥', low, high, FX.jpy) + ' · ' + fmtFxPair('CN¥', low, high, FX.cny);
-    fxEl.hidden = false;
-  } else {
-    taxEl.setAttribute('data-state', 'off');
-    valEl.textContent = t('cartTaxUnder', { diff: fmtKRW(TAX_MIN - sum.total) });
-    fxEl.textContent = ''; fxEl.hidden = true;
+  $('cartTaxTip').textContent = t('cartTip');
+}
+
+/* ======================= v12.0: exact 80-bracket tax refund + Buy in Korea vs Home? ======================= */
+function kvTax(){ return window.KVerifyTaxRefund || null; }
+function kvGap(){ return window.KVerifyPriceGap || null; }
+function fmtDec(v){
+  var n = Number(v) || 0;
+  var str = String(Math.round(n * 100) / 100);
+  var parts = str.split('.');
+  parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  return parts.join('.');
+}
+function fmtFxOne(prefix, krw, rate){
+  if (!(rate > 0)) return prefix + '0';
+  var v = krw / rate;
+  var txt = v < 10 ? (Math.round(v * 10) / 10).toFixed(1) : fmtDec(Math.round(v));
+  return prefix + txt;
+}
+
+// v12.0: per-receipt exact refunds + immediate-refund trip cap tracking (compatible with kverify_trip_cart_v1 items)
+function cartRefundTotals(list){
+  var Tax = kvTax();
+  var out = { total: 0, refund: 0, net: 0, used: 0, eligible: 0, airport: 0, shortfall: null, rows: [] };
+  for (var i = 0; i < list.length; i++) {
+    var q = Math.max(1, Math.round(Number(list[i].qty) || 1));
+    var amt = Math.max(0, Math.round(Number(list[i].price) || 0)) * q;
+    out.total += amt;
+    if (!Tax) { out.net += amt; out.rows.push({ amount: amt, r: null }); continue; }
+    var r = Tax.calcTaxRefund(amt, { immediateUsedKRW: out.used });
+    out.rows.push({ amount: amt, r: r });
+    if (r.eligible) {
+      out.eligible++;
+      out.refund += r.refund;
+      out.net += r.netPrice;
+      if (r.modes.immediate) out.used += amt;
+      else out.airport++;
+    } else {
+      out.net += amt;
+      if (r.shortfall > 0 && (out.shortfall == null || r.shortfall < out.shortfall)) out.shortfall = r.shortfall;
+    }
   }
+  return out;
+}
+
+var CMP = { cur: 'USD', skuId: null, query: '', tblBuilt: false, hitIdx: -2 };
+function cmpNum(v){ var n = Number(v); return (isFinite(n) && n > 0) ? n : 0; }
+function cmpCurSym(code){
+  var Gap = kvGap();
+  var list = Gap ? Gap.CURRENCIES : [];
+  for (var i = 0; i < list.length; i++) if (list[i].code === code) return list[i].symbol;
+  return '$';
+}
+function cmpFxDefault(code){
+  var Gap = kvGap();
+  return (Gap && Gap.FX_DEFAULTS[code]) || 1337.60;
+}
+function cmpOpen(force){
+  var btn = $('cmpToggle'), panel = $('cmpPanel');
+  if (!btn || !panel) return;
+  var open = (typeof force === 'boolean') ? force : (btn.getAttribute('aria-expanded') !== 'true');
+  btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+  panel.hidden = !open;
+  if (open) renderCompare();
+}
+function cmpSetCurrency(code, keepFx){
+  CMP.cur = code || 'USD';
+  if (!keepFx) $('cmpFx').value = cmpFxDefault(CMP.cur);
+  var sym = cmpCurSym(CMP.cur);
+  $('cmpCurSym').textContent = sym;
+  $('cmpCurSym2').textContent = sym;
+  var pills = document.querySelectorAll('#cmpCurRow .cmp-cur');
+  for (var i = 0; i < pills.length; i++) {
+    var on = pills[i].getAttribute('data-cur') === CMP.cur;
+    pills[i].setAttribute('aria-checked', on ? 'true' : 'false');
+    pills[i].classList.toggle('on', on);
+  }
+}
+function cmpCompute(){
+  var Tax = kvTax(), Gap = kvGap();
+  var cur = CMP.cur || 'USD';
+  var store = Math.floor(cmpNum($('cmpStore').value));
+  var home = cmpNum($('cmpHome').value);
+  var fxRate = cmpNum($('cmpFx').value) || cmpFxDefault(cur);
+  var ship = cmpNum($('cmpShip').value);
+  var duty = cmpNum($('cmpDuty').value);
+  var vol = cmpNum($('cmpVol').value);
+  var refund = Tax ? Tax.calcTaxRefund(store, { immediateUsedKRW: 0 }) : null;
+  var gap = null;
+  if (Gap) {
+    gap = Gap.comparePrices({
+      storeKrw: store,
+      refundKrw: refund ? refund.refund : 0,
+      refundEligible: refund ? refund.eligible : false,
+      immediate: refund ? refund.modes.immediate : false,
+      homePrice: home, currency: cur, fxRate: fxRate,
+      shipping: ship, dutyPct: duty, volumeMl: vol,
+      usdKrw: (cur === 'USD') ? fxRate : cmpFxDefault('USD')
+    });
+  }
+  return { store: store, home: home, cur: cur, fxRate: fxRate, ship: ship, duty: duty, vol: vol, refund: refund, gap: gap };
+}
+function cmpCurated(){
+  return (window.KVERIFY_CURATED && Array.isArray(window.KVERIFY_CURATED.items)) ? window.KVERIFY_CURATED : { items: [], _meta: {} };
+}
+function cmpCurrentSku(){
+  var items = cmpCurated().items;
+  for (var i = 0; i < items.length; i++) if (items[i].id === CMP.skuId) return items[i];
+  return null;
+}
+function cmpQuery(){
+  if (CMP.query) return CMP.query;
+  var it = cmpCurrentSku();
+  if (it) return it.name;
+  if (state.lang === 'ko') return '한국 화장품';
+  if (state.lang === 'ja') return '韓国コスメ';
+  if (state.lang === 'zh') return '韩国化妆品';
+  return 'korean skincare';
+}
+function cmpRenderLinks(){
+  var Gap = kvGap();
+  if (!Gap) return;
+  var links = Gap.buildLinks(cmpQuery());
+  var row = $('cmpLinks');
+  row.textContent = '';
+  var defs = [['naver','Naver Shopping'],['coupang','Coupang'],['oliveyoung','Olive Young Global'],['yesstyle','YesStyle'],['stylekorean','StyleKorean'],['amazon','Amazon'],['rakuten','Rakuten']];
+  defs.forEach(function(d){
+    var a = document.createElement('a');
+    a.href = links[d[0]]; a.target = '_blank'; a.rel = 'noopener noreferrer';
+    a.textContent = d[1] + ' ↗';
+    row.appendChild(a);
+  });
+}
+function renderCmpSkus(){
+  var box = $('cmpSkuChips');
+  if (!box) return;
+  box.textContent = '';
+  var data = cmpCurated();
+  data.items.forEach(function(it){
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'cmp-chip' + (CMP.skuId === it.id ? ' on' : '');
+    var label = (state.lang === 'ko' && it.nameKo) ? it.nameKo : it.name;
+    b.textContent = it.brand + ' · ' + label.split(' ').slice(0, 3).join(' ');
+    b.title = it.name;
+    b.addEventListener('click', function(){ cmpPickSku(it.id); });
+    box.appendChild(b);
+  });
+  var custom = document.createElement('button');
+  custom.type = 'button';
+  custom.className = 'cmp-chip' + (!CMP.skuId ? ' on' : '');
+  custom.textContent = t('cmpSkuPick');
+  custom.addEventListener('click', function(){ CMP.skuId = null; renderCompare(); });
+  box.appendChild(custom);
+  var it = cmpCurrentSku();
+  $('cmpSkuMeta').textContent = t('cmpSkuMeta') + (it ? (' ' + it.homeSite + ' · ' + it.checked + '.') : '');
+}
+function cmpPickSku(id){
+  var items = cmpCurated().items, it = null;
+  for (var i = 0; i < items.length; i++) if (items[i].id === id) it = items[i];
+  if (!it) return;
+  CMP.skuId = id;
+  CMP.query = it.name;
+  $('cmpStore').value = it.storeKrw;
+  $('cmpHome').value = it.homePrice;
+  $('cmpVol').value = it.volumeMl || 0;
+  $('cmpShip').value = 0;
+  $('cmpDuty').value = 0;
+  cmpSetCurrency(it.currency || 'USD');
+  renderCompare();
+}
+function renderCompare(){
+  var sec = $('cmpSec');
+  if (!sec) return;
+  var Gap = kvGap(), Tax = kvTax();
+  if (!Gap || !Tax) { sec.hidden = true; return; }
+  sec.hidden = false;
+  var c = cmpCompute(), g = c.gap, r = c.refund;
+
+  // hero verdict
+  var v = $('cmpVerdict'), main = $('cmpVMain'), sub = $('cmpVSub');
+  $('cmpVKicker').textContent = t('cmpVerdictKicker');
+  if (!g.hasStore) {
+    v.setAttribute('data-winner', 'tie');
+    main.textContent = t('cmpNoStore');
+    sub.textContent = '';
+  } else if (!g.hasHome) {
+    v.setAttribute('data-winner', 'tie');
+    main.textContent = fmtKRW(g.koreaNetKrw);
+    sub.textContent = t('cmpNoHome');
+  } else if (g.winner === 'korea') {
+    v.setAttribute('data-winner', 'korea');
+    main.textContent = t('cmpVerdictKorea', { gap: fmtKRW(Math.abs(g.savingsKrw)) });
+    sub.textContent = t('cmpSubKorea', { pct: Math.round(g.savingsPct * 100) });
+  } else if (g.winner === 'home') {
+    v.setAttribute('data-winner', 'home');
+    main.textContent = t('cmpVerdictHome', { gap: fmtKRW(Math.abs(g.savingsKrw)) });
+    sub.textContent = t('cmpSubHome', { pct: Math.round(Math.abs(g.savingsPct) * 100) });
+  } else {
+    v.setAttribute('data-winner', 'tie');
+    main.textContent = t('cmpVerdictTie', { gap: fmtKRW(Math.abs(g.savingsKrw)) });
+    sub.textContent = t('cmpSubTie');
+  }
+
+  // breakdown rows
+  $('cmpRowStoreV').textContent = g.hasStore ? fmtKRW(g.storeKrw) : '—';
+  $('cmpRowRefundV').textContent = g.refundKrw > 0 ? '−' + fmtKRW(g.refundKrw) : (g.hasStore ? fmtKRW(0) : '—');
+  $('cmpRowNetV').textContent = g.hasStore ? fmtKRW(g.koreaNetKrw) : '—';
+  $('cmpRowHomeV').textContent = g.hasHome ? fmtKRW(g.homeTotalKrw) : '—';
+  var diffRow = $('cmpRowDiff'), diffEl = $('cmpRowDiffV');
+  if (g.hasStore && g.hasHome) {
+    var dSign = g.savingsKrw > 0 ? '−' : (g.savingsKrw < 0 ? '+' : '±');
+    diffEl.textContent = dSign + fmtKRW(Math.abs(g.savingsKrw));
+    diffRow.setAttribute('data-tone', g.savingsKrw > 0 ? 'korea' : (g.savingsKrw < 0 ? 'home' : 'tie'));
+  } else {
+    diffEl.textContent = '—';
+    diffRow.removeAttribute('data-tone');
+  }
+  var bd = $('cmpBreakdown');
+  if (g.hasHome && (c.ship > 0 || c.duty > 0)) {
+    bd.hidden = false;
+    bd.textContent = t('cmpBreakdown', {
+      goods: cmpCurSym(c.cur) + fmtDec(c.home),
+      ship: cmpCurSym(c.cur) + fmtDec(c.ship),
+      duty: fmtDec(c.duty) + '%'
+    });
+  } else bd.hidden = true;
+
+  // mode tags
+  var tags = $('cmpTags');
+  tags.textContent = '';
+  function addTag(cls, text){
+    var s = document.createElement('span');
+    s.className = 'cmp-tag ' + cls;
+    s.textContent = text;
+    tags.appendChild(s);
+  }
+  if (g.hasStore) {
+    if (!r.eligible) {
+      addTag('off', t('cmpTagUnder', { diff: fmtKRW(r.shortfall) }));
+    } else if (r.modes.immediate) {
+      addTag('ok', t('cmpTagImmediate'));
+      if (r.band) addTag('info', '₩' + fmtNum(r.band.min) + '–' + fmtNum(r.band.max) + ' · ' + (r.rate * 100).toFixed(1) + '%');
+    } else if (r.modes.downtown) {
+      addTag('warn', t('cmpTagAirport'));
+      addTag('info', t('cmpTagDowntown'));
+    } else {
+      addTag('warn', t('cmpTagAirportOnly'));
+    }
+  }
+
+  // next bracket / formula
+  var cliff = $('cmpCliff');
+  if (g.hasStore && r.eligible) {
+    if (r.nextBand) {
+      cliff.hidden = false;
+      cliff.textContent = t('cmpCliff', { need: fmtKRW(r.nextBand.need), cur: fmtKRW(r.refund), next: fmtKRW(r.nextBand.refund), delta: fmtKRW(r.nextBand.delta) });
+    } else if (r.formula) {
+      cliff.hidden = false;
+      cliff.textContent = t('cmpFormula', { refund: fmtKRW(r.refund) });
+    } else cliff.hidden = true;
+  } else cliff.hidden = true;
+
+  // suitcase reality
+  var carry = g.carry, carryEl = $('cmpCarry');
+  carryEl.textContent = '';
+  if (g.hasStore && g.hasHome) {
+    var savingsUsd = (Math.round(Math.abs(carry.savingsUsd) * 100) / 100).toFixed(2);
+    var line = document.createElement('p');
+    line.className = 'cmp-carry-line';
+    if (carry.volumeMl > 0 && carry.per100mlKrw != null) {
+      var per = (carry.per100mlKrw >= 0 ? '₩' : '−₩') + fmtNum(Math.abs(carry.per100mlKrw)) + ' / 100ml';
+      line.textContent = t('cmpCarryLine', { savings: 'US$' + savingsUsd, vol: fmtNum(carry.volumeMl), per100: per });
+    } else {
+      line.textContent = t('cmpCarryLineNoVol', { savings: 'US$' + savingsUsd });
+    }
+    carryEl.appendChild(line);
+    function addCarryMsg(key){
+      var p = document.createElement('p');
+      p.className = 'cmp-carry-warn';
+      p.textContent = t(key);
+      carryEl.appendChild(p);
+    }
+    if (carry.lowValue) addCarryMsg('cmpCarryLow');
+    if (carry.liquidOver100ml) addCarryMsg('cmpCarryLiquid');
+    if (carry.liquidOver300ml) addCarryMsg('cmpCarryHeavy');
+    if (carry.refundNeedsAirport) addCarryMsg('cmpCarryAirport');
+  }
+
+  // 80-bracket table (built once, highlight + formula row updated)
+  var body = $('cmpTblBody');
+  if (!CMP.tblBuilt) {
+    body.textContent = '';
+    Tax.REFUND_TABLE.forEach(function(b){
+      var tr = document.createElement('tr');
+      var td1 = document.createElement('td'); td1.textContent = fmtNum(b[0]) + ' – ' + fmtNum(b[1]);
+      var td2 = document.createElement('td'); td2.textContent = fmtNum(b[2]);
+      var td3 = document.createElement('td'); td3.textContent = (b[2] / b[0] * 100).toFixed(1) + '%';
+      tr.appendChild(td1); tr.appendChild(td2); tr.appendChild(td3);
+      body.appendChild(tr);
+    });
+    var extra = document.createElement('tr');
+    extra.id = 'cmpTblFormula';
+    var tdc = document.createElement('td'); tdc.colSpan = 3; tdc.id = 'cmpTblFormulaTxt';
+    extra.appendChild(tdc); body.appendChild(extra);
+    CMP.tblBuilt = true;
+    CMP.hitIdx = -2;
+  }
+  var hitIdx = (r && r.band) ? r.band.index : -1;
+  var formulaRow = $('cmpTblFormula');
+  if (hitIdx !== CMP.hitIdx) {
+    var trs = body.children;
+    for (var ti = 0; ti < trs.length - 1; ti++) trs[ti].classList.toggle('hit', ti === hitIdx);
+    CMP.hitIdx = hitIdx;
+  }
+  if (r && r.eligible && !r.band) {
+    formulaRow.hidden = false;
+    $('cmpTblFormulaTxt').textContent = t('cmpFormula', { refund: fmtKRW(r.refund) });
+  } else formulaRow.hidden = true;
+
+  // currency + labels
+  $('cmpFxNote').textContent = t('cmpFxNote');
+  $('cmpFoot').textContent = t('cmpFoot');
+  renderCmpSkus();
+  cmpRenderLinks();
+}
+function cmpOpenFromPrice(price, name){
+  var amt = Math.round(Number(price) || 0);
+  if (amt > 0) { $('cmpStore').value = amt; CMP.skuId = null; }
+  if (name) CMP.query = String(name);
+  cmpOpen(true);
+  renderCompare();
+  try { $('cmpSec').scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) { try { $('cmpSec').scrollIntoView(); } catch (e2) {} }
+}
+function initCompare(){
+  if (!kvTax() || !kvGap()) { if ($('cmpSec')) $('cmpSec').hidden = true; return; }
+  var row = $('cmpCurRow');
+  row.textContent = '';
+  kvGap().CURRENCIES.forEach(function(cu){
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'cmp-cur';
+    b.setAttribute('role', 'radio');
+    b.setAttribute('data-cur', cu.code);
+    b.textContent = cu.code;
+    b.addEventListener('click', function(){ CMP.skuId = null; cmpSetCurrency(cu.code); renderCompare(); });
+    row.appendChild(b);
+  });
+  cmpSetCurrency(CMP.cur, true);
+  ['cmpStore','cmpHome','cmpShip','cmpDuty','cmpFx','cmpVol'].forEach(function(id){
+    var el = $(id);
+    if (el) el.addEventListener('input', function(){
+      if (id === 'cmpStore') CMP.skuId = null;
+      renderCompare();
+    });
+  });
+  $('cmpToggle').addEventListener('click', function(){ cmpOpen(); });
+  $('cmpOpenBtn').addEventListener('click', function(){
+    var e = currentCartEntry();
+    var d = currentData();
+    var name = e ? e.name : ((d && d.name) ? d.name : '');
+    if (e) { cmpOpenFromPrice(e.price, name); return; }
+    var p = d && d.price;
+    var v = p ? (p.store || p.avg || p.online || p.retail || 0) : 0;
+    cmpOpenFromPrice(v, name);
+  });
+  $('cartCmpBtn').addEventListener('click', function(){
+    var list = loadCart();
+    if (!list.length) { cmpOpen(true); return; }
+    var it = list[0];
+    var amt = Math.max(1, Math.round(Number(it.qty) || 1)) * Math.max(0, Math.round(Number(it.price) || 0));
+    cmpOpenFromPrice(amt, it.name);
+  });
+  renderCompare();
 }
 
 /* ======================= v10.5: Naver Shopping · Coupang lowest-price compare links ======================= */
@@ -4249,7 +5219,7 @@ function updateTax(){
   var d = currentData();
   if (!d) { box.hidden = true; return; }
   box.hidden = false;
-  var basisEl = $('taxBasis'), valEl = $('taxVal'), fxEl = $('taxFx'), tipEl = $('taxTip');
+  var basisEl = $('taxBasis'), valEl = $('taxVal'), fxEl = $('taxFx'), tipEl = $('taxTip'), modeEl = $('taxMode');
 
   var rawAsk = String($('askInput').value || '').replace(/[^\d]/g, '');
   var ask = rawAsk ? parseInt(rawAsk, 10) : 0;
@@ -4268,27 +5238,40 @@ function updateTax(){
     basisEl.textContent = '';
     valEl.textContent = t('taxIdle');
     fxEl.textContent = ''; fxEl.hidden = true;
+    if (modeEl) modeEl.hidden = true;
     tipEl.textContent = ''; tipEl.hidden = true;
     return;
   }
   basisEl.textContent = t(basisKey, { amt: fmtKRW(amount) });
-
-  if (amount < TAX_MIN) {
+  var Tax = kvTax();
+  if (!Tax) {
     box.setAttribute('data-state', 'off');
-    valEl.textContent = t('taxUnder', { diff: fmtKRW(TAX_MIN - amount) });
+    valEl.textContent = '—';
     fxEl.textContent = ''; fxEl.hidden = true;
+    if (modeEl) modeEl.hidden = true;
     tipEl.textContent = ''; tipEl.hidden = true;
     return;
   }
-
-  var low = Math.round(amount * TAX_RATE_LOW);
-  var high = Math.round(amount * TAX_RATE_HIGH);
+  // v12.0: exact Global Tax Free 80-bracket calculation (same module as the trip cart & compare card)
+  var r = Tax.calcTaxRefund(amount, { immediateUsedKRW: 0 });
+  if (!r.eligible) {
+    box.setAttribute('data-state', 'off');
+    valEl.textContent = t('taxUnder', { diff: fmtKRW(r.shortfall) });
+    fxEl.textContent = ''; fxEl.hidden = true;
+    if (modeEl) modeEl.hidden = true;
+    tipEl.textContent = t('taxTip'); tipEl.hidden = false;
+    return;
+  }
   box.setAttribute('data-state', 'ok');
-  valEl.textContent = t('taxRange', { low: fmtKRW(low), high: fmtKRW(high) });
-  fxEl.textContent = fmtFxPair('$', low, high, FX.usd) + ' · ' +
-                     fmtFxPair('¥', low, high, FX.jpy) + ' · ' +
-                     fmtFxPair('CN¥', low, high, FX.cny);
+  valEl.textContent = '−' + fmtKRW(r.refund);
+  fxEl.textContent = t('taxNet', { net: fmtKRW(r.netPrice), pct: (r.rate * 100).toFixed(1) + '%' });
   fxEl.hidden = false;
+  if (modeEl) {
+    modeEl.hidden = false;
+    if (r.modes.immediate) { modeEl.setAttribute('data-state', 'ok'); modeEl.textContent = t('taxModeImmediate'); }
+    else if (r.modes.downtown) { modeEl.setAttribute('data-state', 'warn'); modeEl.textContent = t('taxModeAirport'); }
+    else { modeEl.setAttribute('data-state', 'warn'); modeEl.textContent = t('taxModeAirportOnly'); }
+  }
   tipEl.textContent = t('taxTip');
   tipEl.hidden = false;
 }
@@ -6051,6 +7034,7 @@ document.querySelectorAll('.ed-chip').forEach(function(btn){
   $('keyOpenai').value = state.keys.openai;
   initHud();
   applyI18n();
+  initCompare();   // v12.0
   updateEnhanceUI();
   setView('empty');
   renderHud();

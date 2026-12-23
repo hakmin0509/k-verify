@@ -1,16 +1,19 @@
-/* K-Verify PWA 서비스워커 — k-verify-v11-3
-   앱 껍데기(HTML·매니페스트·아이콘)만 캐시해 오프라인 설치를 지원합니다.
+/* K-Verify PWA 서비스워커 — k-verify-v12-0
+   앱 껍데기(HTML·매니페스트·아이콘·오프라인 계산 모듈)만 캐시해 오프라인 설치를 지원합니다.
    AI 비전 API(generativelanguage.googleapis.com, api.openai.com)와 그 밖의 다른 출처 요청은
    가로채지 않고 그대로 네트워크로 보냅니다(사용자 API 키와 사진이 캐시에 남지 않음). */
-const CACHE_NAME = "k-verify-v11-3";
+const CACHE_NAME = "k-verify-v12-0";
 const PRECACHE = [
   "./",
   "./index.html",
-  "./manifest.webmanifest?v=11.3",
-  "./icon-192.png?v=11.3",
-  "./icon-512.png?v=11.3",
-  "./apple-touch-icon.png?v=11.3",
-  "./favicon.png?v=11.3"
+  "./tax-refund.js?v=12.0",
+  "./price-gap.js?v=12.0",
+  "./data/curated.js?v=12.0",
+  "./manifest.webmanifest?v=12.0",
+  "./icon-192.png?v=12.0",
+  "./icon-512.png?v=12.0",
+  "./apple-touch-icon.png?v=12.0",
+  "./favicon.png?v=12.0"
 ];
 const BYPASS_HOSTS = ["generativelanguage.googleapis.com", "api.openai.com"];
 
